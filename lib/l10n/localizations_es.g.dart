@@ -28,14 +28,14 @@ class L10nEs extends L10n {
   String get habitEdit_colorPicker_title => 'Escoge un color';
 
   @override
-  String get habitEdit_colorPicker_historySectionLabel => 'Usado Recientemente';
+  String get habitEdit_colorPicker_historySectionLabel => 'Usado recientemente';
 
   @override
   String habitEdit_colorPicker_customSectionLabel(String tinted) {
     String _temp0 = intl.Intl.selectLogic(tinted, {
-      'true': 'Custom (Tinted)',
-      'false': 'Custom',
-      'other': 'Custom',
+      'true': 'Personalizado (tintado)',
+      'false': 'Personalizado',
+      'other': 'Personalizado',
     });
     return '$_temp0';
   }
@@ -44,10 +44,10 @@ class L10nEs extends L10n {
   String get habitEdit_colorPicker_cancel => 'Cancelar';
 
   @override
-  String get habitEdit_colorPicker_tintToggleLabel => 'Tinte del tema';
+  String get habitEdit_colorPicker_tintToggleLabel => 'Teñir según el tema';
 
   @override
-  String get habitEdit_colorPicker_tintedLabel => 'Con Tinte';
+  String get habitEdit_colorPicker_tintedLabel => 'Con tinte';
 
   @override
   String get habitEdit_colorPicker_untintedLabel => 'Sin tinte';
@@ -71,32 +71,32 @@ class L10nEs extends L10n {
 
   @override
   String habitEdit_habitDailyGoal_hintText(num number) {
-    return 'Meta diaria, estándar $number';
+    return 'Meta diaria (por defecto: $number)';
   }
 
   @override
   String habitEdit_habitDailyGoal_negativeHintText(num number) {
-    return 'Mínimo diario, estándar $number';
+    return 'Mínimo diario (por defecto: $number)';
   }
 
   @override
   String habitEdit_habitDailyGoal_errorText01(num number) {
-    return 'Reto diario debe llegar a $number';
+    return 'La meta diaria debe ser > $number';
   }
 
   @override
   String habitEdit_habitDailyGoal_errorText02(num number) {
-    return 'Reto diario debe ser menor que $number';
+    return 'La meta diaria debe ser ≤ $number';
   }
 
   @override
   String habitEdit_habitDailyGoal_negativeErrorText01(num number) {
-    return 'Reto diario debe ser mayor que $number';
+    return 'La meta diaria debe ser ≥ $number';
   }
 
   @override
   String habitEdit_habitDailyGoal_negativeErrorText02(num number) {
-    return 'La meta diaria debe ser inferior a $number';
+    return 'La meta diaria debe ser ≤ $number';
   }
 
   @override
@@ -104,7 +104,7 @@ class L10nEs extends L10n {
 
   @override
   String get habitEdit_habitDailyGoalExtra_hintText =>
-      'Objetivo máximo de meta diaria';
+      'Meta diaria máxima deseada';
 
   @override
   String habitEdit_habitDailyGoalExtra_errorText(num dailyGoal) {
@@ -122,7 +122,7 @@ class L10nEs extends L10n {
   String get habitEdit_habitFreq_daily => 'Diariamente';
 
   @override
-  String get habitEdit_habitFreq_perweek_text => ' %%time%% Veces por semana';
+  String get habitEdit_habitFreq_perweek_text => '%%time%% veces por semana';
 
   @override
   String get habitEdit_habitFreq_permonth_text => '%%time%% veces al mes';
@@ -187,7 +187,7 @@ class L10nEs extends L10n {
 
   @override
   String habitEdit_reminder_freq_week_text(String days) {
-    return ' $days cada semana';
+    return '$days cada semana';
   }
 
   @override
@@ -195,19 +195,19 @@ class L10nEs extends L10n {
 
   @override
   String habitEdit_reminder_freq_month_text(String days) {
-    return ' $days cada mes';
+    return '$days cada mes';
   }
 
   @override
   String get habitEdit_reminderQuest_hintText =>
-      'Pregunta, ej, ¿Has hecho ejercicio hoy?';
+      'Pregunta, p. ej., ¿Has hecho ejercicio hoy?';
 
   @override
   String get habitEdit_reminder_dialogTitle => 'Escoge el tipo de recordatorio';
 
   @override
   String get habitEdit_reminder_dialogType_whenNeeded =>
-      'Cuándo es necesario comprobarlo';
+      'Cuándo hay que registrar';
 
   @override
   String get habitEdit_reminder_dialogType_daily => 'Diariamente';
@@ -229,7 +229,7 @@ class L10nEs extends L10n {
 
   @override
   String get habitEdit_reminder_cancelDialogSubtitle =>
-      '¿Quieres borrar este recordatorio?';
+      '¿Quitar este recordatorio?';
 
   @override
   String get habitEdit_reminder_cancelDialogConfirm => 'confirmar';
@@ -244,7 +244,7 @@ class L10nEs extends L10n {
   String get habitEdit_reminder_weekdayText_tuesday => 'Mar';
 
   @override
-  String get habitEdit_reminder_weekdayText_wednesday => 'Mie';
+  String get habitEdit_reminder_weekdayText_wednesday => 'Mié';
 
   @override
   String get habitEdit_reminder_weekdayText_thursday => 'Jue';
@@ -259,10 +259,10 @@ class L10nEs extends L10n {
   String get habitEdit_reminder_weekdayText_sunday => 'Dom';
 
   @override
-  String get habitEdit_desc_hintText => 'Memo, acepta Markdown';
+  String get habitEdit_desc_hintText => 'Nota (admite Markdown)';
 
   @override
-  String get habitEdit_create_datetime_prefix => 'Creado por: ';
+  String get habitEdit_create_datetime_prefix => 'Creado: ';
 
   @override
   String get habitEdit_modify_datetime_prefix => 'Modificado: ';
@@ -272,7 +272,7 @@ class L10nEs extends L10n {
 
   @override
   String get habitDisplay_emptyImage_text_01 =>
-      'Un viaje de cientos de kilómetros empieza con un único paso';
+      'Un viaje de mil millas comienza con un solo paso';
 
   @override
   String get habitDisplay_notFoundImage_text_01 =>
@@ -338,15 +338,15 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count hábitos exportados ',
-      one: 'Hábito exportado',
+      other: '$count hábitos exportados.',
+      one: 'Hábito exportado.',
     );
     return '$_temp0';
   }
 
   @override
   String get habitDisplay_exportAllHabitsSuccSnackbarText =>
-      'Hábitos exportados';
+      'Todos los hábitos exportados';
 
   @override
   String get habitDisplay_editPopMenu_selectAll => 'Seleccionar todo';
@@ -359,7 +359,7 @@ class L10nEs extends L10n {
 
   @override
   String habitDisplay_selectedHabits_title(int count) {
-    return 'Selected $count';
+    return 'Seleccionados: $count';
   }
 
   @override
@@ -384,29 +384,30 @@ class L10nEs extends L10n {
   String get habitDisplay_settingButton_tooltip => 'Ajustes';
 
   @override
-  String get habitDisplay_statsMenu_statSubgroupText => 'En curso';
+  String get habitDisplay_statsMenu_statSubgroupText => 'Actual';
 
   @override
   String get habitDisplay_statsMenu_completedTileText => 'Completados';
 
   @override
-  String get habitDisplay_statsMenu_inProgresTileText => 'En progreso';
+  String get habitDisplay_statsMenu_inProgresTileText => 'En curso';
 
   @override
   String get habitDisplay_statsMenu_archivedTileText => 'Archivados';
 
   @override
   String get habitDisplay_statsMenu_popularitySubgroupText =>
-      'Hábitos principales: Cambios en 30 días';
+      'Hábitos principales: cambios en los últimos 30 días';
 
   @override
   String get habitDisplay_statisticsAction_label => 'Estadísticas';
 
   @override
-  String get habitDisplay_displayFilterAction_label => 'Mostrar Filtros';
+  String get habitDisplay_displayFilterAction_label =>
+      'Filtro de visualización';
 
   @override
-  String get habitDisplay_displayFilter_inProgress => 'En progreso';
+  String get habitDisplay_displayFilter_inProgress => 'En curso';
 
   @override
   String get habitDisplay_displayFilter_archived => 'Archivados';
@@ -431,7 +432,7 @@ class L10nEs extends L10n {
       'Mostrar completados';
 
   @override
-  String get habitDisplay_mainMenu_showActivedTileText => 'Mostrar Activos';
+  String get habitDisplay_mainMenu_showActivedTileText => 'Mostrar en curso';
 
   @override
   String get habitDisplay_mainMenu_settingTileText => 'Ajustes';
@@ -443,13 +444,13 @@ class L10nEs extends L10n {
   String get habitDisplay_groupType_colorType => 'Por color';
 
   @override
-  String get habitDisplay_groupType_createDate => 'Por Fecha de Creación';
+  String get habitDisplay_groupType_createDate => 'Por fecha de creación';
 
   @override
-  String get habitDisplay_groupType_habitCount => 'Por Número de Hábitos';
+  String get habitDisplay_groupType_habitCount => 'Por número de hábitos';
 
   @override
-  String get habitDisplay_groupTypeDialog_title => 'Ordenar Grupos';
+  String get habitDisplay_groupTypeDialog_title => 'Ordenar grupos';
 
   @override
   String get habitDisplay_groupTypeDialog_confirm => 'confirmar';
@@ -458,16 +459,16 @@ class L10nEs extends L10n {
   String get habitDisplay_groupTypeDialog_cancel => 'cancelar';
 
   @override
-  String get habitDisplay_groupTypeDialog_none => 'Sin Agrupar';
+  String get habitDisplay_groupTypeDialog_none => 'Sin agrupar';
 
   @override
-  String get habitDisplay_editPopMenu_groupModify => 'Modificar Grupo';
+  String get habitDisplay_editPopMenu_groupModify => 'Modificar grupo';
 
   @override
-  String get habitDisplay_groupModifyDialog_title => 'Modificar Grupo';
+  String get habitDisplay_groupModifyDialog_title => 'Modificar grupo';
 
   @override
-  String get habitDisplay_groupModifyDialog_removeGroup => 'Eliminar Grupo';
+  String get habitDisplay_groupModifyDialog_removeGroup => 'Quitar del grupo';
 
   @override
   String get habitDisplay_groupModifyDialog_emptyGroups =>
@@ -478,17 +479,17 @@ class L10nEs extends L10n {
       'Los hábitos seleccionados ya están en este grupo';
 
   @override
-  String get habitDisplay_groupModifyDialog_createGroup => 'Crear Grupo';
+  String get habitDisplay_groupModifyDialog_createGroup => 'Crear grupo';
 
   @override
-  String get habitDisplay_groupModifyDialog_saveAndApply => 'Guardar y Aplicar';
+  String get habitDisplay_groupModifyDialog_saveAndApply => 'Guardar y aplicar';
 
   @override
-  String get habitDisplay_groupModifyConfirm_titleNew => 'Mover al Grupo';
+  String get habitDisplay_groupModifyConfirm_titleNew => 'Mover al grupo';
 
   @override
   String get habitDisplay_groupModifyConfirm_titleMixed =>
-      'Confirmar Cambio de Grupo';
+      'Confirmar cambio de grupo';
 
   @override
   String habitDisplay_groupModifyConfirm_bodyNewGroup(String groupName) {
@@ -497,7 +498,7 @@ class L10nEs extends L10n {
 
   @override
   String get habitDisplay_groupModifyConfirm_bodyRemoveGroup =>
-      'Habits will have their group removed';
+      'Se quitará el grupo de los hábitos';
 
   @override
   String habitDisplay_groupModifyConfirm_bodyChangeStat(
@@ -511,25 +512,23 @@ class L10nEs extends L10n {
       remainingGroupCount,
       locale: localeName,
       other:
-          ' and $remainingGroupCount more groups ($totalGroupCount groups in total)',
-      one: ' and 1 more group ($totalGroupCount groups in total)',
+          ' y $remainingGroupCount grupos más ($totalGroupCount grupos en total)',
+      one: ' y 1 grupo más ($totalGroupCount grupos en total)',
       zero: '',
     );
     String _temp1 = intl.Intl.pluralLogic(
       remainingGroupCount,
       locale: localeName,
       other:
-          ' and $remainingGroupCount more groups ($totalGroupCount groups in total)',
-      one: ' and 1 more group ($totalGroupCount groups in total)',
+          ' y $remainingGroupCount grupos más ($totalGroupCount grupos en total)',
+      one: ' y 1 grupo más ($totalGroupCount grupos en total)',
       zero: '',
     );
     String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count habits will change from \"$fromGroup\"$_temp0 to \"$toGroup\"',
-      one:
-          '$count habit will change from \"$fromGroup\"$_temp1 to \"$toGroup\"',
+      other: '$count hábitos cambiarán de \"$fromGroup\"$_temp0 a \"$toGroup\"',
+      one: '$count hábito cambiará de \"$fromGroup\"$_temp1 a \"$toGroup\"',
     );
     return '$_temp2';
   }
@@ -542,8 +541,8 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uncategorized habits will be added to \"$toGroup\"',
-      one: '$count uncategorized habit will be added to \"$toGroup\"',
+      other: '$count hábitos sin categoría se agregarán a \"$toGroup\"',
+      one: '$count hábito sin categoría se agregará a \"$toGroup\"',
     );
     return '$_temp0';
   }
@@ -553,8 +552,8 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count habits will have their groups removed',
-      one: '$count habit will have its group removed',
+      other: '$count hábitos tendrán su grupo eliminado',
+      one: '$count hábito tendrá su grupo eliminado',
     );
     return '$_temp0';
   }
@@ -567,8 +566,8 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Moved $count habits to \"$groupName\"',
-      one: 'Moved habit to \"$groupName\"',
+      other: '$count hábitos movidos a \"$groupName\"',
+      one: 'Hábito movido a \"$groupName\"',
     );
     return '$_temp0';
   }
@@ -578,24 +577,24 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Removed groups from $count habits',
-      one: 'Removed group from habit',
+      other: 'Grupos eliminados de $count hábitos',
+      one: 'Grupo eliminado de hábito',
     );
     return '$_temp0';
   }
 
   @override
   String get habitDisplay_groupModify_undoFailed =>
-      'Group has been modified elsewhere, cannot undo';
+      'El grupo ha sido modificado en otro lugar, no se puede deshacer';
 
   @override
-  String get habitDisplay_sort_reverseText => 'Deshacer';
+  String get habitDisplay_sort_reverseText => 'Invertir';
 
   @override
-  String get habitDisplay_sortDirection_asc => '(Asc)';
+  String get habitDisplay_sortDirection_asc => '(Asc.)';
 
   @override
-  String get habitDisplay_sortDirection_Desc => '(Desc)';
+  String get habitDisplay_sortDirection_Desc => '(Desc.)';
 
   @override
   String get habitDisplay_sortType_manual => 'Orden propio';
@@ -607,10 +606,10 @@ class L10nEs extends L10n {
   String get habitDisplay_sortType_colorType => 'Por color';
 
   @override
-  String get habitDisplay_sortType_progress => 'Por puntuación';
+  String get habitDisplay_sortType_progress => 'Por tasa de éxito';
 
   @override
-  String get habitDisplay_sortType_startT => 'Por día de comienzo';
+  String get habitDisplay_sortType_startT => 'Por fecha de inicio';
 
   @override
   String get habitDisplay_sortType_status => 'Por estado';
@@ -625,20 +624,20 @@ class L10nEs extends L10n {
   String get habitDisplay_sortTypeDialog_cancel => 'cancelar';
 
   @override
-  String get habitDisplay_debug_debugSubgroup_title => '🛠️Búsqueda de errores';
+  String get habitDisplay_debug_debugSubgroup_title => '🛠️Depuración';
 
   @override
-  String get habitDisplay_searchBar_hintText => 'Buscar habitos';
+  String get habitDisplay_searchBar_hintText => 'Buscar hábitos';
 
   @override
   String get habitDisplay_searchFilter_ongoing => 'En curso';
 
   @override
   String get habitDisplay_searchFilter_ongoing_desc =>
-      'Muestra hábitos que está activos actualmente y en curso (no archivados o borrados)';
+      'Muestra hábitos que están activos actualmente y en curso (no archivados ni borrados).';
 
   @override
-  String get habitDisplay_searchFilter_completed => 'Completado';
+  String get habitDisplay_searchFilter_completed => 'Completados';
 
   @override
   String get habitDisplay_searchFilter_habitType_groupTitle => 'Tipo de hábito';
@@ -659,11 +658,11 @@ class L10nEs extends L10n {
   String get habitToday_appBar_title => 'Hoy';
 
   @override
-  String get habitToday_image_desc => 'YOU MADE IT';
+  String get habitToday_image_desc => '¡LO HAS CONSEGUIDO!';
 
   @override
   String habitToday_card_subtitle_text(int days) {
-    return 'Lo has mantenido por $days días';
+    return 'Lo has mantenido durante $days días';
   }
 
   @override
@@ -676,10 +675,11 @@ class L10nEs extends L10n {
   String get habitDetail_editButton_tooltip => 'Editar';
 
   @override
-  String get habitDetail_recordCalendar_label => 'Check in';
+  String get habitDetail_recordCalendar_label => 'Registrar';
 
   @override
-  String get habitDetail_recordCalendar_tooltip => 'Open check-in calendar';
+  String get habitDetail_recordCalendar_tooltip =>
+      'Abrir calendario de registros';
 
   @override
   String get habitDetail_editPopMenu_unarchive => 'Desarchivar';
@@ -727,8 +727,8 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Empezar en $days días. ',
-      one: 'Empezar mañana.',
+      other: 'Empieza en $days días.',
+      one: 'Empieza mañana.',
     );
     return '$_temp0';
   }
@@ -752,7 +752,7 @@ class L10nEs extends L10n {
       locale: localeName,
       other: '',
       two: 'PERFECTO',
-      one: 'DEMASIADO',
+      one: 'SUPERADO',
     );
     return '$_temp0';
   }
@@ -774,7 +774,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get habitDetail_descDailyGoal_unitEmptyText => 'vacío';
+  String get habitDetail_descDailyGoal_unitEmptyText => 'null';
 
   @override
   String habitDetail_descTargetDays_titleText(int habitType) {
@@ -814,7 +814,7 @@ class L10nEs extends L10n {
   String get habitDetail_freqChart_historyTitle => 'Historial';
 
   @override
-  String get habitDetail_freqChart_combinedTitle => 'Frencuencia e historial';
+  String get habitDetail_freqChart_combinedTitle => 'Frecuencia e historial';
 
   @override
   String get habitDetail_freqChartCombine_weeklyText => 'Semana';
@@ -826,7 +826,7 @@ class L10nEs extends L10n {
   String get habitDetail_freqChartCombine_yearlyText => 'Año';
 
   @override
-  String get habitDetail_freqChartNaviBar_nowText => 'Presente';
+  String get habitDetail_freqChartNaviBar_nowText => 'Ahora';
 
   @override
   String get habitDetail_freqChart_expanded_hideTooltip =>
@@ -837,7 +837,7 @@ class L10nEs extends L10n {
       'Mostrar gráfico de historial';
 
   @override
-  String get habitDetail_descSubgroup_title => 'Memo';
+  String get habitDetail_descSubgroup_title => 'Nota';
 
   @override
   String get habitDetail_otherSubgroup_title => 'Otros';
@@ -871,7 +871,7 @@ class L10nEs extends L10n {
       'Volver a hoy';
 
   @override
-  String get common_loadError_text => 'Failed to load';
+  String get common_loadError_text => 'No se pudo cargar';
 
   @override
   String get common_loadError_retryText => 'Volver a intentar';
@@ -887,7 +887,7 @@ class L10nEs extends L10n {
 
   @override
   String habitDetail_changeGoal_currentChipText(String goal) {
-    return 'Actualmente: $goal';
+    return 'actual: $goal';
   }
 
   @override
@@ -915,7 +915,7 @@ class L10nEs extends L10n {
   String get habitDetail_changeGoal_saveText => 'guardar';
 
   @override
-  String get habitDetail_skipReason_title => 'Saltar razón';
+  String get habitDetail_skipReason_title => 'Motivo para omitir';
 
   @override
   String get habitDetail_skipReason_bodyHelpText => 'Escribe algo aquí...';
@@ -930,7 +930,7 @@ class L10nEs extends L10n {
   String get appSetting_appbar_titleText => 'Ajustes';
 
   @override
-  String get appSetting_displaySubgroupText => 'Mostrar';
+  String get appSetting_displaySubgroupText => 'Visualización';
 
   @override
   String get appSetting_operationSubgroupText => 'Operación';
@@ -941,7 +941,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_dragCalendarByPageTile_subtitleText =>
-      'Si la función está habilitada, la navegación por la lista del calendario se realizará arrastrándola página por página. La posición predeterminada está inactiva.';
+      'Si está activado, el calendario de la barra superior de la página de inicio se arrastrará página a página. De forma predeterminada, está desactivado.';
 
   @override
   String get appSetting_changeRecordStatusOpTile_titleText =>
@@ -957,17 +957,18 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_openRecordStatusDialogOpTile_subtitleText =>
-      'Modifique el comportamiento del clic para abrir la ventana emergente detallada de los registros diarios en la página principal.';
+      'Modificar el comportamiento del clic para abrir la ventana emergente detallada de los registros diarios en la página principal.';
 
   @override
-  String get appSetting_expandTimerDelayTile_titleText => 'Group expand delay';
+  String get appSetting_expandTimerDelayTile_titleText =>
+      'Retraso en la expansión del grupo';
 
   @override
   String get appSetting_expandTimerDelayTile_subtitleText =>
-      'Set how long to hover over a collapsed group header before it auto-expands during drag-and-drop.';
+      'Establecer cuánto tiempo pasará el cursor sobre el encabezado de un grupo contraído antes de que se expanda automáticamente al arrastrar y soltar.';
 
   @override
-  String get appSetting_expandTimerDelay_default => 'Por Defecto';
+  String get appSetting_expandTimerDelay_default => 'Predeterminado';
 
   @override
   String get appSetting_expandTimerDelay_fast => 'Rápido';
@@ -976,18 +977,18 @@ class L10nEs extends L10n {
   String get appSetting_expandTimerDelay_slow => 'Lento';
 
   @override
-  String get appSetting_appThemeColorTile_titleText => 'Color del Tema';
+  String get appSetting_appThemeColorTile_titleText => 'Color del tema';
 
   @override
-  String get appSetting_appThemeModeTile_titleText => 'Modo del Tema';
+  String get appSetting_appThemeModeTile_titleText => 'Modo del tema';
 
   @override
   String get appSetting_appThemeColorChosenDiloag_titleText =>
-      'Elige el Color del Tema';
+      'Elegir el color del tema';
 
   @override
   String get appSetting_appThemeColorChosenDialog_subTitleText_android =>
-      'Usar el color principal del Fondo de Pantalla (Android 12+)';
+      'Usar el color principal del fondo de pantalla (Android 12+)';
 
   @override
   String get appSetting_appThemeColorChosenDialog_subTitleText_linux =>
@@ -999,10 +1000,10 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_appThemeColorChosenDialog_subTitleText_windows =>
-      'Use system accent or window/glass color';
+      'Usar un acento del sistema o color de ventana/vidrio';
 
   @override
-  String get appSetting_firstDayOfWeek_titleText => 'Primer dia de la semana';
+  String get appSetting_firstDayOfWeek_titleText => 'Primer día de la semana';
 
   @override
   String get appSetting_firstDayOfWeekDialog_titleText =>
@@ -1013,12 +1014,12 @@ class L10nEs extends L10n {
 
   @override
   String appSetting_changeLanguage_followSystem_text(String localeName) {
-    return 'Por el sistema ($localeName)';
+    return 'Según el sistema ($localeName)';
   }
 
   @override
   String get appSetting_changeLanguage_followSystem_noLocale_text =>
-      'Seguir Sistema';
+      'Según el sistema';
 
   @override
   String get appSetting_changeLanguageTile_titleText => 'Idioma';
@@ -1039,15 +1040,15 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_openSystemLanguageTile_titleText =>
-      'Ajustes de Idioma del Sistema';
+      'Ajustes del idioma del sistema';
 
   @override
   String get appSetting_openSystemLanguageTile_dialogTitle =>
-      'Abrir Ajustes de Idioma del Sistema';
+      'Abrir ajustes de idioma del sistema';
 
   @override
   String get appSetting_openSystemLanguageTile_macosDialogContent =>
-      'Due to macOS limitations, the app language cannot be changed directly. To switch languages, follow these steps:\n\n1. Open **System Settings > General > Language & Region**\n2. Add this app in the **Applications** list and choose a language';
+      'Debido a las limitaciones de macOS, el idioma de la aplicación no se puede cambiar directamente. Para cambiar de idioma, sigue estos pasos:\n\n1. Abre **Configuración del sistema > General > Idioma y región**\n2. Añade esta aplicación a la lista **Aplicaciones** y elige un idioma';
 
   @override
   String appSetting_dateDisplayFormat_titleText(String formatTemplate) {
@@ -1068,7 +1069,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_compactUISwitcher_subtitleText =>
-      'Permitir que la tabla de control de hábitos muestre más contenido, pero algunos UI y texto pueden aparecer más pequeños.';
+      'Permitir que la tabla de control de hábitos muestre más contenido, pero algunos elementos de la interfaz y texto pueden aparecer más pequeños.';
 
   @override
   String get appSetting_appleCollapsedSidebarSwitcher_titleText =>
@@ -1080,11 +1081,11 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_collapsed_calendar_bararea_titleText =>
-      'Ajuste de la zona de validación de hábitos.';
+      'Tamaño del área de registro';
 
   @override
   String get appSetting_collapsed_calendar_bararea_subtitleText =>
-      'Ajusta el porcentaje para tener más o menos espacio en el área de validación de hábitos.';
+      'Ajusta el porcentaje para tener más o menos espacio en el área de registro de hábitos.';
 
   @override
   String get appSetting_collapsed_calendar_bararea_defaultText => 'Por defecto';
@@ -1105,7 +1106,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_export_subtitleText =>
-      'Hábitos exportados en formato JSON. Este archivo se puede volver a importar.';
+      'Exporta los hábitos a un archivo JSON que podrás importar más tarde.';
 
   @override
   String get appSetting_import_titleText => 'Importar';
@@ -1187,17 +1188,17 @@ class L10nEs extends L10n {
     int completeCount,
     int totalCount,
   ) {
-    return 'Importado $completeCount/$totalCount';
+    return 'Importados $completeCount/$totalCount';
   }
 
   @override
   String appSetting_importDialog_completeTitle(int count) {
-    return 'Importación completa de $count hábitos';
+    return 'Se importaron $count hábitos';
   }
 
   @override
   String appSetting_importDialog_completeTitleGroups(int count) {
-    return 'Importación completa de $count grupos';
+    return 'Se importaron $count grupos';
   }
 
   @override
@@ -1208,7 +1209,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_resetConfig_subtitleText =>
-      'Restablecer todas los ajustes a los valores predeterminados.';
+      'Restablecer todos los ajustes a los valores predeterminados.';
 
   @override
   String get appSetting_resetConfigDialog_titleText =>
@@ -1216,7 +1217,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_resetConfigDialog_subtitleText =>
-      'Restablecer todas los ajustes a los valores predeterminados, debes reiniciar la aplicación para aplicar los cambios.';
+      'Restablecer todos los ajustes; debes reiniciar la aplicación para aplicarlos.';
 
   @override
   String get appSetting_resetConfigDialog_cancelText => 'cancelar';
@@ -1226,7 +1227,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_resetConfigSuccess_snackbarText =>
-      'Restablecimiento de los ajustes fue exitoso';
+      'Ajustes restablecidos';
 
   @override
   String get appSetting_otherSubgroupText => 'Otros';
@@ -1252,7 +1253,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_clearCache_snackBar_partSuccText =>
-      'Error al borrar parcialmente la memoria caché';
+      'No se pudo borrar toda la caché';
 
   @override
   String get appSetting_clearCache_snackBar_succText =>
@@ -1260,7 +1261,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_clearCache_snackBar_failText =>
-      'Error al borrar la caché';
+      'No se pudo borrar la caché';
 
   @override
   String get appSetting_debugger_titleText => 'Información de depuración';
@@ -1350,7 +1351,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_failedTile_titleText =>
-      'Compruebe los registros de fallos';
+      'Comprobar los registros de fallos';
 
   @override
   String appSync_failedTile_errorText(String info) {
@@ -1404,11 +1405,11 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_webdav_newServerConfirmDialog_subtitleText =>
-      'La sincronización creará los directorios necesarios y subirá los hábitos al servidor. ¿Continuar?';
+      'La sincronización creará los directorios necesarios y subirá los hábitos locales al servidor. ¿Continuar?';
 
   @override
   String get appSync_webdav_newServerConfirmDialog_confirmText =>
-      'Sincronizar ahora!';
+      '¡Sincronizar ahora!';
 
   @override
   String get appSync_webdav_oldServerConfirmDialog_titleText =>
@@ -1416,11 +1417,11 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_webdav_oldServerConfirmDialog_subtitleText =>
-      'El directorio está vacío. La sincronización mezclará los hábitos subidos y en local. ¿Continuar?';
+      'El directorio no está vacío. La sincronización combinará los hábitos del servidor y los locales. ¿Continuar?';
 
   @override
   String get appSync_webdav_oldServerConfirmDialog_confirmText =>
-      'Confirmar mezcla';
+      'Confirmar combinación';
 
   @override
   String get appSync_exportAllLogsTile_titleText =>
@@ -1464,24 +1465,24 @@ class L10nEs extends L10n {
   String appSync_syncInterval_text(String name) {
     String _temp0 = intl.Intl.selectLogic(name, {
       'manual': 'Manual',
-      'minute5': '5 Minutos',
-      'minute15': '15 Minutos',
-      'minute30': '30 Minutos',
-      'hour1': '1 Hora',
+      'minute5': '5 minutos',
+      'minute15': '15 minutos',
+      'minute30': '30 minutos',
+      'hour1': '1 hora',
       'other': 'Desconocido',
     });
     return '$_temp0';
   }
 
   @override
-  String get appSync_syncIntervalTile_title => 'Obtener Intervalo';
+  String get appSync_syncIntervalTile_title => 'Intervalo de sincronización';
 
   @override
   String get appSync_summaryTile_title => 'Servidor de sincronización';
 
   @override
   String get appSync_summaryTile_subtitle_text_notConfigured =>
-      'No Configurado';
+      'No configurado';
 
   @override
   String get appSync_exportAllLogsTile_exportSubjectText =>
@@ -1526,7 +1527,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_serverEditor_pathTile_hintText =>
-      'Introduzca una ruta válida de WebDAV.';
+      'Introduce una ruta WebDAV válida.';
 
   @override
   String get appSync_serverEditor_pathTile_errorText_emptyPath =>
@@ -1537,7 +1538,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_serverEditor_usernameTile_hintText =>
-      'Ingrese el nombre de usuario aquí, deje vacío si no es necesario';
+      'Introduce aquí el nombre de usuario; déjalo vacío si no es necesario.';
 
   @override
   String get appSync_serverEditor_passwordTile_titleText => 'Contraseña';
@@ -1548,7 +1549,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_serverEditor_timeoutTile_titleText =>
-      'Segundos de tiempo de espera de sincronización';
+      'Tiempo de espera de sincronización (segundos)';
 
   @override
   String appSync_serverEditor_timeoutTile_hintText(int seconds, String unit) {
@@ -1562,11 +1563,11 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get appSync_serverEditor_timeoutTile_unitText => 'sg';
+  String get appSync_serverEditor_timeoutTile_unitText => 's';
 
   @override
   String get appSync_serverEditor_connTimeoutTile_titleText =>
-      'Segundos de tiempo de espera de conexión de red';
+      'Tiempo de espera de conexión de red (segundos)';
 
   @override
   String appSync_serverEditor_connTimeoutTile_hintText(
@@ -1587,7 +1588,7 @@ class L10nEs extends L10n {
 
   @override
   String get appSync_serverEditor_connRetryCountTile_titleText =>
-      'Network Connection Retry Count';
+      'Número de reintentos de conexión de red';
 
   @override
   String appSync_serverEditor_connRetryCountTile_hintText(int count) {
@@ -1595,71 +1596,75 @@ class L10nEs extends L10n {
       count,
       locale: localeName,
       other: '$count',
-      zero: 'Retry disabled',
+      zero: 'Reintentos desactivados',
     );
-    return 'Default: $_temp0';
+    return 'Valor predeterminado: $_temp0';
   }
 
   @override
-  String get appSync_serverEditor_netTypeTile_titleText => 'Network Sync Mode';
+  String get appSync_serverEditor_netTypeTile_titleText =>
+      'Modo de sincronización de red';
 
   @override
   String appSync_serverEditor_netTypeTile_typeTooltip(String type) {
     String _temp0 = intl.Intl.selectLogic(type, {
-      'mobile': 'Sync on Cellular Network',
-      'wifi': 'Sync on Wifi',
-      'other': 'Unknown',
+      'mobile': 'Sincronizar con red móvil',
+      'wifi': 'Sincronizar con Wifi',
+      'other': 'Desconocido',
     });
     return '$_temp0';
   }
 
   @override
-  String get appSync_serverEditor_netTypeTile_lowDataText => 'LowData';
+  String get appSync_serverEditor_netTypeTile_lowDataText => 'Ahorro de datos';
 
   @override
-  String get appSync_noti_readyToSync_body => 'Preparing to sync...';
+  String get appSync_noti_readyToSync_body =>
+      'Preparándose para sincronizar...';
 
   @override
   String appSync_noti_syncing_title(String synced, String type) {
     String _temp0 = intl.Intl.selectLogic(synced, {
-      'synced': 'Synced ($type)',
-      'failed': 'Sync Failed ($type)',
-      'other': 'Syncing ($type)',
+      'synced': 'Sincronizado ($type)',
+      'failed': 'Sincronización fallida ($type)',
+      'other': 'Sincronizando ($type)',
     });
     return '$_temp0';
   }
 
   @override
   String get appSync_serverEditor_netTypeTile_lowDataTooltip =>
-      'Sync in Low Data Mode';
+      'Sincronización en modo de ahorro de datos';
 
   @override
   String get experimentalFeatures_warnginBanner_title =>
-      'One or more experimental features are enabled, Use with caution.';
+      'Una o más funciones experimentales están habilitadas. Úsalas con precaución.';
 
   @override
-  String get experimentalFeatures_habitSyncTile_titleText => 'Habit Cloud Sync';
+  String get experimentalFeatures_habitSyncTile_titleText =>
+      'Sincronización de hábitos en la nube';
 
   @override
   String get experimentalFeatures_habitSyncTile_subtitleText =>
-      'Once enabled, the app\'s sync option will appear in settings';
+      'Al habilitar, la opción de sincronización de la aplicación aparecerá en la configuración.';
 
   @override
   String experimentalFeatures_warnTile_titleText(String syncName) {
-    return 'Experimental feature ($syncName) is disabled, but the function is still running.';
+    return 'La función experimental ($syncName) está deshabilitada, pero la función aún se está ejecutando.';
   }
 
   @override
   String experimentalFeatures_warnTile_forHabitSyncText(String menuName) {
-    return 'To completely disable, long press to access \'$menuName\' and turn it off.';
+    return 'Para desactivarla por completo, mantén pulsado para acceder a \'$menuName\' y desactívala.';
   }
 
   @override
-  String get experimentalFeatures_habitSearchTile_titleText => 'Habit Search';
+  String get experimentalFeatures_habitSearchTile_titleText =>
+      'Búsqueda de hábitos';
 
   @override
   String get experimentalFeatures_habitSearchTile_subtitleText =>
-      'Once enabled, a search bar will appear at the top of the Habits screen and allowing to search habits.';
+      'Al habilitar, aparecerá una barra de búsqueda en la parte superior de la pantalla de Hábitos que permitirá buscar hábitos.';
 
   @override
   String get appAbout_appbarTile_titleText => 'Acerca de';
@@ -1699,7 +1704,7 @@ class L10nEs extends L10n {
   String get appAbout_licenseThirdPartyTile_subtitleText => 'flutter';
 
   @override
-  String get appAbout_privacyTile_titleText => 'Privacy';
+  String get appAbout_privacyTile_titleText => 'Privacidad';
 
   @override
   String get appAbout_privacyTile_subTitleText =>
@@ -1710,7 +1715,7 @@ class L10nEs extends L10n {
 
   @override
   String get appAbout_donateTile_subTitleText =>
-      'Estoy desarrollando esta aplicación como hobby. Por favor cómprame un ☕.';
+      'Soy un desarrollador independiente. Si te gusta esta aplicación, invítame a un ☕.';
 
   @override
   String get appAbout_donateTile_ways =>
@@ -1729,7 +1734,7 @@ class L10nEs extends L10n {
   String get donateWay_wechatPay => 'Wechat Pay';
 
   @override
-  String get donateWay_cryptoCurrency => 'CRIPTOMONEDAS';
+  String get donateWay_cryptoCurrency => 'Criptomonedas';
 
   @override
   String get donateWay_cryptoCurrency_BTC => 'BTC';
@@ -1767,7 +1772,7 @@ class L10nEs extends L10n {
   String get batchCheckin_status_skip_text => 'Omitir';
 
   @override
-  String get batchCheckin_status_ok_text => 'Terminado';
+  String get batchCheckin_status_ok_text => 'Completado';
 
   @override
   String get batchCheckin_status_double_text => '¡Doble éxito!';
@@ -1780,10 +1785,10 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hábitos',
-      one: 'Hábito',
+      other: 'hábitos seleccionados',
+      one: 'hábito seleccionado',
     );
-    return '$count $_temp0 seleccionados';
+    return '$count $_temp0';
   }
 
   @override
@@ -1809,7 +1814,7 @@ class L10nEs extends L10n {
 
   @override
   String get batchCheckin_save_confirmDialog_body =>
-      'Los registros existentes se sobrescribirán. Después de guardar, se perderán los registros anteriores.';
+      'Al guardar, se sobrescribirán los registros existentes del día seleccionado.';
 
   @override
   String get batchCheckin_save_confirmDialog_confirmButton_text => 'guardar';
@@ -1822,8 +1827,8 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete check-ins',
-      one: 'Delete check-in',
+      other: 'Eliminar registros',
+      one: 'Eliminar registro',
     );
     return '$_temp0';
   }
@@ -1833,18 +1838,18 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count check-ins?',
-      one: 'Delete check-in?',
+      other: '¿Eliminar $count registros?',
+      one: '¿Eliminar registro?',
     );
     return '$_temp0';
   }
 
   @override
-  String get batchCheckin_close_confirmDialog_title => 'Confirmar devolución';
+  String get batchCheckin_close_confirmDialog_title => 'Confirmar salida';
 
   @override
   String get batchCheckin_close_confirmDialog_body =>
-      'Los cambios en el estado de la verificación solo se aplicarán después de guardarlos.';
+      'Los cambios no guardados en los registros se perderán si sales.';
 
   @override
   String get batchCheckin_close_confirmDialog_confirmButton_text => 'salir';
@@ -1853,11 +1858,12 @@ class L10nEs extends L10n {
   String get batchCheckin_close_confirmDialog_cancelButton_text => 'cancelar';
 
   @override
-  String get appReminder_dailyReminder_title => '🏝 ¿Sigues con tus hábitos?';
+  String get appReminder_dailyReminder_title =>
+      '🏝 ¿Has cumplido hoy tus hábitos?';
 
   @override
   String get appReminder_dailyReminder_body =>
-      'Haz clic para ingresar a la aplicación y registrar tu entrada a tiempo.';
+      'Toca para abrir la aplicación y registrar.';
 
   @override
   String get common_habitColorType_cc1 => 'Lila oscuro';
@@ -1869,7 +1875,7 @@ class L10nEs extends L10n {
   String get common_habitColorType_cc3 => 'Morado';
 
   @override
-  String get common_habitColorType_cc4 => 'Azul';
+  String get common_habitColorType_cc4 => 'Azul real';
 
   @override
   String get common_habitColorType_cc5 => 'Cian oscuro';
@@ -1887,10 +1893,10 @@ class L10nEs extends L10n {
   String get common_habitColorType_cc9 => 'Lima';
 
   @override
-  String get common_habitColorType_cc10 => 'Morado oscuro';
+  String get common_habitColorType_cc10 => 'Orquídea oscura';
 
   @override
-  String get common_habitColorType_custom => 'Custom';
+  String get common_habitColorType_custom => 'Personalizado';
 
   @override
   String common_habitColorType_default(int index) {
@@ -1898,13 +1904,13 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get common_appThemeColor_system => 'System';
+  String get common_appThemeColor_system => 'Sistema';
 
   @override
-  String get common_appThemeColor_primary => 'Primary';
+  String get common_appThemeColor_primary => 'Principal';
 
   @override
-  String get common_appThemeColor_dynamic => 'Dynamic';
+  String get common_appThemeColor_dynamic => 'Dinámico';
 
   @override
   String get common_customDateTimeFormatPicker_useSystemFormat_text =>
@@ -1927,7 +1933,7 @@ class L10nEs extends L10n {
   String get common_customDateTimeFormatPicker_SepTileText => 'Separador';
 
   @override
-  String get common_customDateTimeFormatPicker_sepDash_text => 'Guión';
+  String get common_customDateTimeFormatPicker_sepDash_text => 'Guion';
 
   @override
   String get common_customDateTimeFormatPicker_sepSlash_text => 'Barra oblicua';
@@ -1958,18 +1964,18 @@ class L10nEs extends L10n {
       'Usar nombre completo';
 
   @override
-  String get appDateFormat_leadingZero_text => 'Use leading zeros';
+  String get appDateFormat_leadingZero_text => 'Usar ceros a la izquierda';
 
   @override
-  String get appDateFormat_preview_text => 'Preview';
+  String get appDateFormat_preview_text => 'Vista previa';
 
   @override
   String get common_customDateTimeFormatPicker_applyFreqChart_text =>
-      'Solicitar tabla de frecuencia';
+      'Aplicar al gráfico de frecuencia';
 
   @override
   String get common_customDateTimeFormatPicker_applyHeapmap_text =>
-      'Solicitar calendario';
+      'Aplicar al calendario';
 
   @override
   String get common_customDateTimeFormatPicker_cancelButton_text => 'cancelar';
@@ -1979,16 +1985,16 @@ class L10nEs extends L10n {
       'confirmar';
 
   @override
-  String get common_errorPage_title => 'Oops, Crashed!';
+  String get common_errorPage_title => '¡Vaya, se ha producido un error!';
 
   @override
-  String get common_errorPage_copied => 'Copied crash information';
+  String get common_errorPage_copied => 'Información del error copiada';
 
   @override
-  String get common_enable_text => 'Enabled';
+  String get common_enable_text => 'Habilitado';
 
   @override
-  String get common_dontShowAgain => 'Don\'t show again';
+  String get common_dontShowAgain => 'No volver a mostrar';
 
   @override
   String get calendarPicker_clip_today => 'Hoy';
@@ -2015,7 +2021,7 @@ class L10nEs extends L10n {
       locale: localeName,
       other: '$number hábitos',
       one: '1 hábito',
-      zero: 'hábitos',
+      zero: 'el hábito actual',
     );
     return '¿Exportar $_temp0?';
   }
@@ -2024,16 +2030,16 @@ class L10nEs extends L10n {
   String get exportConfirmDialog_option_includeRecords => 'incluir registros';
 
   @override
-  String get exportConfirmDialog_option_includeGroups => 'include groups';
+  String get exportConfirmDialog_option_includeGroups => 'Incluir grupos';
 
   @override
   String exportConfirmDialog_tile_includeRecords(int count) {
-    return 'Include $count records';
+    return 'Incluir $count registros';
   }
 
   @override
   String exportConfirmDialog_tile_includeGroups(int count) {
-    return 'Include $count groups';
+    return 'Incluir $count grupos';
   }
 
   @override
@@ -2061,22 +2067,22 @@ class L10nEs extends L10n {
   String get debug_logLevel_error => 'Error';
 
   @override
-  String get debug_logLevel_fatal => 'Fatal';
+  String get debug_logLevel_fatal => 'Error grave';
 
   @override
   String get debug_collectLogTile_title => 'Recopilando los registros';
 
   @override
   String get debug_collectLogTile_enable_subtitle =>
-      'Haz clic para detener la recopilación de registros.';
+      'Toca para detener la recopilación de registros.';
 
   @override
   String get debug_collectLogTile_disable_subtitle =>
-      'Haz clic para iniciar la recopilación de registros.';
+      'Toca para iniciar la recopilación de registros.';
 
   @override
   String get debug_downladDebugLogs_subject =>
-      'Descargar registros de depuración';
+      'Descargando registros de depuración';
 
   @override
   String get dbeug_clearDebugLogs_complete_snackbar =>
@@ -2084,10 +2090,10 @@ class L10nEs extends L10n {
 
   @override
   String get debug_downladDebugInfo_subject =>
-      'Descargar la información de depuración';
+      'Descargando la información de depuración';
 
   @override
-  String get debug_shareDebugZip_tooltip => 'Share debug bundle';
+  String get debug_shareDebugZip_tooltip => 'Compartir paquete de depuración';
 
   @override
   String debug_downladDebugZip_subject(String fileName) {
@@ -2103,7 +2109,7 @@ class L10nEs extends L10n {
 
   @override
   String get debug_debuggerLogCard_subtitle =>
-      'Para incluir información de registro de depuración local, es necesario habilitar el convertidor del recopilador de registros.';
+      'Incluye información del registro de depuración local; hay que activar la recopilación de registros.';
 
   @override
   String get debug_debuggerLogCard_saveButton_text => 'Descargar';
@@ -2116,7 +2122,7 @@ class L10nEs extends L10n {
 
   @override
   String get debug_debuggerInfoCard_subtitle =>
-      'Incluir información de depuración de la aplicación.';
+      'Incluye información de depuración de la aplicación.';
 
   @override
   String get debug_debuggerInfoCard_openButton_text => 'Abrir';
@@ -2131,22 +2137,22 @@ class L10nEs extends L10n {
   @override
   String confirmDialog_confirm_text(String type) {
     String _temp0 = intl.Intl.selectLogic(type, {
-      'save': 'Save',
-      'exit': 'Exit',
-      'delete': 'Delete',
-      'other': 'Confirm',
+      'save': 'Guardar',
+      'exit': 'Salir',
+      'delete': 'Eliminar',
+      'other': 'Confirmar',
     });
     return '$_temp0';
   }
 
   @override
-  String get confirmDialog_cancel_text => 'Cancel';
+  String get confirmDialog_cancel_text => 'Cancelar';
 
   @override
   String get snackbar_undoText => 'DESHACER';
 
   @override
-  String get snackbar_dismissText => 'RECHAZAR';
+  String get snackbar_dismissText => 'CERRAR';
 
   @override
   String get contributors_tile_title => 'Colaboradores';
@@ -2158,92 +2164,93 @@ class L10nEs extends L10n {
   String get userAction_doubleTap => 'Doble';
 
   @override
-  String get userAction_longTap => 'Longitud';
+  String get userAction_longTap => 'Larga';
 
   @override
-  String get channelName_habitReminder => 'Habit Reminder';
+  String get channelName_habitReminder => 'Recordatorio de hábito';
 
   @override
-  String get channelName_appReminder => 'Prompt';
+  String get channelName_appReminder => 'Aviso';
 
   @override
-  String get channelName_appDebugger => 'Debugger';
+  String get channelName_appDebugger => 'Depurador';
 
   @override
-  String get channelName_appSyncing => 'Sync Process';
+  String get channelName_appSyncing => 'Proceso de sincronización';
 
   @override
   String get channelDesc_appSyncing =>
-      'Used to show sync progress and non-failure results';
+      'Se utiliza para mostrar el progreso de la sincronización y los resultados sin errores';
 
   @override
-  String get channelName_appSyncFailed => 'Sync Failed';
+  String get channelName_appSyncFailed => 'Sincronización fallida';
 
   @override
-  String get channelDesc_appSyncFailed => 'Used to alert when sync fails';
+  String get channelDesc_appSyncFailed =>
+      'Se utiliza para alertar cuando falla la sincronización';
 
   @override
   String changelog_banner_title(String version) {
-    return 'What\'s New in v$version';
+    return 'Novedades de la v$version';
   }
 
   @override
-  String get changelog_banner_action => 'CLOSE';
+  String get changelog_banner_action => 'CERRAR';
 
   @override
-  String get changelog_banner_view => 'VIEW';
+  String get changelog_banner_view => 'VER';
 
   @override
-  String get changelog_dialog_title => 'Changelog';
+  String get changelog_dialog_title => 'Registro de cambios';
 
   @override
-  String get changelog_view_full => 'View Full Changelog';
+  String get changelog_view_full => 'Ver registro de cambios completo';
 
   @override
-  String get habitGroup_uncategorized => 'No Group';
+  String get habitGroup_uncategorized => 'Sin grupo';
 
   @override
-  String get habitDetail_groupTile_title => 'Group';
+  String get habitDetail_groupTile_title => 'Grupo';
 
   @override
-  String get habitEdit_groupTile_title => 'Group';
+  String get habitEdit_groupTile_title => 'Grupo';
 
   @override
-  String get habitEdit_groupPicker_hintText => 'Search or create group';
+  String get habitEdit_groupPicker_hintText => 'Buscar o crear grupo';
 
   @override
-  String get habitEdit_groupPicker_noGroup => 'No Group';
+  String get habitEdit_groupPicker_noGroup => 'Sin grupo';
 
   @override
   String habitEdit_groupPicker_createGroup(String name) {
-    return 'Create \"$name\"';
+    return 'Crear \"$name\"';
   }
 
   @override
-  String get habitEdit_groupPicker_loading => 'Loading groups…';
+  String get habitEdit_groupPicker_loading => 'Cargando grupos…';
 
   @override
-  String get groupManage_appbar_title => 'Manage Groups';
+  String get groupManage_appbar_title => 'Gestionar grupos';
 
   @override
   String groupManage_selectionAppbar_title(int count) {
-    return '$count selected';
+    return '$count seleccionado(s)';
   }
 
   @override
   String get groupManage_emptyState_text =>
-      'No groups yet\nTap + to create your first group';
+      'Aún no hay grupos\nToca + para crear tu primer grupo';
 
   @override
-  String get groupManage_deleteDialog_title => 'Delete Group';
+  String get groupManage_deleteDialog_title => 'Eliminar grupo';
 
   @override
   String groupManage_deleteDialog_content(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Habits in these $count groups will become uncategorized.',
-      one: 'Habits in this group will become uncategorized.',
+      other: 'Los hábitos de estos $count grupos pasarán a no tener categoría.',
+      one: 'Los hábitos de este grupo pasarán a no tener categoría.',
     );
     return '$_temp0';
   }
@@ -2252,47 +2259,47 @@ class L10nEs extends L10n {
   String get groupManage_deleteDialog_confirm => 'Borrar';
 
   @override
-  String get groupManage_deleteDialog_cancel => 'Cancel';
+  String get groupManage_deleteDialog_cancel => 'Cancelar';
 
   @override
-  String get groupManage_deleted_snackbarText => 'Group deleted';
+  String get groupManage_deleted_snackbarText => 'Grupo eliminado';
 
   @override
-  String get groupManage_undo_snackbarAction => 'Undo';
+  String get groupManage_undo_snackbarAction => 'Deshacer';
 
   @override
-  String get groupManage_editDialog_title => 'Edit Group';
+  String get groupManage_editDialog_title => 'Editar grupo';
 
   @override
-  String get groupManage_createButton_tooltip => 'Create group';
+  String get groupManage_createButton_tooltip => 'Crear grupo';
 
   @override
-  String get groupManage_createDialog_title => 'Create Group';
+  String get groupManage_createDialog_title => 'Crear grupo';
 
   @override
-  String get groupManage_nameRequired => 'Name is required';
+  String get groupManage_nameRequired => 'El nombre es obligatorio';
 
   @override
   String groupManage_nameTooLong(int max) {
-    return 'Name must be ≤ $max characters';
+    return 'El nombre debe tener un máximo de $max caracteres';
   }
 
   @override
-  String get groupManage_name_label => 'Por nombre';
+  String get groupManage_name_label => 'Nombre';
 
   @override
-  String get groupManage_desc_label => 'Description';
+  String get groupManage_desc_label => 'Descripción';
 
   @override
   String groupManage_descTooLong(int max) {
-    return 'Description should be ≤ $max characters';
+    return 'La descripción debe tener un máximo de $max caracteres';
   }
 
   @override
-  String get groupManage_sortTile_text => 'Sort Groups';
+  String get groupManage_sortTile_text => 'Ordenar grupos';
 
   @override
-  String get groupManage_sectionTitle_text => 'Groups';
+  String get groupManage_sectionTitle_text => 'Grupos';
 
   @override
   String get groupManage_createDateTile_title => 'Creado';
@@ -2301,19 +2308,19 @@ class L10nEs extends L10n {
   String get groupManage_modifyDateTile_title => 'Modificado';
 
   @override
-  String get groupManage_icon_label => 'Icon';
+  String get groupManage_icon_label => 'Icono';
 
   @override
-  String get groupManage_icon_none => 'vacío';
+  String get groupManage_icon_none => 'Ninguno';
 
   @override
-  String get groupManage_color_label => 'Por color';
+  String get groupManage_color_label => 'Color';
 
   @override
-  String get groupManage_color_none => 'vacío';
+  String get groupManage_color_none => 'Ninguno';
 
   @override
-  String get groupManage_reorder_tooltip => 'Reorder groups';
+  String get groupManage_reorder_tooltip => 'Reordenar grupos';
 
   @override
   String get groupManage_menu_edit => 'Editar';
@@ -2325,79 +2332,79 @@ class L10nEs extends L10n {
   String get groupManage_selectAll => 'Seleccionar todo';
 
   @override
-  String get groupHeader_menu_manage => 'Manage';
+  String get groupHeader_menu_manage => 'Gestionar';
 
   @override
-  String get groupHeader_menu_collapseAll => 'Collapse all';
+  String get groupHeader_menu_collapseAll => 'Contraer todo';
 
   @override
-  String get groupHeader_menu_expandAll => 'Expand all';
+  String get groupHeader_menu_expandAll => 'Expandir todo';
 
   @override
   String get appSetting_manageGroups_subtitleText =>
-      'Create, edit, and delete habit groups';
+      'Crear, editar y eliminar grupos de hábitos';
 
   @override
   String get habitDisplay_groupType_manual => 'Orden propio';
 
   @override
   String confirmDialog_confirmAndSkip_text(String action) {
-    return '$action, and don\'t ask again';
+    return '$action y no volver a preguntar';
   }
 
   @override
-  String get habitDisplay_groupModifyConfirm_previewTitle => 'Preview';
+  String get habitDisplay_groupModifyConfirm_previewTitle => 'Vista previa';
 
   @override
-  String get appSupport_title => 'Support Table Habit';
+  String get appSupport_title => 'Apoya a Table Habit';
 
   @override
   String get appSupport_message =>
-      'Your support helps improve Table Habit and reach more people.';
+      'Tu apoyo ayuda a mejorar Table Habit y a llegar a más personas.';
 
   @override
-  String get appSupport_starOnGitHub => 'Star on GitHub';
+  String get appSupport_starOnGitHub => 'Marcar con una estrella en GitHub';
 
   @override
-  String get appSupport_rateOnGooglePlay => 'Rate on Google Play';
+  String get appSupport_rateOnGooglePlay => 'Valorar en Google Play';
 
   @override
-  String get appSupport_rateOnAppStore => 'Rate on the App Store';
+  String get appSupport_rateOnAppStore => 'Valorar en la App Store';
 
   @override
-  String get appSupport_openOnMicrosoftStore => 'Rate on Microsoft Store';
+  String get appSupport_openOnMicrosoftStore => 'Valorar en Microsoft Store';
 
   @override
-  String get appSupport_favoriteOnFlathub => 'Favorite on Flathub';
+  String get appSupport_favoriteOnFlathub => 'Marcar como favorito en Flathub';
 
   @override
-  String get appSupport_later => 'Remind me later';
+  String get appSupport_later => 'Recordármelo más tarde';
 
   @override
-  String get appSupport_never => 'Don\'t remind me again';
+  String get appSupport_never => 'No volver a recordármelo';
 
   @override
   String get appSupport_linkFailed =>
-      'Unable to complete this action. Please try again.';
+      'No se ha podido completar esta acción. Por favor, inténtalo de nuevo.';
 
   @override
-  String get appSupport_participateTitle => 'Contribute to Table Habit';
+  String get appSupport_participateTitle => 'Contribuye a Table Habit';
 
   @override
   String get appSupport_participateMessage =>
-      'Explore the source code, contribute, or share issues and ideas.';
+      'Explora el código fuente, colabora o comparte problemas e ideas.';
 
   @override
   String appSupport_page(int page, int count) {
-    return 'Page $page of $count';
+    return 'Página $page de $count';
   }
 
   @override
   String get appSupport_saveFailed =>
-      'The reminder could not be saved. Please try again.';
+      'No se ha podido guardar el recordatorio. Por favor, inténtalo de nuevo.';
 
   @override
-  String get appSetting_uiStyle_titleText => 'UI style';
+  String get appSetting_uiStyle_titleText => 'Estilo de interfaz';
 
   @override
   String get appSetting_uiStyle_automatic => 'Automático';
@@ -2410,11 +2417,11 @@ class L10nEs extends L10n {
 
   @override
   String get appSetting_appleSidebarStyle_titleText =>
-      'Apple Sidebar appearance';
+      'Apariencia de la barra lateral de Apple';
 
   @override
-  String get appSetting_appleSidebarStyle_inset => 'Inset';
+  String get appSetting_appleSidebarStyle_inset => 'Con margen';
 
   @override
-  String get appSetting_appleSidebarStyle_edge => 'Edge';
+  String get appSetting_appleSidebarStyle_edge => 'Al borde';
 }

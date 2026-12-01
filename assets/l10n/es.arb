@@ -5,10 +5,23 @@
         "description": "The human-readable name of the language used for the locale."
     },
     "appName": "Table Habit",
+    "common_listSeparator": ", ",
+    "@common_listSeparator": {
+        "description": "Separator used between items in compact localized lists."
+    },
     "habitEdit_saveButton_text": "Guardar",
     "habitEdit_habitName_hintText": "Nombre del hábito",
     "habitEdit_colorPicker_title": "Escoge un color",
     "habitEdit_colorPicker_historySectionLabel": "Usado recientemente",
+    "habitEdit_colorPicker_customSectionLabel": "{tinted, select, true {Personalizado (tintado)} false {Personalizado} other {Personalizado}}",
+    "@habitEdit_colorPicker_customSectionLabel": {
+        "placeholders": {
+            "tinted": {
+                "type": "String",
+                "description": "<bool>.toString()"
+            }
+        }
+    },
     "habitEdit_colorPicker_cancel": "Cancelar",
     "habitEdit_colorPicker_tintToggleLabel": "Teñir según el tema",
     "habitEdit_colorPicker_tintedLabel": "Con tinte",
@@ -264,6 +277,17 @@
     "@habitDisplay_doneButton_label": {
         "description": "Mirrors Apple's localized UIKitCore Localizable.strings \"Done\" system bar button item."
     },
+    "habitDisplay_selectedHabits_title": "Seleccionados: {count}",
+    "@habitDisplay_selectedHabits_title": {
+        "description": "Apple selection AppBar title showing the number of selected habits",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of selected habits",
+                "example": "3"
+            }
+        }
+    },
     "habitDisplay_editPopMenu_export": "Exportar",
     "habitDisplay_editPopMenu_delete": "Borrar",
     "habitDisplay_editPopMenu_clone": "Plantilla",
@@ -317,6 +341,78 @@
             }
         }
     },
+    "habitDisplay_groupModifyConfirm_bodyRemoveGroup": "Se quitará el grupo de los hábitos",
+    "habitDisplay_groupModifyConfirm_bodyChangeStat": "{count, plural, =1 {{count} hábito cambiará de \"{fromGroup}\"{remainingGroupCount, plural, =0{} =1{ y 1 grupo más ({totalGroupCount} grupos en total)} other{ y {remainingGroupCount} grupos más ({totalGroupCount} grupos en total)}} a \"{toGroup}\"} other {{count} hábitos cambiarán de \"{fromGroup}\"{remainingGroupCount, plural, =0{} =1{ y 1 grupo más ({totalGroupCount} grupos en total)} other{ y {remainingGroupCount} grupos más ({totalGroupCount} grupos en total)}} a \"{toGroup}\"}}",
+    "@habitDisplay_groupModifyConfirm_bodyChangeStat": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of habits changing group"
+            },
+            "fromGroup": {
+                "type": "String",
+                "description": "At most the first three source group names"
+            },
+            "toGroup": {
+                "type": "String",
+                "description": "New group name"
+            },
+            "remainingGroupCount": {
+                "type": "int",
+                "description": "Number of omitted source group names; zero means the list is complete"
+            },
+            "totalGroupCount": {
+                "type": "int",
+                "description": "Total number of source groups, including displayed and omitted groups"
+            }
+        }
+    },
+    "habitDisplay_groupModifyConfirm_bodyAddStat": "{count, plural, =1 {{count} hábito sin categoría se agregará a \"{toGroup}\"} other {{count} hábitos sin categoría se agregarán a \"{toGroup}\"}}",
+    "@habitDisplay_groupModifyConfirm_bodyAddStat": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of habits being added"
+            },
+            "toGroup": {
+                "type": "String",
+                "description": "Target group name"
+            }
+        }
+    },
+    "habitDisplay_groupModifyConfirm_bodyRemoveStat": "{count, plural, =1 {{count} hábito tendrá su grupo eliminado} other {{count} hábitos tendrán su grupo eliminado}}",
+    "@habitDisplay_groupModifyConfirm_bodyRemoveStat": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of habits being removed"
+            }
+        }
+    },
+    "habitDisplay_groupModifyConfirm_nameSeparator": ", ",
+    "habitDisplay_groupModify_snackbarText": "{count, plural, =1 {Hábito movido a \"{groupName}\"} other {{count} hábitos movidos a \"{groupName}\"}}",
+    "@habitDisplay_groupModify_snackbarText": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of modified habits"
+            },
+            "groupName": {
+                "type": "String",
+                "description": "Target group name"
+            }
+        }
+    },
+    "habitDisplay_groupModify_snackbarTextRemoved": "{count, plural, =1 {Grupo eliminado de hábito} other {Grupos eliminados de {count} hábitos}}",
+    "@habitDisplay_groupModify_snackbarTextRemoved": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "description": "Number of habits"
+            }
+        }
+    },
+    "habitDisplay_groupModify_undoFailed": "El grupo ha sido modificado en otro lugar, no se puede deshacer",
     "habitDisplay_sort_reverseText": "Invertir",
     "habitDisplay_sortDirection_asc": "(Asc.)",
     "habitDisplay_sortDirection_Desc": "(Desc.)",
@@ -340,6 +436,10 @@
     "habitDisplay_tab_habits_label": "Hábitos",
     "habitDisplay_tab_today_label": "Hoy",
     "habitToday_appBar_title": "Hoy",
+    "habitToday_image_desc": "¡LO HAS CONSEGUIDO!",
+    "@habitToday_image_desc": {
+        "description": "Celebratory text shown when the user completes all their habit tasks for today"
+    },
     "habitToday_card_subtitle_text": "Lo has mantenido durante {days} días",
     "@habitToday_card_subtitle_text": {
         "placeholders": {
@@ -358,6 +458,14 @@
         "description": "Button label for skipping today's habit with dialog"
     },
     "habitDetail_editButton_tooltip": "Editar",
+    "habitDetail_recordCalendar_label": "Registrar",
+    "@habitDetail_recordCalendar_label": {
+        "description": "Button label for opening the habit check-in calendar"
+    },
+    "habitDetail_recordCalendar_tooltip": "Abrir calendario de registros",
+    "@habitDetail_recordCalendar_tooltip": {
+        "description": "Tooltip for opening the habit record calendar"
+    },
     "habitDetail_editPopMenu_unarchive": "Desarchivar",
     "habitDetail_editPopMenu_archive": "Archivar",
     "habitDetail_editPopMenu_export": "Exportar",
@@ -464,6 +572,7 @@
     "habitDetail_editHeatmapCal_dateButtonText": "fecha",
     "habitDetail_editHeatmapCal_valueButtonText": "valor",
     "habitDetail_editHeatmapCal_backToToday_tooltipText": "Volver a hoy",
+    "common_loadError_text": "No se pudo cargar",
     "common_loadError_retryText": "Volver a intentar",
     "habitDetail_notFoundText": "Error al cargar el hábito",
     "habitDetail_notFoundRetryText": "Volver a intentar",
@@ -520,6 +629,11 @@
     "appSetting_changeRecordStatusOpTile_subtitleText": "Modificar el comportamiento del clic para cambiar el estado de los registros diarios en la página principal.",
     "appSetting_openRecordStatusDialogOpTile_titleText": "Abrir registro detallado",
     "appSetting_openRecordStatusDialogOpTile_subtitleText": "Modificar el comportamiento del clic para abrir la ventana emergente detallada de los registros diarios en la página principal.",
+    "appSetting_expandTimerDelayTile_titleText": "Retraso en la expansión del grupo",
+    "@appSetting_expandTimerDelayTile_titleText": {
+        "description": "Title for the group expand timer delay setting tile"
+    },
+    "appSetting_expandTimerDelayTile_subtitleText": "Establecer cuánto tiempo pasará el cursor sobre el encabezado de un grupo contraído antes de que se expanda automáticamente al arrastrar y soltar.",
     "appSetting_expandTimerDelay_default": "Predeterminado",
     "appSetting_expandTimerDelay_fast": "Rápido",
     "appSetting_expandTimerDelay_slow": "Lento",
@@ -529,6 +643,7 @@
     "appSetting_appThemeColorChosenDialog_subTitleText_android": "Usar el color principal del fondo de pantalla (Android 12+)",
     "appSetting_appThemeColorChosenDialog_subTitleText_linux": "Usar el color de fondo seleccionado en el tema GTK+",
     "appSetting_appThemeColorChosenDialog_subTitleText_macos": "Usar el color del tema del sistema",
+    "appSetting_appThemeColorChosenDialog_subTitleText_windows": "Usar un acento del sistema o color de ventana/vidrio",
     "appSetting_firstDayOfWeek_titleText": "Primer día de la semana",
     "appSetting_firstDayOfWeekDialog_titleText": "Mostrar el primer día de la semana",
     "appSetting_firstDayOfWeekDialog_defaultText": " (Por defecto)",
@@ -556,6 +671,10 @@
     "appSetting_languageSubgroupText": "Idioma",
     "appSetting_openSystemLanguageTile_titleText": "Ajustes del idioma del sistema",
     "appSetting_openSystemLanguageTile_dialogTitle": "Abrir ajustes de idioma del sistema",
+    "appSetting_openSystemLanguageTile_macosDialogContent": "Debido a las limitaciones de macOS, el idioma de la aplicación no se puede cambiar directamente. Para cambiar de idioma, sigue estos pasos:\n\n1. Abre **Configuración del sistema > General > Idioma y región**\n2. Añade esta aplicación a la lista **Aplicaciones** y elige un idioma",
+    "@appSetting_openSystemLanguageTile_macosDialogContent": {
+        "description": "Dialog subtitle rendered as Markdown via markdown_widget. Supports **bold** syntax and numbered lists (1. ...). See https://commonmark.org/help/ for supported Markdown features."
+    },
     "appSetting_dateDisplayFormat_titleText": "Formato de visualización de la fecha ({formatTemplate})",
     "@appSetting_dateDisplayFormat_titleText": {
         "placeholders": {
@@ -902,389 +1021,6 @@
             }
         }
     },
-    "appAbout_appbarTile_titleText": "Acerca de",
-    "appAbout_versionTile_titleText": "Versión: {appVersion}",
-    "@appAbout_versionTile_titleText": {
-        "placeholders": {
-            "appVersion": {
-                "type": "String",
-                "example": "1.0.0"
-            }
-        }
-    },
-    "appAbout_versionTile_changeLogPath": "CHANGELOG.md",
-    "appAbout_sourceCodeTile_titleText": "Código fuente",
-    "appAbout_issueTrackerTile_titleText": "Seguimiento de errores",
-    "appAbout_contactEmailTile_titleText": "Contáctame",
-    "appAbout_contactEmailTile_emailBody": "Hola, me alegro de que te hayas comunicado conmigo.\nSi estás informando de un error, indica la versión de la aplicación y describe los pasos para reproducirlo.\n--------------------------------------",
-    "appAbout_licenseTile_titleText": "Licencia",
-    "appAbout_licenseTile_subtitleText": "Licencia Apache versión 2.0",
-    "appAbout_licenseThirdPartyTile_titleText": "Declaración de licencias de terceros",
-    "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
-    "appAbout_privacyTile_subTitleText": "Acceder a la política de privacidad",
-    "appAbout_donateTile_titleText": "Donar",
-    "appAbout_donateTile_subTitleText": "Soy un desarrollador independiente. Si te gusta esta aplicación, invítame a un ☕.",
-    "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",
-    "@appAbout_donateTile_ways": {
-        "description": "Donate begin with `@` and split with `,`, available ways: paypal, buyMeACoffee, alipay, wechatPay"
-    },
-    "donateWay_paypal": "Paypal",
-    "donateWay_buyMeACoffee": "Invítame a un café",
-    "donateWay_alipay": "Alipay",
-    "donateWay_wechatPay": "Wechat Pay",
-    "donateWay_cryptoCurrency": "Criptomonedas",
-    "donateWay_cryptoCurrency_BTC": "BTC",
-    "donateWay_cryptoCurrency_ETH": "ETH",
-    "donateWay_cryptoCurrency_BNB": "BNB",
-    "donateWay_cryptoCurrency_AVAX": "AVAX",
-    "donateWay_cryptoCurrency_FTM": "FTM",
-    "donateWay_firstQRGroup": "Alipay y Wechat Pay",
-    "appAbout_donateDialog_copiedCrypto_msg": "Copiada la dirección de {name}",
-    "@appAbout_donateDialog_copiedCrypto_msg": {
-        "placeholders": {
-            "name": {
-                "type": "String",
-                "example": "BTC"
-            }
-        }
-    },
-    "batchCheckin_appbar_title": "Registro por lotes",
-    "batchCheckin_datePicker_prevButton_tooltip": "El día anterior",
-    "batchCheckin_datePicker_nextButton_tooltip": "El día siguiente",
-    "batchCheckin_status_skip_text": "Omitir",
-    "batchCheckin_status_ok_text": "Completado",
-    "batchCheckin_status_double_text": "¡Doble éxito!",
-    "batchCheckin_status_zero_text": "Incompleto",
-    "batchCheckin_habits_groupTitle": "{count} {count, plural, =1{hábito seleccionado} other{hábitos seleccionados}}",
-    "@batchCheckin_habits_groupTitle": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "example": "1"
-            }
-        }
-    },
-    "batchCheckin_save_button_text": "Guardar",
-    "batchCheckin_reset_button_text": "Restablecer",
-    "batchCheckin_completed_snackbar_text": "Modificado {count, plural, =1{estado del hábito} other{estado de {count} hábitos}}",
-    "@batchCheckin_completed_snackbar_text": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "example": "1"
-            }
-        }
-    },
-    "batchCheckin_save_confirmDialog_title": "Sobrescribir registros existentes",
-    "batchCheckin_save_confirmDialog_body": "Al guardar, se sobrescribirán los registros existentes del día seleccionado.",
-    "batchCheckin_save_confirmDialog_confirmButton_text": "guardar",
-    "batchCheckin_save_confirmDialog_cancelButton_text": "cancelar",
-    "batchCheckin_close_confirmDialog_title": "Confirmar salida",
-    "batchCheckin_close_confirmDialog_body": "Los cambios no guardados en los registros se perderán si sales.",
-    "batchCheckin_close_confirmDialog_confirmButton_text": "salir",
-    "batchCheckin_close_confirmDialog_cancelButton_text": "cancelar",
-    "appReminder_dailyReminder_title": "🏝 ¿Has cumplido hoy tus hábitos?",
-    "appReminder_dailyReminder_body": "Toca para abrir la aplicación y registrar.",
-    "common_habitColorType_cc1": "Lila oscuro",
-    "common_habitColorType_cc2": "Rojo",
-    "common_habitColorType_cc3": "Morado",
-    "common_habitColorType_cc4": "Azul real",
-    "common_habitColorType_cc5": "Cian oscuro",
-    "common_habitColorType_cc6": "Verde",
-    "common_habitColorType_cc7": "Ámbar",
-    "common_habitColorType_cc8": "Naranja",
-    "common_habitColorType_cc9": "Lima",
-    "common_habitColorType_cc10": "Orquídea oscura",
-    "common_habitColorType_default": "Color {index}",
-    "@common_habitColorType_default": {
-        "description": "unknown habit color type name",
-        "placeholders": {
-            "index": {
-                "type": "int",
-                "example": "0"
-            }
-        }
-    },
-    "common_customDateTimeFormatPicker_useSystemFormat_text": "Usar el del sistema",
-    "common_customDateTimeFormatPicker_fmtTileText": "Formato de fecha",
-    "common_customDateTimeFormatPicker_ymd_text": "Año mes día",
-    "common_customDateTimeFormatPicker_mdy_text": "Mes día año",
-    "common_customDateTimeFormatPicker_dmy_text": "Día mes año",
-    "common_customDateTimeFormatPicker_SepTileText": "Separador",
-    "common_customDateTimeFormatPicker_sepDash_text": "Guion",
-    "common_customDateTimeFormatPicker_sepSlash_text": "Barra oblicua",
-    "common_customDateTimeFormatPicker_sepSpace_text": "Espacio",
-    "common_customDateTimeFormatPicker_sepDot_text": "Punto",
-    "common_customDateTimeFormatPicker_empty_text": "Sin separador",
-    "common_customDateTimeFormatPicker_sep_formatter": "{splitName}: \"{splitChar}\"",
-    "@common_customDateTimeFormatPicker_sep_formatter": {
-        "description": "split char",
-        "placeholders": {
-            "splitName": {
-                "type": "String",
-                "example": "Dash"
-            },
-            "splitChar": {
-                "type": "String",
-                "example": "/"
-            }
-        }
-    },
-    "common_customDateTimeFormatPicker_12Hour_text": "Utilizar el formato de 12 horas",
-    "common_customDateTimeFormatPicker_monthName_text": "Usar nombre completo",
-    "common_customDateTimeFormatPicker_applyFreqChart_text": "Aplicar al gráfico de frecuencia",
-    "common_customDateTimeFormatPicker_applyHeapmap_text": "Aplicar al calendario",
-    "common_customDateTimeFormatPicker_cancelButton_text": "cancelar",
-    "common_customDateTimeFormatPicker_confirmButton_text": "confirmar",
-    "calendarPicker_clip_today": "Hoy",
-    "calendarPicker_clip_tomorrow": "Mañana",
-    "calendarPicker_clip_after7Days": "Próximo {date}",
-    "@calendarPicker_clip_after7Days": {
-        "placeholders": {
-            "date": {
-                "type": "DateTime",
-                "format": "E"
-            }
-        }
-    },
-    "exportConfirmDialog_title_exportAll": "¿Exportar todos los hábitos?",
-    "exportConfirmDialog_title_exportMulti": "¿Exportar {number, plural, =0{el hábito actual} =1{1 hábito} other{{number} hábitos}}?",
-    "@exportConfirmDialog_title_exportMulti": {
-        "placeholders": {
-            "number": {
-                "type": "int",
-                "example": "1"
-            }
-        }
-    },
-    "exportConfirmDialog_option_includeRecords": "incluir registros",
-    "exportConfirmDialog_cancel_buttonText": "cancelar",
-    "exportConfirmDialog_confirm_buttonText": "exportar",
-    "debug_logLevelTile_title": "Nivel del registro",
-    "debug_logLevelDialog_title": "Cambiar el nivel del registro",
-    "debug_logLevel_debug": "Depurar",
-    "debug_logLevel_info": "Información",
-    "debug_logLevel_warn": "Advertencia",
-    "debug_logLevel_error": "Error",
-    "debug_logLevel_fatal": "Error grave",
-    "debug_collectLogTile_title": "Recopilando los registros",
-    "debug_collectLogTile_enable_subtitle": "Toca para detener la recopilación de registros.",
-    "debug_collectLogTile_disable_subtitle": "Toca para iniciar la recopilación de registros.",
-    "debug_downladDebugLogs_subject": "Descargando registros de depuración",
-    "dbeug_clearDebugLogs_complete_snackbar": "Registros de depuración borrados.",
-    "debug_downladDebugInfo_subject": "Descargando la información de depuración",
-    "debug_downladDebugZip_subject": "Descargando {fileName}",
-    "@debug_downladDebugZip_subject": {
-        "placeholders": {
-            "fileName": {
-                "type": "String",
-                "example": "debug.zip"
-            }
-        }
-    },
-    "debug_missingDebugLogFile_snackbar": "El registro de depuración no existe.",
-    "debug_debuggerLogCard_title": "Información del registro",
-    "debug_debuggerLogCard_subtitle": "Incluye información del registro de depuración local; hay que activar la recopilación de registros.",
-    "debug_debuggerLogCard_saveButton_text": "Descargar",
-    "debug_debuggerLogCard_clearButton_text": "Limpiar",
-    "debug_debuggerInfoCard_title": "Información de depuración",
-    "debug_debuggerInfoCard_subtitle": "Incluye información de depuración de la aplicación.",
-    "debug_debuggerInfoCard_openButton_text": "Abrir",
-    "debug_debuggerInfoCard_saveButton_text": "Guardar",
-    "debug_debuggerInfo_notificationTitle": "Recopilando información de la aplicación...",
-    "snackbar_undoText": "DESHACER",
-    "snackbar_dismissText": "CERRAR",
-    "contributors_tile_title": "Colaboradores",
-    "userAction_tap": "Pulsar",
-    "userAction_doubleTap": "Doble",
-    "userAction_longTap": "Larga",
-    "changelog_banner_title": "Novedades de la v{version}",
-    "@changelog_banner_title": {
-        "description": "Title in the MaterialBanner showing the current version changelog on first open after upgrade.",
-        "placeholders": {
-            "version": {
-                "type": "String",
-                "example": "1.25.3+168"
-            }
-        }
-    },
-    "changelog_banner_action": "CERRAR",
-    "@changelog_banner_action": {
-        "description": "Dismiss button label on the changelog MaterialBanner."
-    },
-    "changelog_banner_view": "VER",
-    "@changelog_banner_view": {
-        "description": "View button label on the changelog MaterialBanner that opens the full changelog dialog."
-    },
-    "changelog_dialog_title": "Registro de cambios",
-    "changelog_view_full": "Ver registro de cambios completo",
-    "@changelog_view_full": {
-        "description": "Button label inside the changelog dialog to toggle from current-version-only to full CHANGELOG.md content."
-    },
-    "groupManage_deleteDialog_confirm": "Borrar",
-    "@groupManage_deleteDialog_confirm": {
-        "description": "Confirm button text for delete dialog"
-    },
-    "groupManage_name_label": "Nombre",
-    "@groupManage_name_label": {
-        "description": "Label for the group name input field"
-    },
-    "groupManage_createDateTile_title": "Creado",
-    "@groupManage_createDateTile_title": {
-        "description": "Label shown for the group creation date in the edit dialog"
-    },
-    "groupManage_modifyDateTile_title": "Modificado",
-    "@groupManage_modifyDateTile_title": {
-        "description": "Label shown for the group modification date in the edit dialog"
-    },
-    "groupManage_icon_none": "Ninguno",
-    "@groupManage_icon_none": {
-        "description": "Tooltip for the 'no icon' option in the group icon picker"
-    },
-    "groupManage_color_label": "Color",
-    "@groupManage_color_label": {
-        "description": "Section label for the color picker in group create/edit forms"
-    },
-    "groupManage_color_none": "Ninguno",
-    "@groupManage_color_none": {
-        "description": "Tooltip for the 'no color' option in the group color picker"
-    },
-    "groupManage_menu_edit": "Editar",
-    "@groupManage_menu_edit": {
-        "description": "Menu item label for editing a group"
-    },
-    "groupManage_menu_delete": "Borrar",
-    "@groupManage_menu_delete": {
-        "description": "Menu item label for deleting a group"
-    },
-    "groupManage_selectAll": "Seleccionar todo",
-    "@groupManage_selectAll": {
-        "description": "Button in selection mode AppBar to select or deselect all groups"
-    },
-    "habitDisplay_groupType_manual": "Orden propio",
-    "@habitDisplay_groupType_manual": {
-        "description": "Group sort type: manual ordering via drag-and-drop"
-    },
-    "appSetting_uiStyle_automatic": "Automático",
-    "common_listSeparator": ", ",
-    "@common_listSeparator": {
-        "description": "Separator used between items in compact localized lists."
-    },
-    "habitEdit_colorPicker_customSectionLabel": "{tinted, select, true {Personalizado (tintado)} false {Personalizado} other {Personalizado}}",
-    "@habitEdit_colorPicker_customSectionLabel": {
-        "placeholders": {
-            "tinted": {
-                "type": "String",
-                "description": "<bool>.toString()"
-            }
-        }
-    },
-    "habitDisplay_selectedHabits_title": "Seleccionados: {count}",
-    "@habitDisplay_selectedHabits_title": {
-        "description": "Apple selection AppBar title showing the number of selected habits",
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of selected habits",
-                "example": "3"
-            }
-        }
-    },
-    "habitDisplay_groupModifyConfirm_bodyRemoveGroup": "Se quitará el grupo de los hábitos",
-    "habitDisplay_groupModifyConfirm_bodyChangeStat": "{count, plural, =1 {{count} hábito cambiará de \"{fromGroup}\"{remainingGroupCount, plural, =0{} =1{ y 1 grupo más ({totalGroupCount} grupos en total)} other{ y {remainingGroupCount} grupos más ({totalGroupCount} grupos en total)}} a \"{toGroup}\"} other {{count} hábitos cambiarán de \"{fromGroup}\"{remainingGroupCount, plural, =0{} =1{ y 1 grupo más ({totalGroupCount} grupos en total)} other{ y {remainingGroupCount} grupos más ({totalGroupCount} grupos en total)}} a \"{toGroup}\"}}",
-    "@habitDisplay_groupModifyConfirm_bodyChangeStat": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of habits changing group"
-            },
-            "fromGroup": {
-                "type": "String",
-                "description": "At most the first three source group names"
-            },
-            "toGroup": {
-                "type": "String",
-                "description": "New group name"
-            },
-            "remainingGroupCount": {
-                "type": "int",
-                "description": "Number of omitted source group names; zero means the list is complete"
-            },
-            "totalGroupCount": {
-                "type": "int",
-                "description": "Total number of source groups, including displayed and omitted groups"
-            }
-        }
-    },
-    "habitDisplay_groupModifyConfirm_bodyAddStat": "{count, plural, =1 {{count} hábito sin categoría se agregará a \"{toGroup}\"} other {{count} hábitos sin categoría se agregarán a \"{toGroup}\"}}",
-    "@habitDisplay_groupModifyConfirm_bodyAddStat": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of habits being added"
-            },
-            "toGroup": {
-                "type": "String",
-                "description": "Target group name"
-            }
-        }
-    },
-    "habitDisplay_groupModifyConfirm_bodyRemoveStat": "{count, plural, =1 {{count} hábito tendrá su grupo eliminado} other {{count} hábitos tendrán su grupo eliminado}}",
-    "@habitDisplay_groupModifyConfirm_bodyRemoveStat": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of habits being removed"
-            }
-        }
-    },
-    "habitDisplay_groupModifyConfirm_nameSeparator": ", ",
-    "habitDisplay_groupModify_snackbarText": "{count, plural, =1 {Hábito movido a \"{groupName}\"} other {{count} hábitos movidos a \"{groupName}\"}}",
-    "@habitDisplay_groupModify_snackbarText": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of modified habits"
-            },
-            "groupName": {
-                "type": "String",
-                "description": "Target group name"
-            }
-        }
-    },
-    "habitDisplay_groupModify_snackbarTextRemoved": "{count, plural, =1 {Grupo eliminado de hábito} other {Grupos eliminados de {count} hábitos}}",
-    "@habitDisplay_groupModify_snackbarTextRemoved": {
-        "placeholders": {
-            "count": {
-                "type": "int",
-                "description": "Number of habits"
-            }
-        }
-    },
-    "habitDisplay_groupModify_undoFailed": "El grupo ha sido modificado en otro lugar, no se puede deshacer",
-    "habitToday_image_desc": "¡LO HAS CONSEGUIDO!",
-    "@habitToday_image_desc": {
-        "description": "Celebratory text shown when the user completes all their habit tasks for today"
-    },
-    "habitDetail_recordCalendar_label": "Registrar",
-    "@habitDetail_recordCalendar_label": {
-        "description": "Button label for opening the habit check-in calendar"
-    },
-    "habitDetail_recordCalendar_tooltip": "Abrir calendario de registros",
-    "@habitDetail_recordCalendar_tooltip": {
-        "description": "Tooltip for opening the habit record calendar"
-    },
-    "common_loadError_text": "No se pudo cargar",
-    "appSetting_expandTimerDelayTile_titleText": "Retraso en la expansión del grupo",
-    "@appSetting_expandTimerDelayTile_titleText": {
-        "description": "Title for the group expand timer delay setting tile"
-    },
-    "appSetting_expandTimerDelayTile_subtitleText": "Establecer cuánto tiempo pasará el cursor sobre el encabezado de un grupo contraído antes de que se expanda automáticamente al arrastrar y soltar.",
-    "appSetting_appThemeColorChosenDialog_subTitleText_windows": "Usar un acento del sistema o color de ventana/vidrio",
-    "appSetting_openSystemLanguageTile_macosDialogContent": "Debido a las limitaciones de macOS, el idioma de la aplicación no se puede cambiar directamente. Para cambiar de idioma, sigue estos pasos:\n\n1. Abre **Configuración del sistema > General > Idioma y región**\n2. Añade esta aplicación a la lista **Aplicaciones** y elige un idioma",
-    "@appSetting_openSystemLanguageTile_macosDialogContent": {
-        "description": "Dialog subtitle rendered as Markdown via markdown_widget. Supports **bold** syntax and numbered lists (1. ...). See https://commonmark.org/help/ for supported Markdown features."
-    },
     "appSync_serverEditor_connTimeoutTile_unitText": "s",
     "appSync_serverEditor_connRetryCountTile_titleText": "Número de reintentos de conexión de red",
     "appSync_serverEditor_connRetryCountTile_hintText": "Valor predeterminado: {count, plural, =0 {Reintentos desactivados} other {{count}}}",
@@ -1348,7 +1084,84 @@
     },
     "experimentalFeatures_habitSearchTile_titleText": "Búsqueda de hábitos",
     "experimentalFeatures_habitSearchTile_subtitleText": "Al habilitar, aparecerá una barra de búsqueda en la parte superior de la pantalla de Hábitos que permitirá buscar hábitos.",
+    "appAbout_appbarTile_titleText": "Acerca de",
+    "appAbout_versionTile_titleText": "Versión: {appVersion}",
+    "@appAbout_versionTile_titleText": {
+        "placeholders": {
+            "appVersion": {
+                "type": "String",
+                "example": "1.0.0"
+            }
+        }
+    },
+    "appAbout_versionTile_changeLogPath": "CHANGELOG.md",
+    "appAbout_sourceCodeTile_titleText": "Código fuente",
+    "appAbout_issueTrackerTile_titleText": "Seguimiento de errores",
+    "appAbout_contactEmailTile_titleText": "Contáctame",
+    "appAbout_contactEmailTile_emailBody": "Hola, me alegro de que te hayas comunicado conmigo.\nSi estás informando de un error, indica la versión de la aplicación y describe los pasos para reproducirlo.\n--------------------------------------",
+    "appAbout_licenseTile_titleText": "Licencia",
+    "appAbout_licenseTile_subtitleText": "Licencia Apache versión 2.0",
+    "appAbout_licenseThirdPartyTile_titleText": "Declaración de licencias de terceros",
+    "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Privacidad",
+    "appAbout_privacyTile_subTitleText": "Acceder a la política de privacidad",
+    "appAbout_donateTile_titleText": "Donar",
+    "appAbout_donateTile_subTitleText": "Soy un desarrollador independiente. Si te gusta esta aplicación, invítame a un ☕.",
+    "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",
+    "@appAbout_donateTile_ways": {
+        "description": "Donate begin with `@` and split with `,`, available ways: paypal, buyMeACoffee, alipay, wechatPay"
+    },
+    "donateWay_paypal": "Paypal",
+    "donateWay_buyMeACoffee": "Invítame a un café",
+    "donateWay_alipay": "Alipay",
+    "donateWay_wechatPay": "Wechat Pay",
+    "donateWay_cryptoCurrency": "Criptomonedas",
+    "donateWay_cryptoCurrency_BTC": "BTC",
+    "donateWay_cryptoCurrency_ETH": "ETH",
+    "donateWay_cryptoCurrency_BNB": "BNB",
+    "donateWay_cryptoCurrency_AVAX": "AVAX",
+    "donateWay_cryptoCurrency_FTM": "FTM",
+    "donateWay_firstQRGroup": "Alipay y Wechat Pay",
+    "appAbout_donateDialog_copiedCrypto_msg": "Copiada la dirección de {name}",
+    "@appAbout_donateDialog_copiedCrypto_msg": {
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "BTC"
+            }
+        }
+    },
+    "batchCheckin_appbar_title": "Registro por lotes",
+    "batchCheckin_datePicker_prevButton_tooltip": "El día anterior",
+    "batchCheckin_datePicker_nextButton_tooltip": "El día siguiente",
+    "batchCheckin_status_skip_text": "Omitir",
+    "batchCheckin_status_ok_text": "Completado",
+    "batchCheckin_status_double_text": "¡Doble éxito!",
+    "batchCheckin_status_zero_text": "Incompleto",
+    "batchCheckin_habits_groupTitle": "{count} {count, plural, =1{hábito seleccionado} other{hábitos seleccionados}}",
+    "@batchCheckin_habits_groupTitle": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "batchCheckin_save_button_text": "Guardar",
+    "batchCheckin_reset_button_text": "Restablecer",
+    "batchCheckin_completed_snackbar_text": "Modificado {count, plural, =1{estado del hábito} other{estado de {count} hábitos}}",
+    "@batchCheckin_completed_snackbar_text": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "batchCheckin_save_confirmDialog_title": "Sobrescribir registros existentes",
+    "batchCheckin_save_confirmDialog_body": "Al guardar, se sobrescribirán los registros existentes del día seleccionado.",
+    "batchCheckin_save_confirmDialog_confirmButton_text": "guardar",
+    "batchCheckin_save_confirmDialog_cancelButton_text": "cancelar",
     "habitRecord_delete_buttonText": "{count, plural, =1{Eliminar registro} other{Eliminar registros}}",
     "@habitRecord_delete_buttonText": {
         "placeholders": {
@@ -1367,16 +1180,95 @@
             }
         }
     },
+    "batchCheckin_close_confirmDialog_title": "Confirmar salida",
+    "batchCheckin_close_confirmDialog_body": "Los cambios no guardados en los registros se perderán si sales.",
+    "batchCheckin_close_confirmDialog_confirmButton_text": "salir",
+    "batchCheckin_close_confirmDialog_cancelButton_text": "cancelar",
+    "appReminder_dailyReminder_title": "🏝 ¿Has cumplido hoy tus hábitos?",
+    "appReminder_dailyReminder_body": "Toca para abrir la aplicación y registrar.",
+    "common_habitColorType_cc1": "Lila oscuro",
+    "common_habitColorType_cc2": "Rojo",
+    "common_habitColorType_cc3": "Morado",
+    "common_habitColorType_cc4": "Azul real",
+    "common_habitColorType_cc5": "Cian oscuro",
+    "common_habitColorType_cc6": "Verde",
+    "common_habitColorType_cc7": "Ámbar",
+    "common_habitColorType_cc8": "Naranja",
+    "common_habitColorType_cc9": "Lima",
+    "common_habitColorType_cc10": "Orquídea oscura",
     "common_habitColorType_custom": "Personalizado",
+    "common_habitColorType_default": "Color {index}",
+    "@common_habitColorType_default": {
+        "description": "unknown habit color type name",
+        "placeholders": {
+            "index": {
+                "type": "int",
+                "example": "0"
+            }
+        }
+    },
     "common_appThemeColor_system": "Sistema",
     "common_appThemeColor_primary": "Principal",
     "common_appThemeColor_dynamic": "Dinámico",
+    "common_customDateTimeFormatPicker_useSystemFormat_text": "Usar el del sistema",
+    "common_customDateTimeFormatPicker_fmtTileText": "Formato de fecha",
+    "common_customDateTimeFormatPicker_ymd_text": "Año mes día",
+    "common_customDateTimeFormatPicker_mdy_text": "Mes día año",
+    "common_customDateTimeFormatPicker_dmy_text": "Día mes año",
+    "common_customDateTimeFormatPicker_SepTileText": "Separador",
+    "common_customDateTimeFormatPicker_sepDash_text": "Guion",
+    "common_customDateTimeFormatPicker_sepSlash_text": "Barra oblicua",
+    "common_customDateTimeFormatPicker_sepSpace_text": "Espacio",
+    "common_customDateTimeFormatPicker_sepDot_text": "Punto",
+    "common_customDateTimeFormatPicker_empty_text": "Sin separador",
+    "common_customDateTimeFormatPicker_sep_formatter": "{splitName}: \"{splitChar}\"",
+    "@common_customDateTimeFormatPicker_sep_formatter": {
+        "description": "split char",
+        "placeholders": {
+            "splitName": {
+                "type": "String",
+                "example": "Dash"
+            },
+            "splitChar": {
+                "type": "String",
+                "example": "/"
+            }
+        }
+    },
+    "common_customDateTimeFormatPicker_12Hour_text": "Utilizar el formato de 12 horas",
+    "common_customDateTimeFormatPicker_monthName_text": "Usar nombre completo",
     "appDateFormat_leadingZero_text": "Usar ceros a la izquierda",
     "appDateFormat_preview_text": "Vista previa",
+    "common_customDateTimeFormatPicker_applyFreqChart_text": "Aplicar al gráfico de frecuencia",
+    "common_customDateTimeFormatPicker_applyHeapmap_text": "Aplicar al calendario",
+    "common_customDateTimeFormatPicker_cancelButton_text": "cancelar",
+    "common_customDateTimeFormatPicker_confirmButton_text": "confirmar",
     "common_errorPage_title": "¡Vaya, se ha producido un error!",
     "common_errorPage_copied": "Información del error copiada",
     "common_enable_text": "Habilitado",
     "common_dontShowAgain": "No volver a mostrar",
+    "calendarPicker_clip_today": "Hoy",
+    "calendarPicker_clip_tomorrow": "Mañana",
+    "calendarPicker_clip_after7Days": "Próximo {date}",
+    "@calendarPicker_clip_after7Days": {
+        "placeholders": {
+            "date": {
+                "type": "DateTime",
+                "format": "E"
+            }
+        }
+    },
+    "exportConfirmDialog_title_exportAll": "¿Exportar todos los hábitos?",
+    "exportConfirmDialog_title_exportMulti": "¿Exportar {number, plural, =0{el hábito actual} =1{1 hábito} other{{number} hábitos}}?",
+    "@exportConfirmDialog_title_exportMulti": {
+        "placeholders": {
+            "number": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "exportConfirmDialog_option_includeRecords": "incluir registros",
     "exportConfirmDialog_option_includeGroups": "Incluir grupos",
     "exportConfirmDialog_tile_includeRecords": "Incluir {count} registros",
     "@exportConfirmDialog_tile_includeRecords": {
@@ -1396,10 +1288,44 @@
             }
         }
     },
+    "exportConfirmDialog_cancel_buttonText": "cancelar",
+    "exportConfirmDialog_confirm_buttonText": "exportar",
+    "debug_logLevelTile_title": "Nivel del registro",
+    "debug_logLevelDialog_title": "Cambiar el nivel del registro",
+    "debug_logLevel_debug": "Depurar",
+    "debug_logLevel_info": "Información",
+    "debug_logLevel_warn": "Advertencia",
+    "debug_logLevel_error": "Error",
+    "debug_logLevel_fatal": "Error grave",
+    "debug_collectLogTile_title": "Recopilando los registros",
+    "debug_collectLogTile_enable_subtitle": "Toca para detener la recopilación de registros.",
+    "debug_collectLogTile_disable_subtitle": "Toca para iniciar la recopilación de registros.",
+    "debug_downladDebugLogs_subject": "Descargando registros de depuración",
+    "dbeug_clearDebugLogs_complete_snackbar": "Registros de depuración borrados.",
+    "debug_downladDebugInfo_subject": "Descargando la información de depuración",
     "debug_shareDebugZip_tooltip": "Compartir paquete de depuración",
     "@debug_shareDebugZip_tooltip": {
         "description": "Tooltip for sharing the zipped debug information and logs"
     },
+    "debug_downladDebugZip_subject": "Descargando {fileName}",
+    "@debug_downladDebugZip_subject": {
+        "placeholders": {
+            "fileName": {
+                "type": "String",
+                "example": "debug.zip"
+            }
+        }
+    },
+    "debug_missingDebugLogFile_snackbar": "El registro de depuración no existe.",
+    "debug_debuggerLogCard_title": "Información del registro",
+    "debug_debuggerLogCard_subtitle": "Incluye información del registro de depuración local; hay que activar la recopilación de registros.",
+    "debug_debuggerLogCard_saveButton_text": "Descargar",
+    "debug_debuggerLogCard_clearButton_text": "Limpiar",
+    "debug_debuggerInfoCard_title": "Información de depuración",
+    "debug_debuggerInfoCard_subtitle": "Incluye información de depuración de la aplicación.",
+    "debug_debuggerInfoCard_openButton_text": "Abrir",
+    "debug_debuggerInfoCard_saveButton_text": "Guardar",
+    "debug_debuggerInfo_notificationTitle": "Recopilando información de la aplicación...",
     "confirmDialog_confirm_text": "{type, select, save {Guardar} exit {Salir} delete {Eliminar} other {Confirmar}}",
     "@confirmDialog_confirm_text": {
         "placeholders": {
@@ -1411,6 +1337,12 @@
         }
     },
     "confirmDialog_cancel_text": "Cancelar",
+    "snackbar_undoText": "DESHACER",
+    "snackbar_dismissText": "CERRAR",
+    "contributors_tile_title": "Colaboradores",
+    "userAction_tap": "Pulsar",
+    "userAction_doubleTap": "Doble",
+    "userAction_longTap": "Larga",
     "channelName_habitReminder": "Recordatorio de hábito",
     "channelName_appReminder": "Aviso",
     "channelName_appDebugger": "Depurador",
@@ -1418,6 +1350,29 @@
     "channelDesc_appSyncing": "Se utiliza para mostrar el progreso de la sincronización y los resultados sin errores",
     "channelName_appSyncFailed": "Sincronización fallida",
     "channelDesc_appSyncFailed": "Se utiliza para alertar cuando falla la sincronización",
+    "changelog_banner_title": "Novedades de la v{version}",
+    "@changelog_banner_title": {
+        "description": "Title in the MaterialBanner showing the current version changelog on first open after upgrade.",
+        "placeholders": {
+            "version": {
+                "type": "String",
+                "example": "1.25.3+168"
+            }
+        }
+    },
+    "changelog_banner_action": "CERRAR",
+    "@changelog_banner_action": {
+        "description": "Dismiss button label on the changelog MaterialBanner."
+    },
+    "changelog_banner_view": "VER",
+    "@changelog_banner_view": {
+        "description": "View button label on the changelog MaterialBanner that opens the full changelog dialog."
+    },
+    "changelog_dialog_title": "Registro de cambios",
+    "changelog_view_full": "Ver registro de cambios completo",
+    "@changelog_view_full": {
+        "description": "Button label inside the changelog dialog to toggle from current-version-only to full CHANGELOG.md content."
+    },
     "habitGroup_uncategorized": "Sin grupo",
     "@habitGroup_uncategorized": {
         "description": "Virtual group name for habits without a group"
@@ -1483,6 +1438,10 @@
             }
         }
     },
+    "groupManage_deleteDialog_confirm": "Borrar",
+    "@groupManage_deleteDialog_confirm": {
+        "description": "Confirm button text for delete dialog"
+    },
     "groupManage_deleteDialog_cancel": "Cancelar",
     "@groupManage_deleteDialog_cancel": {
         "description": "Cancel button text for delete dialog"
@@ -1520,6 +1479,10 @@
             }
         }
     },
+    "groupManage_name_label": "Nombre",
+    "@groupManage_name_label": {
+        "description": "Label for the group name input field"
+    },
     "groupManage_desc_label": "Descripción",
     "@groupManage_desc_label": {
         "description": "Label for the group description input field"
@@ -1541,13 +1504,45 @@
     "@groupManage_sectionTitle_text": {
         "description": "Section header text for Groups in Settings page"
     },
+    "groupManage_createDateTile_title": "Creado",
+    "@groupManage_createDateTile_title": {
+        "description": "Label shown for the group creation date in the edit dialog"
+    },
+    "groupManage_modifyDateTile_title": "Modificado",
+    "@groupManage_modifyDateTile_title": {
+        "description": "Label shown for the group modification date in the edit dialog"
+    },
     "groupManage_icon_label": "Icono",
     "@groupManage_icon_label": {
         "description": "Section label for the icon picker in group create/edit forms"
     },
+    "groupManage_icon_none": "Ninguno",
+    "@groupManage_icon_none": {
+        "description": "Tooltip for the 'no icon' option in the group icon picker"
+    },
+    "groupManage_color_label": "Color",
+    "@groupManage_color_label": {
+        "description": "Section label for the color picker in group create/edit forms"
+    },
+    "groupManage_color_none": "Ninguno",
+    "@groupManage_color_none": {
+        "description": "Tooltip for the 'no color' option in the group color picker"
+    },
     "groupManage_reorder_tooltip": "Reordenar grupos",
     "@groupManage_reorder_tooltip": {
         "description": "Tooltip for the reorder button that enters manual sort + selection mode"
+    },
+    "groupManage_menu_edit": "Editar",
+    "@groupManage_menu_edit": {
+        "description": "Menu item label for editing a group"
+    },
+    "groupManage_menu_delete": "Borrar",
+    "@groupManage_menu_delete": {
+        "description": "Menu item label for deleting a group"
+    },
+    "groupManage_selectAll": "Seleccionar todo",
+    "@groupManage_selectAll": {
+        "description": "Button in selection mode AppBar to select or deselect all groups"
     },
     "groupHeader_menu_manage": "Gestionar",
     "@groupHeader_menu_manage": {
@@ -1564,6 +1559,10 @@
     "appSetting_manageGroups_subtitleText": "Crear, editar y eliminar grupos de hábitos",
     "@appSetting_manageGroups_subtitleText": {
         "description": "Subtitle for the Manage Groups tile in Settings"
+    },
+    "habitDisplay_groupType_manual": "Orden propio",
+    "@habitDisplay_groupType_manual": {
+        "description": "Group sort type: manual ordering via drag-and-drop"
     },
     "confirmDialog_confirmAndSkip_text": "{action} y no volver a preguntar",
     "@confirmDialog_confirmAndSkip_text": {
@@ -1622,6 +1621,7 @@
     },
     "appSupport_saveFailed": "No se ha podido guardar el recordatorio. Por favor, inténtalo de nuevo.",
     "appSetting_uiStyle_titleText": "Estilo de interfaz",
+    "appSetting_uiStyle_automatic": "Automático",
     "appSetting_uiStyle_material": "Material",
     "appSetting_uiStyle_apple": "Apple",
     "appSetting_appleSidebarStyle_titleText": "Apariencia de la barra lateral de Apple",
