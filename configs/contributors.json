@@ -65,7 +65,7 @@
         {
             "id": 13,
             "name": "Jon Stevenson",
-            "comment": "Esperanto and Welsh translations for the app and store metadata"
+            "comment": "App and iOS widget translations for Esperanto, Welsh, and Spanish. Store metadata translations for Esperanto and Welsh."
         }
     ],
     "contributors": [ 1, 2, 3, 4, 5, 6, 7, 8, 9,
@@ -157,8 +157,8 @@
             },
             {
                 "name": "Jesus Calle"
-            }
-
+            },
+            13
         ],
         "en": [
             1,
