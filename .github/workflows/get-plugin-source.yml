@@ -1,0 +1,24 @@
+name: Export plugin source
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup_flutter
+      - name: Fetch packages
+        run: flutter pub get
+      - name: Copy flutter_local_notifications 23.0.2 source
+        run: |
+          SRC=$(dart pub cache list >/dev/null 2>&1; echo "$PUB_CACHE")
+          mkdir -p plugin-src
+          cp -r "$(find "${PUB_CACHE:-$HOME/.pub-cache}" -maxdepth 4 -type d -name 'flutter_local_notifications-23.0.2' | head -1)" plugin-src/
+          ls -R plugin-src | head -50
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flutter-local-notifications-23.0.2
+          path: plugin-src
+          retention-days: 7
