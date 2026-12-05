@@ -1,0 +1,46 @@
+name: Build personal APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apply personal patch
+        run: |
+          unzip -o patch.zip -d .
+          sed -i "s/applicationId 'io.github.friesi23.mhabit'/applicationId 'io.github.friesi23.mhabit.personal'/" android/app/build.gradle
+          python3 - <<'PY'
+          p = 'pubspec.yaml'
+          s = open(p, encoding='utf-8').read()
+          block = (
+              "  fonts:\n"
+              "    - family: NotoSans\n"
+              "      fonts:\n"
+              "        - asset: assets/fonts/NotoSans-Regular.ttf\n"
+              "        - asset: assets/fonts/NotoSans-Bold.ttf\n"
+              "          weight: 700\n"
+          )
+          if 'family: NotoSans' not in s:
+              s = s.replace("  fonts:\n", block, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "applicationId" android/app/build.gradle
+          grep -n "NotoSans" pubspec.yaml
+      - uses: ./.github/actions/setup_jdk
+      - uses: ./.github/actions/setup_flutter
+      - uses: ./.github/actions/patch_android_jni_build_id
+      - id: build
+        env:
+          OUTPUT_PATH: build/app/outputs/flutter-apk/app-release.apk
+        run: |
+          flutter build apk --release
+          echo "path=$OUTPUT_PATH" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mhabit-personal-apk
+          path: ${{ steps.build.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
