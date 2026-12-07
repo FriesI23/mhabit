@@ -1,2 +1,0 @@
-- add custom datetime format picker
-- fixed wrong use of create date icon

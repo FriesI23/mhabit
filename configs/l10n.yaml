@@ -1,6 +1,0 @@
-arb-dir: assets/l10n
-template-arb-file: en.arb
-output-dir: lib/l10n
-output-class: L10n
-output-localization-file: localizations.g.dart
-untranslated-messages-file: assets/l10n/_untranslated.json

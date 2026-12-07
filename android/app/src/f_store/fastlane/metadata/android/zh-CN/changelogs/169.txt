@@ -1,4 +1,0 @@
-- 功能：支持从 Loop Habit Tracker (uhabit) CSV 导出导入习惯和记录（#612）
-- 功能：更新日志首次打开弹窗和横幅集成（#610）
-- 功能：同步 Android 动画缩放比例与 Flutter 设置（#608）
-- 更新希伯来语翻译，感谢 Omer I.S. 在 Weblate 上的贡献（#611）

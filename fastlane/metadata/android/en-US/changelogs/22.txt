@@ -1,2 +1,0 @@
-- Add 'Habit Template' feature
-- Refactor `Appbar` section of code

@@ -1,4 +1,0 @@
-- Improve sorting backend reliability (#635)
-- Update Hebrew translation, thanks to Omer I.S.'s contribution on Weblate
-- Update Italian translation, thanks to nickfrn's contribution on Weblate
-- Update Russian translation, thanks to sanda1iki's contribution on Weblate

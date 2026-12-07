@@ -1,3 +1,0 @@
-/* Widget text is maintained here. ARB mappings only fill missing keys. */
-HomeWidgetComplete = "Gedaan";
-HomeWidgetIncomplete = "Gemist";

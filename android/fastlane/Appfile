@@ -1,4 +1,0 @@
-# fastlane supply required
-json_key_file("fastlane/play_store_service_account.json")
-
-package_name("io.github.friesi23.mhabit")

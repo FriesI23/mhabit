@@ -1,1 +1,0 @@
-- Improve navigation reliability and tab navigation experience (#638, #640)

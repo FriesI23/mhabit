@@ -1,3 +1,0 @@
-- Updated Czech translation, thanks to tenJirka's contribution on Weblate (#510)
-- Updated Hebrew translation and store descriptions, thanks to Omer I.S.'s contribution on Weblate (#510, #514)
-- Refactor README (#508 #509 #512)

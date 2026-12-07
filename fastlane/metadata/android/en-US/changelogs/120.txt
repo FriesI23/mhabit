@@ -1,7 +1,0 @@
-**🌐 Localization**
-
-- Update Spanish translation, thanks to Angel's contribution on Weblate
-
-**🧹 Others**
-
-- Update README

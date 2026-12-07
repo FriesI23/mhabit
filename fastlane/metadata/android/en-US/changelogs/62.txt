@@ -1,3 +1,0 @@
-- L10n: Add Czech translation, thank for Jirka Čapek's contribution on Weblate.
-- CI: Normalize translation ARB Files.
-- CI: Add Code checking Github Action.

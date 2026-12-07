@@ -1,7 +1,0 @@
-- Feature: Add Custom Theme Color (#447)
-- Updated Ukrainian translation, thank to Максим Горпиніч's contribution on Weblate (#446)
-- Add Ukrainian F-Droid/Google description translation, thanks to Максим Горпиніч's contribution on Weblate (#446)
-- Preparing to publish on Microsoft Store (#444)
-- Add multiple language support to MSIX (#448)
-- Add `Fastlane:android:update_play_store` lane with optional params
-- Update README (#445)
