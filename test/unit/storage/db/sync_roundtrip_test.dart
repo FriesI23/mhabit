@@ -81,6 +81,43 @@ void main() {
       viewModel.dispose();
     });
 
+    test(
+      'round-trips scoring mode and preserves it on a legacy update',
+      () async {
+        const uuid = 'continued-scoring-habit';
+        const key = WebDavSyncHabitKey.keepScoringAfterGoal;
+
+        Future<WebDavSyncHabitData> downloadAndReload(
+          String name, {
+          bool? keepScoring,
+        }) async {
+          final payload = WebDavSyncHabitData.fromJson({
+            ..._basePayload(uuid, name),
+            'sessionId': name,
+            key: ?keepScoring,
+          });
+          await syncHelper.syncHabitDataToDb(payload);
+          return (await syncHelper.loadHabitDataFromBb(
+            uuid,
+            withRecords: false,
+            configId: 'scoring-config',
+            sessionId: 'upload-scoring',
+          ))!;
+        }
+
+        final initial = await downloadAndReload('legacy insert');
+        expect(initial.toJson()[key], isFalse);
+        final enabled = await downloadAndReload('enable', keepScoring: true);
+        expect(enabled.toJson()[key], isTrue);
+        expect(enabled.unknown, isNull);
+        final legacy = await downloadAndReload('legacy update');
+        expect(legacy.name, 'legacy update');
+        expect(legacy.toJson()[key], isTrue);
+        final disabled = await downloadAndReload('disable', keepScoring: false);
+        expect(disabled.toJson()[key], isFalse);
+      },
+    );
+
     test('record deletion and recheck round-trip through sync DB', () async {
       const habitUuid = 'deleted-record-habit';
       const recordUuid = 'deleted-record-uuid';

@@ -19,6 +19,7 @@ import '../common/types.dart';
 import '../storage/db/handlers/habit.dart';
 import '../storage/db/handlers/record.dart';
 import 'common.dart';
+import 'habit_scoring_mode.dart';
 
 part 'habit_export.g.dart';
 
@@ -111,6 +112,7 @@ class HabitExportDataKey {
   static const String reminderQuest = 'reminder_quest';
   static const String startDate = 'start_date';
   static const String targetDays = 'target_days';
+  static const String keepScoringAfterGoal = 'keep_scoring_after_goal';
   static const String sortPosition = 'sort_position';
   static const String groupId = 'group_id';
   static const String records = 'records';
@@ -155,6 +157,8 @@ class HabitExportData implements JsonAdaptor {
   final int? startDate;
   @JsonKey(name: HabitExportDataKey.targetDays)
   final int? targetDays;
+  @JsonKey(name: HabitExportDataKey.keepScoringAfterGoal, defaultValue: false)
+  final bool keepScoringAfterGoal;
   @JsonKey(name: HabitExportDataKey.groupId)
   final String? groupId;
   @JsonKey(name: HabitExportDataKey.records, toJson: _recordsToJson)
@@ -179,6 +183,7 @@ class HabitExportData implements JsonAdaptor {
     this.reminderQuest,
     this.startDate,
     this.targetDays,
+    this.keepScoringAfterGoal = false,
     this.groupId,
     this.records = const [],
   });
@@ -202,6 +207,7 @@ class HabitExportData implements JsonAdaptor {
       reminderQuest = cell.remindQuestion,
       startDate = cell.startDate,
       targetDays = cell.targetDays,
+      keepScoringAfterGoal = cell.scoringMode.keepsScoringAfterGoal,
       groupId = cell.groupId;
 
   factory HabitExportData.fromJson(dynamic json) =>
@@ -226,6 +232,9 @@ class HabitExportData implements JsonAdaptor {
     remindQuestion: reminderQuest,
     startDate: startDate,
     targetDays: targetDays,
+    keepScoringAfterGoal: HabitScoringMode.fromKeepScoringAfterGoal(
+      keepScoringAfterGoal,
+    ).dbCode,
     groupId: groupId,
   );
 

@@ -135,6 +135,8 @@
     },
     "habitEdit_targetDays_dialogTitle": "選擇目標天數",
     "habitEdit_targetDays": "天",
+    "habitEdit_scoringMode_keep": "保持",
+    "habitEdit_scoringMode_continue": "繼續",
     "habitEdit_reminder_hintText": "提醒",
     "habitEdit_reminder_freq_weekHelpText": "每週的任一天",
     "habitEdit_reminder_freq_week_text": "每週{days}",

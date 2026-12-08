@@ -20,6 +20,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../common/consts.dart';
 import '../../../common/types.dart';
 import '../../../models/habit_form.dart';
+import '../../../models/habit_scoring_mode.dart';
 import '../db_cell.dart';
 import '../db_helper.dart';
 import '../sql.dart';
@@ -62,6 +63,7 @@ class HabitDBCellKey {
   static const String freqCustom = 'freq_custom';
   static const String startDate = 'start_date';
   static const String targetDays = 'target_days';
+  static const String keepScoringAfterGoal = 'keep_scoring_after_goal';
   static const String remindCustom = 'remind_cutsom';
   static const String remindQuestion = 'remind_question';
   static const String sortPosition = 'sort_position';
@@ -126,6 +128,8 @@ class HabitDBCell with DBCell {
   final int? startDate;
   @JsonKey(name: HabitDBCellKey.targetDays)
   final int? targetDays;
+  @JsonKey(name: HabitDBCellKey.keepScoringAfterGoal)
+  final int? keepScoringAfterGoal;
   @JsonKey(name: HabitDBCellKey.remindCustom)
   final String? remindCustom;
   @JsonKey(name: HabitDBCellKey.remindQuestion)
@@ -156,6 +160,7 @@ class HabitDBCell with DBCell {
     this.freqCustom,
     this.startDate,
     this.targetDays,
+    this.keepScoringAfterGoal,
     this.remindCustom,
     this.remindQuestion,
     this.sortPosition,
@@ -168,6 +173,11 @@ class HabitDBCell with DBCell {
 
   @override
   Map<String, Object?> toJson() => _$HabitDBCellToJson(this);
+}
+
+extension HabitDBCellScoringMode on HabitDBCell {
+  HabitScoringMode get scoringMode =>
+      HabitScoringMode.fromDBCode(keepScoringAfterGoal);
 }
 
 class HabitDBHelper extends DBHelperHandler {
@@ -338,6 +348,7 @@ class HabitDBHelper extends DBHelperHandler {
     HabitDBCellKey.dailyGoalUnit,
     HabitDBCellKey.dailyGoalExtra,
     HabitDBCellKey.targetDays,
+    HabitDBCellKey.keepScoringAfterGoal,
     HabitDBCellKey.freqType,
     HabitDBCellKey.freqCustom,
     HabitDBCellKey.startDate,
@@ -370,6 +381,7 @@ class HabitDBHelper extends DBHelperHandler {
     HabitDBCellKey.dailyGoal,
     HabitDBCellKey.dailyGoalExtra,
     HabitDBCellKey.targetDays,
+    HabitDBCellKey.keepScoringAfterGoal,
     HabitDBCellKey.freqType,
     HabitDBCellKey.freqCustom,
     HabitDBCellKey.startDate,

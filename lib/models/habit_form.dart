@@ -30,6 +30,7 @@ import 'habit_daily_goal.dart';
 import 'habit_display.dart';
 import 'habit_freq.dart';
 import 'habit_reminder.dart';
+import 'habit_scoring_mode.dart';
 
 export 'habit_color_type.dart';
 
@@ -152,6 +153,7 @@ class HabitForm {
   HabitFrequency frequency;
   HabitStartDate startDate;
   int targetDays;
+  HabitScoringMode scoringMode;
   String? desc;
   HabitReminder? reminder;
   String? reminderQuest;
@@ -167,6 +169,7 @@ class HabitForm {
     required this.frequency,
     required this.startDate,
     required this.targetDays,
+    this.scoringMode = HabitScoringMode.lockAtGoal,
     this.desc,
     this.reminder,
     this.reminderQuest,
@@ -183,6 +186,7 @@ class HabitForm {
     required this.frequency,
     required this.startDate,
     required this.targetDays,
+    required this.scoringMode,
     this.desc,
     this.reminder,
     this.reminderQuest,
@@ -246,6 +250,7 @@ class HabitForm {
       frequency: frequency,
       startDate: startDate,
       targetDays: targetDays,
+      scoringMode: cell.scoringMode,
       desc: cell.desc,
       reminder: reminder,
       reminderQuest: cell.remindQuestion,

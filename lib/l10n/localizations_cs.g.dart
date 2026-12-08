@@ -179,6 +179,12 @@ class L10nCs extends L10n {
   String get habitEdit_targetDays => 'dnů';
 
   @override
+  String get habitEdit_scoringMode_keep => 'Keep';
+
+  @override
+  String get habitEdit_scoringMode_continue => 'Continue';
+
+  @override
   String get habitEdit_reminder_hintText => 'Připomenutí';
 
   @override

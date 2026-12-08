@@ -180,6 +180,12 @@ class L10nVi extends L10n {
   String get habitEdit_targetDays => 'ngày';
 
   @override
+  String get habitEdit_scoringMode_keep => 'Keep';
+
+  @override
+  String get habitEdit_scoringMode_continue => 'Continue';
+
+  @override
   String get habitEdit_reminder_hintText => 'Nhắc nhở';
 
   @override

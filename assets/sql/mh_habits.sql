@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS mh_habits (
     freq_custom TEXT,
     start_date INTEGER NOT NULL,
     target_days INTEGER,
+    keep_scoring_after_goal INTEGER NOT NULL DEFAULT 0,
     remind_cutsom TEXT,
     remind_question TEXT,
     sort_position REAL NOT NULL DEFAULT 9e999,

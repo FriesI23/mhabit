@@ -2,6 +2,11 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
+## Unreleased
+
+- Add an option to keep scoring after reaching 100 and enforce the score cap in
+  charts (#734, #733)
+
 ## 1.27.25+214
 
 - Fix: prevent compiler differences from breaking reproducible APK builds (#725)

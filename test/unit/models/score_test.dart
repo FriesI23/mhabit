@@ -454,7 +454,7 @@ class HabitScoreCalculatorTestCase extends TestCase {
           num result = 0.0;
           calc.calculate(onTotalScoreCalculated: (score) => result = score);
 
-          expect(result >= 100.0, true);
+          expect(result, 100);
         });
         test("HabitScoreCalculator calc with some failed", () {
           final dateList = <HabitDate>[
@@ -570,7 +570,7 @@ class HabitScoreCalculatorTestCase extends TestCase {
           num result = 0.0;
           calc.calculate(onTotalScoreCalculated: (score) => result = score);
 
-          expect(result > 100, true, reason: "test failed, got $result");
+          expect(result, 100);
         });
       });
 
@@ -876,10 +876,10 @@ class HabitScoreCalculatorTestCase extends TestCase {
             toScore: 160.0,
             onScoreChanged: (fromDate, toDate, fromScore, toScore) {
               expect(fromScore, equals(50.0));
-              expect(toScore, equals(160.0));
+              expect(toScore, equals(100.0));
             },
             onTotalScoreCalculated: (score) {
-              expect(score, equals(160.0));
+              expect(score, equals(100.0));
             },
           );
           expect(result2, equals(true));
@@ -1007,6 +1007,122 @@ class ArchivedHabitScoreCalculatorTestCase extends TestCase {
 }
 
 void main() {
+  test('scoring modes keep their SQLite and boolean values', () {
+    const locked = HabitScoringMode.lockAtGoal;
+    const continued = HabitScoringMode.continueAfterGoal;
+    expect(locked.dbCode, 0);
+    expect(continued.dbCode, 1);
+    expect(HabitScoringMode.fromDBCode(0), locked);
+    expect(HabitScoringMode.fromDBCode(1), continued);
+    expect(HabitScoringMode.fromDBCode(null), locked);
+    expect(HabitScoringMode.fromDBCode(2), locked);
+    expect(HabitScoringMode.fromKeepScoringAfterGoal(false), locked);
+    expect(HabitScoringMode.fromKeepScoringAfterGoal(true), continued);
+    expect(locked.keepsScoringAfterGoal, isFalse);
+    expect(continued.keepsScoringAfterGoal, isTrue);
+  });
+
+  for (final (lastValue, goalCase) in [(10, 'exact'), (15, 'overshoot')]) {
+    test('66-day goal ($goalCase) caps the total and score chart', () {
+      final start = HabitDate(2026, 1, 1);
+      final records = <HabitDate, HabitSummaryRecord>{};
+      void record(int day, HabitRecordStatus status, num value) {
+        final date = start.addDays(day);
+        records[date] = HabitSummaryRecord.generate(
+          date,
+          status: status,
+          value: value,
+          parentUUID: null,
+          uuid: 'record-$day',
+        );
+      }
+
+      for (var day = 0; day < 65; day++) {
+        record(day, HabitRecordStatus.done, 10);
+      }
+      record(65, HabitRecordStatus.done, lastValue);
+      record(66, HabitRecordStatus.skip, 0);
+
+      num calculate(int lastDay, HabitScoringMode mode) {
+        final totals = <num>[];
+        final chart = <HabitDate, num>{};
+        HabitScoreCalculator(
+          habitScore: NormalHabitScore(targetDays: 66, dailyGoal: 10),
+          startDate: start,
+          endDate: start.addDays(lastDay),
+          scoringMode: mode,
+          iterable: records.keys,
+          isAutoComplated: (_) => false,
+          getHabitRecord: (date) => records[date],
+        ).calculate(
+          onTotalScoreCalculated: totals.add,
+          onScoreChanged: (fromDate, toDate, fromScore, toScore) {
+            chart.addEntries(
+              HabitScoreChangedProtoData(
+                fromDate: fromDate,
+                toDate: toDate,
+                fromScore: fromScore,
+                toScore: toScore,
+              ).expandToDate(),
+            );
+          },
+        );
+        expect(chart[start.addDays(65)], 100);
+        expect(chart.values, everyElement(inInclusiveRange(0, 100)));
+        expect(chart.values.last, closeTo(totals.single, 1e-9));
+        return totals.single;
+      }
+
+      const continued = HabitScoringMode.continueAfterGoal;
+      const locked = HabitScoringMode.lockAtGoal;
+      expect(calculate(66, continued), 100);
+      final afterMisses = calculate(74, continued);
+      expect(afterMisses, closeTo(100 - 800 / 66, 1e-9));
+      expect(calculate(74, locked), 100);
+
+      for (var day = 67; day <= 74; day++) {
+        record(day, HabitRecordStatus.done, 0);
+      }
+      expect(calculate(74, continued), closeTo(afterMisses, 1e-9));
+      expect(calculate(74, locked), 100);
+
+      record(75, HabitRecordStatus.done, 10);
+      expect(calculate(75, continued), greaterThan(afterMisses));
+      for (var day = 76; day <= 140; day++) {
+        record(day, HabitRecordStatus.done, 10);
+      }
+      expect(calculate(140, continued), 100);
+      expect(calculate(1000, continued), 0);
+    });
+  }
+
+  test('continuing an archived negative habit scores past the goal', () {
+    final start = HabitDate(2026, 1, 1);
+    final completedDates = [
+      for (var day = 0; day < 7; day++) start.addDays(day),
+    ];
+    final missedDate = start.addDays(7);
+    final missed = HabitSummaryRecord.generate(
+      missedDate,
+      status: HabitRecordStatus.done,
+      value: 2,
+      parentUUID: null,
+      uuid: 'missed-negative-habit',
+    );
+    final calc = ArchivedHabitScoreCalculator(
+      habitScore: NegativeHabitScore(targetDays: 7, dailyGoal: 1),
+      startDate: start,
+      endDate: start.addDays(60),
+      scoringMode: HabitScoringMode.continueAfterGoal,
+      iterable: [...completedDates, missedDate],
+      isAutoComplated: completedDates.contains,
+      getHabitRecord: (date) => date == missedDate ? missed : null,
+    );
+    final totals = <num>[];
+    calc.calculate(onTotalScoreCalculated: totals.add);
+    expect(totals.single, closeTo(100 - 50 / 7, 1e-9));
+  });
+
   for (var element in <TestCase>[
     HabitScoreTestCase(),
     HabitScoreCalculatorTestCase(),

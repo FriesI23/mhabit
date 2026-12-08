@@ -37,9 +37,15 @@ BEGIN
   WHERE uuid = NEW.uuid;
 END""";
 
+  static const String _habitsModifyTimeTriggerName =
+      'auto_update_mh_habits_modify_t';
+
+  static const String rmAutoUpdateHabitsModifyTimeTrigger =
+      'DROP TRIGGER IF EXISTS $_habitsModifyTimeTriggerName';
+
   static const String autoUpdateHabitsModifyTimeTrigger =
       """
-CREATE TRIGGER auto_update_mh_habits_modify_t
+CREATE TRIGGER $_habitsModifyTimeTriggerName
 AFTER UPDATE ON ${TableName.habits}
 BEGIN
   UPDATE ${TableName.habits}
