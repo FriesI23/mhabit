@@ -15,6 +15,9 @@ optional = true
 [tool.poetry.group.test.dependencies]
 pytest = ">=8.3,<9"
 
+[dependency-groups]
+donors = ["fmt-md-tables==0.1.0"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
