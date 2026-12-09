@@ -362,6 +362,7 @@ class HabitSummaryData with DirtyMarkMixin {
   HabitDailyGoal dailyGoal;
   HabitDailyGoal? dailyGoalExtra;
   int targetDays;
+  final HabitScoringMode scoringMode;
   HabitFrequency frequency;
   HabitStartDate startDate;
   HabitStatus status;
@@ -424,6 +425,7 @@ class HabitSummaryData with DirtyMarkMixin {
     required this.dailyGoal,
     this.dailyGoalExtra,
     required this.targetDays,
+    this.scoringMode = HabitScoringMode.lockAtGoal,
     required this.frequency,
     required this.startDate,
     required this.status,
@@ -448,6 +450,7 @@ class HabitSummaryData with DirtyMarkMixin {
       dailyGoal = cell.dailyGoal!,
       dailyGoalExtra = cell.dailyGoalExtra,
       targetDays = cell.targetDays!,
+      scoringMode = cell.scoringMode,
       frequency = HabitFrequency.fromJson({
         "type": cell.freqType,
         "args": jsonDecode(cell.freqCustom!),
@@ -662,6 +665,7 @@ extension on HabitSummaryData {
       return ArchivedHabitScoreCalculator(
         habitScore: habitScore,
         startDate: startDate,
+        scoringMode: scoringMode,
         iterable: iterable,
         isAutoComplated: _autoMarkedRecords.contains,
         getHabitRecord: _records.getByDate,
@@ -671,6 +675,7 @@ extension on HabitSummaryData {
     return HabitScoreCalculator(
       habitScore: habitScore,
       startDate: startDate,
+      scoringMode: scoringMode,
       iterable: iterable,
       isAutoComplated: _autoMarkedRecords.contains,
       getHabitRecord: _records.getByDate,

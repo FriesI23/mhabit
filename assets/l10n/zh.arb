@@ -151,6 +151,8 @@
     },
     "habitEdit_targetDays_dialogTitle": "选择目标",
     "habitEdit_targetDays": "日",
+    "habitEdit_scoringMode_keep": "保持",
+    "habitEdit_scoringMode_continue": "继续",
     "habitEdit_reminder_hintText": "提醒",
     "habitEdit_reminder_freq_weekHelpText": "每日(按周)",
     "habitEdit_reminder_freq_week_text": "每周{days}",

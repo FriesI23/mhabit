@@ -175,6 +175,12 @@ class L10nZh extends L10n {
   String get habitEdit_targetDays => '日';
 
   @override
+  String get habitEdit_scoringMode_keep => '保持';
+
+  @override
+  String get habitEdit_scoringMode_continue => '继续';
+
+  @override
   String get habitEdit_reminder_hintText => '提醒';
 
   @override
@@ -2379,6 +2385,12 @@ class L10nZhHant extends L10nZh {
 
   @override
   String get habitEdit_targetDays => '天';
+
+  @override
+  String get habitEdit_scoringMode_keep => '保持';
+
+  @override
+  String get habitEdit_scoringMode_continue => '繼續';
 
   @override
   String get habitEdit_reminder_hintText => '提醒';

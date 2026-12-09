@@ -36,6 +36,7 @@ abstract class _$HabitDBCellCWProxy {
     String? freqCustom,
     int? startDate,
     int? targetDays,
+    int? keepScoringAfterGoal,
     String? remindCustom,
     String? remindQuestion,
     HabitSortPostion? sortPosition,
@@ -79,6 +80,7 @@ class _$HabitDBCellCWProxyImpl implements _$HabitDBCellCWProxy {
     Object? freqCustom = const $CopyWithPlaceholder(),
     Object? startDate = const $CopyWithPlaceholder(),
     Object? targetDays = const $CopyWithPlaceholder(),
+    Object? keepScoringAfterGoal = const $CopyWithPlaceholder(),
     Object? remindCustom = const $CopyWithPlaceholder(),
     Object? remindQuestion = const $CopyWithPlaceholder(),
     Object? sortPosition = const $CopyWithPlaceholder(),
@@ -158,6 +160,10 @@ class _$HabitDBCellCWProxyImpl implements _$HabitDBCellCWProxy {
           ? _value.targetDays
           // ignore: cast_nullable_to_non_nullable
           : targetDays as int?,
+      keepScoringAfterGoal: keepScoringAfterGoal == const $CopyWithPlaceholder()
+          ? _value.keepScoringAfterGoal
+          // ignore: cast_nullable_to_non_nullable
+          : keepScoringAfterGoal as int?,
       remindCustom: remindCustom == const $CopyWithPlaceholder()
           ? _value.remindCustom
           // ignore: cast_nullable_to_non_nullable
@@ -212,6 +218,7 @@ HabitDBCell _$HabitDBCellFromJson(Map<String, dynamic> json) => HabitDBCell(
   freqCustom: json['freq_custom'] as String?,
   startDate: (json['start_date'] as num?)?.toInt(),
   targetDays: (json['target_days'] as num?)?.toInt(),
+  keepScoringAfterGoal: (json['keep_scoring_after_goal'] as num?)?.toInt(),
   remindCustom: json['remind_cutsom'] as String?,
   remindQuestion: json['remind_question'] as String?,
   sortPosition: json['sort_position'] as HabitSortPostion?,
@@ -239,6 +246,7 @@ Map<String, dynamic> _$HabitDBCellToJson(HabitDBCell instance) =>
       'freq_custom': ?instance.freqCustom,
       'start_date': ?instance.startDate,
       'target_days': ?instance.targetDays,
+      'keep_scoring_after_goal': ?instance.keepScoringAfterGoal,
       'remind_cutsom': ?instance.remindCustom,
       'remind_question': ?instance.remindQuestion,
       'sort_position': ?instance.sortPosition,

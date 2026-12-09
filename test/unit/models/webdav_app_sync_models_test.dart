@@ -450,6 +450,22 @@ void main() {
       expect(forwarded['x_group_id'], 'future-group');
       expect(_futureFieldIdFromJson(forwarded), 'future-group');
     });
+
+    test('older clients preserve the scoring mode as an unknown field', () {
+      const key = WebDavSyncHabitKey.keepScoringAfterGoal;
+      final legacyKeys = WebDavSyncHabitKeys.allKnownKeys.difference({key});
+      for (final enabled in [true, false]) {
+        final extras = encodeSyncExtras(
+          captureSyncUnknown({key: enabled}, legacyKeys),
+        );
+        final payload = <String, dynamic>{'_convert_type': 'habit_'};
+        mergeSyncUnknown(payload, decodeSyncExtras(extras));
+        expect(
+          WebDavSyncHabitData.fromJson(payload).keepScoringAfterGoal,
+          enabled,
+        );
+      }
+    });
   });
 
   group('WebDavSyncHabitKey ↔ WebDavSyncHabitKeys alignment', () {
@@ -476,6 +492,7 @@ void main() {
           WebDavSyncHabitKey.reminderQuest,
           WebDavSyncHabitKey.startDate,
           WebDavSyncHabitKey.targetDays,
+          WebDavSyncHabitKey.keepScoringAfterGoal,
           WebDavSyncHabitKey.sortPosition,
           WebDavSyncHabitKey.groupId,
           WebDavSyncHabitKey.sessionId,

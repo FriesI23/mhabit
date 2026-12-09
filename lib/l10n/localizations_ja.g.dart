@@ -176,6 +176,12 @@ class L10nJa extends L10n {
   String get habitEdit_targetDays => '日';
 
   @override
+  String get habitEdit_scoringMode_keep => 'Keep';
+
+  @override
+  String get habitEdit_scoringMode_continue => 'Continue';
+
+  @override
   String get habitEdit_reminder_hintText => 'リマインダー';
 
   @override

@@ -29,6 +29,7 @@ import '../../common/utils.dart';
 import '../../logging/helper.dart';
 import '../../logging/logger_stack.dart';
 import '../../models/group.dart';
+import '../../models/habit_scoring_mode.dart';
 import '../../utils/app_path_provider.dart';
 import '../utils.dart';
 import 'handlers/habit.dart';
@@ -251,6 +252,58 @@ class _DBHelper implements DBHelper {
     if (oldVersion < 10) {
       await DatabaseToV10MigrateHelper(db).migrate();
     }
+    if (oldVersion < 11) {
+      await _migrateHabitScoringMode(db);
+    }
+  }
+
+  Future<void> _migrateHabitScoringMode(Database db) async {
+    const key = HabitDBCellKey.keepScoringAfterGoal;
+    final columns = await db.rawQuery('PRAGMA table_info(${TableName.habits})');
+    if (columns.any((column) => column['name'] == key)) return;
+
+    await db.execute(
+      'ALTER TABLE ${TableName.habits} ADD COLUMN $key INTEGER NOT NULL '
+      'DEFAULT ${HabitScoringMode.lockAtGoal.dbCode}',
+    );
+    final rows = await db.query(
+      TableName.habits,
+      columns: [HabitDBCellKey.uuid, HabitDBCellKey.syncExtras],
+      where: '${HabitDBCellKey.syncExtras} IS NOT NULL',
+    );
+    final batch = db.batch();
+    for (final row in rows) {
+      final raw = row[HabitDBCellKey.syncExtras];
+      if (raw is! String) continue;
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(raw);
+      } on FormatException {
+        continue;
+      }
+      if (decoded is! Map<String, dynamic>) continue;
+      final value = decoded[key];
+      if (value is! bool) continue;
+      decoded.remove(key);
+      batch.update(
+        TableName.habits,
+        {
+          key: HabitScoringMode.fromKeepScoringAfterGoal(value).dbCode,
+          HabitDBCellKey.syncExtras: decoded.isEmpty
+              ? null
+              : jsonEncode(decoded),
+        },
+        where: '${HabitDBCellKey.uuid} = ?',
+        whereArgs: [row[HabitDBCellKey.uuid]],
+      );
+    }
+    if (batch.length == 0) return;
+
+    // sqflite runs onUpgrade in a transaction. Keep the original modification
+    // timestamps when promoting a field received by an older sync client.
+    await db.execute(CustomSql.rmAutoUpdateHabitsModifyTimeTrigger);
+    await batch.commit(noResult: true);
+    await db.execute(CustomSql.autoUpdateHabitsModifyTimeTrigger);
   }
 
   Future<Database> _openDB(String dbPath) async {

@@ -37,6 +37,24 @@ void main() {
   });
 
   group('HabitExportData', () {
+    test('scoring mode round-trips and defaults to off for legacy backups', () {
+      final enabled = HabitExportData.fromHabitDBCell(
+        const HabitDBCell(keepScoringAfterGoal: 1),
+      );
+      final json = enabled.toJson();
+      expect(json[HabitExportDataKey.keepScoringAfterGoal], isTrue);
+      expect(
+        HabitExportData.fromJson(json).toHabitDBCell().keepScoringAfterGoal,
+        1,
+      );
+
+      json.remove(HabitExportDataKey.keepScoringAfterGoal);
+      expect(
+        HabitExportData.fromJson(json).toHabitDBCell().keepScoringAfterGoal,
+        0,
+      );
+    });
+
     test('round-trips customColor / customColorTinted through'
         ' fromHabitDBCell → toJson → fromJson → toHabitDBCell', () {
       const cell = HabitDBCell(

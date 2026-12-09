@@ -92,6 +92,9 @@ To create a new habit, just fill in a form with the following fields:
     e.g. `3 times in 5 days: ✔️ ✔️ ✔️ ◻️ ✔️ ◻️ ❌ ...`
 - Start Date
 - Target Days: The minimum number of days required to reach the full score (100) without any deductions.
+- Choose **Keep** (the default) to lock the score at 100 once you reach it.
+  Choose **Continue** to let missed days lower the score and later check-ins
+  bring it back up to 100.
 - Reminder: Set a scheduled reminder, a notification will appear when the time is reached.
 - Description: Support `Markdown` format.
 

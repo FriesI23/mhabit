@@ -21,22 +21,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mhabit/common/app_info.dart';
 import 'package:mhabit/common/consts.dart';
 import 'package:mhabit/common/types.dart';
+import 'package:mhabit/common/utils.dart';
 import 'package:mhabit/models/app_notify_config.dart';
 import 'package:mhabit/models/habit_color.dart';
 import 'package:mhabit/models/habit_date.dart';
+import 'package:mhabit/models/habit_detail_chart.dart';
+import 'package:mhabit/models/habit_display.dart';
 import 'package:mhabit/models/habit_form.dart';
 import 'package:mhabit/models/habit_freq.dart';
 import 'package:mhabit/models/habit_reminder.dart';
 import 'package:mhabit/models/habit_repo_actions.dart';
+import 'package:mhabit/models/habit_scoring_mode.dart';
 import 'package:mhabit/models/habit_summary.dart';
+import 'package:mhabit/pages/habit_detail/_providers/habit_detail.dart';
+import 'package:mhabit/pages/habit_edit/_providers/habit_form.dart';
+import 'package:mhabit/pages/habits_display/_providers/habit_summary.dart';
+import 'package:mhabit/providers/workflow/app_event.dart';
 import 'package:mhabit/providers/workflow/app_notify_config.dart';
+import 'package:mhabit/providers/workflow/group_manager.dart';
 import 'package:mhabit/providers/workflow/habits_manager.dart';
 import 'package:mhabit/reminders/notification_channel.dart';
 import 'package:mhabit/reminders/notification_service.dart';
 import 'package:mhabit/storage/db/handlers/habit.dart';
+import 'package:mhabit/storage/db/handlers/record.dart';
 import 'package:mhabit/storage/db_helper_provider.dart';
 import 'package:mhabit/storage/profile_provider.dart';
+import 'package:mhabit/utils/app_clock.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:quiver/time.dart';
 
 final class _FakeNotificationService implements NotificationService {
   int cancelHabitReminderCallCount = 0;
@@ -215,6 +227,105 @@ Future<void> _initAppInfo() async {
 
 void main() {
   setUpAll(_initAppInfo);
+
+  test(
+    'saving scoring mode reloads habit progress, status and chart',
+    () async {
+      final appClock = AppClock();
+      final originalClock = appClock.clock;
+      appClock.setClock(Clock(() => DateTime(2026, 1, 9)));
+      addTearDown(() => appClock.setClock(originalClock));
+      final dbHelper = DBHelperViewModel();
+      await dbHelper.init();
+      addTearDown(dbHelper.dispose);
+      final notifyConfig = _FakeAppNotifyConfigAccess(
+        notifyConfig: const AppNotifyConfig(),
+      );
+      addTearDown(notifyConfig.dispose);
+      final manager =
+          HabitsManager(notificationService: _FakeNotificationService())
+            ..updateDBHelper(dbHelper)
+            ..attachNotifyConfig(notifyConfig)
+            ..setNotificationChannelData(NotificationChannelData());
+      final events = AppEventBus();
+      addTearDown(events.dispose);
+      final createForm = HabitFormViewModel()
+        ..attachAccess(manager)
+        ..name = 'Continue scoring'
+        ..startDate = HabitDate(2026, 1, 1)
+        ..targetDays = 7
+        ..frequency = HabitFrequency.daily
+        ..dailyGoalValue = 1;
+      addTearDown(createForm.dispose);
+      final saved = (await createForm.saveHabit())!;
+      final uuid = saved.uuid!;
+      final started = createForm.startDate;
+      await manager.recordDBHelper.insertOrUpdateMultiRecords([
+        for (var day = 0; day < 7; day++)
+          RecordDBCell(
+            parentId: saved.id,
+            parentUUID: uuid,
+            uuid: genRecordUUID(uuid, started.addDays(day).epochDay),
+            recordDate: started.addDays(day).epochDay,
+            recordType: HabitRecordStatus.done.dbCode,
+            recordValue: 1,
+          ),
+      ]);
+
+      final list = HabitSummaryViewModel()
+        ..attachAccess(manager)
+        ..attachGroupManager(GroupManager()..updateDBHelper(dbHelper))
+        ..updateAppEvent(events);
+      addTearDown(list.dispose);
+      final detail = HabitDetailViewModel()
+        ..attachAccess(manager)
+        ..updateAppEvent(events)
+        ..updateScoreChartCombine(HabitDetailScoreChartCombine.daily);
+      addTearDown(detail.dispose);
+
+      Future<void> expectScore(num score, {required bool completed}) async {
+        await list.loadData();
+        await detail.loadData(uuid);
+        expect(list.getHabit(uuid)!.progress, closeTo(score, 1e-9));
+        expect(list.getHabit(uuid)!.isComplated, completed);
+        expect(list.statisticsData.currentComplatedCount, completed ? 1 : 0);
+        expect(list.statisticsData.currentInProgressCount, completed ? 0 : 1);
+        expect(detail.habitProgress, closeTo(score, 1e-9));
+        expect(detail.isHabitCompleted, completed);
+        final chart = detail.getRecordScoreChartDatas();
+        expect(chart[HabitDate(2026, 1, 7)]!.avgScore, 100);
+        expect(chart[HabitDate.now()]!.avgScore, closeTo(score, 1e-9));
+      }
+
+      await expectScore(100, completed: true);
+      const locked = HabitScoringMode.lockAtGoal;
+      const continued = HabitScoringMode.continueAfterGoal;
+      for (final (previousMode, mode, score) in [
+        (locked, continued, 100 - 200 / 7),
+        (continued, locked, 100),
+      ]) {
+        final cell = (await manager.loadHabitDetail(uuid))!;
+        final editForm =
+            HabitFormViewModel(
+                initForm: HabitForm.fromHabitDBCell(
+                  cell,
+                  editMode: HabitDisplayEditMode.edit,
+                  editParams: HabitDisplayEditParams.fromDBCell(cell),
+                ),
+              )
+              ..attachAccess(manager)
+              ..updateAppEvent(events);
+        addTearDown(editForm.dispose);
+        expect(editForm.scoringMode, previousMode);
+        editForm.scoringMode = mode;
+        expect(await editForm.saveHabit(), isNotNull);
+        await Future<void>.delayed(Duration.zero);
+        expect(list.consumeForceReloadFlag(), isTrue);
+        expect(detail.consumeForceReloadFlag(), isTrue);
+        await expectScore(score, completed: mode == locked);
+      }
+    },
+  );
 
   group('HabitsManager reminder channel gating', () {
     test('requestReminderPermission exposes the habit reminder gate', () async {

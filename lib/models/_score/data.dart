@@ -40,12 +40,12 @@ class HabitScoreChangedProtoData {
     var crtDate = fromDate;
     var crtScore = fromScore;
 
-    yield MapEntry(crtDate, crtScore);
-    while (crtDate <= toDate) {
+    while (crtDate < toDate) {
       yield MapEntry(crtDate, crtScore);
       crtDate = crtDate.addDays(1);
       crtScore += changed;
     }
+    yield MapEntry(toDate, toScore);
   }
 
   @override

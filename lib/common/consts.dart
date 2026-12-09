@@ -70,7 +70,7 @@ const String appSyncFailedZipFile = "app_sync_failed.zip";
 /// - add sync_extras to mh_groups and mh_records
 /// ## version 10
 /// - add is_deleted to mh_records and migrate preserved sync markers
-const int appDBVersion = 10;
+const int appDBVersion = 11;
 //#endregion
 
 //#region app-theme
