@@ -2,10 +2,12 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
-## Unreleased
+## 1.27.26+215-pre
 
 - Add an option to keep scoring after reaching 100 and enforce the score cap in
   charts (#734, #733)
+- Add Welsh as a language option and update Esperanto and Spanish translations
+  (#726, #730)
 
 ## 1.27.25+214
 

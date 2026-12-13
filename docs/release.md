@@ -1,21 +1,30 @@
-# Released: v1.27.25+214
+# Pre-Released: pre-v1.27.26+215
+
+## ✨ Features
+
+- Choose whether each habit locks its score at 100 or continues scoring after
+  reaching 100. **Keep** locks the score by default. **Continue** lets missed
+  days lower the score and later check-ins raise it again. Backups and WebDAV
+  sync preserve this setting (#734, #736).
 
 ## 🐛 Fixes
 
-- Use the same Android NDK for Gradle and Flutter's native build hooks so APK
-  rebuilds use the same compiler as the release build (#725)
+- Keep chart scores within the 0–100 range (#733, #736).
 
 ## 🌐 Localization
 
 - Update Welsh translation, thanks to Jon Stevenson's contribution on Weblate.
-  This completes the app translation and fills in eight missing iOS widget
-  translations (#721)
+  Welsh is now available in the app, and the iOS widget translation is complete
+  (#726, #730).
 - Update Esperanto translation, thanks to Jon Stevenson's contribution on
-  Weblate (#721)
+  Weblate. This includes updates to the app and iOS widget (#726, #730).
+- Update Spanish translation, thanks to Jon Stevenson's contribution on
+  Weblate. This includes updates to the app and iOS widget (#730).
 
-## 🧹 Others
+## 📝 Documentation
 
-- Trigger Homebrew and Scoop updates after each GitHub release. Stable
-  releases also trigger AltStore/SideStore and Flathub updates (#723)
+- Document how to rebuild the font cache if the Flatpak app starts without
+  opening a window (#728).
+  [Installation guide](https://github.com/FriesI23/mhabit/wiki/Installation#flatpak-starts-but-no-window-appears)
 
-[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.24+213...v1.27.25+214)
+[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.25+214...pre-v1.27.26+215)
