@@ -2,7 +2,7 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
-## 1.27.26+215-pre
+## 1.27.27+216
 
 - Add an option to keep scoring after reaching 100 and enforce the score cap in
   charts (#734, #733)

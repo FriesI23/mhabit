@@ -1,2 +1,4 @@
-- Fix: prevent compiler differences from breaking reproducible APK builds (#725)
-- Complete the Welsh translation and update Esperanto (#721)
+- Add an option to keep scoring after reaching 100 and enforce the score cap in
+  charts (#734, #733)
+- Add Welsh as a language option and update Esperanto and Spanish translations
+  (#726, #730)

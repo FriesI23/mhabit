@@ -1,4 +1,4 @@
-# Pre-Released: pre-v1.27.26+215
+# Released: v1.27.27+216
 
 ## ✨ Features
 
@@ -27,4 +27,4 @@
   opening a window (#728).
   [Installation guide](https://github.com/FriesI23/mhabit/wiki/Installation#flatpak-starts-but-no-window-appears)
 
-[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.25+214...pre-v1.27.26+215)
+[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.25+214...v1.27.27+216)
