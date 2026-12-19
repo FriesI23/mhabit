@@ -233,6 +233,10 @@ scoop install friesi23-bucket/mhabit-beta
 3. Run the installer. It installs Table Habit for the current user and adds a
    Start menu shortcut. A desktop shortcut is optional.
 
+With the EXE version, you can cancel scheduled reminders. Once a notification
+appears, Table Habit cannot list or individually dismiss it because the app
+has no Windows package identity. You can dismiss it in Notification Center.
+
 If MSIX installation fails with `0x800B0109` (untrusted root) or
 `0x800B010A` (certificate chain error), the EXE is another option.
 It does not need App Installer or a machine-wide certificate import.
