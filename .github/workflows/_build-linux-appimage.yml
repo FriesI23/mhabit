@@ -12,6 +12,7 @@ jobs:
   build:
     name: Build Linux AppImage (${{ matrix.arch }})
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: x64
