@@ -216,6 +216,8 @@ its SHA256 file go to `build/windows/<arch>/<flavor>/installer/`.
 
 To package an existing production bundle offline, set `BUNDLE_PATH` and
 `BUILD_ARCH` (`x64` or `arm64`) in a Command Prompt. This skips Flutter.
+The packager checks that both `mhabit.exe` and
+`flutter_windows.dll` match the requested architecture before compiling.
 `OUTPUT_DIR` and `OUTPUT_NAME` (without the extension) are optional.
 
 ```cmd

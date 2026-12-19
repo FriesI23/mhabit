@@ -30,6 +30,9 @@ if not defined BUNDLE_PATH (
   if not defined OUTPUT_DIR set "OUTPUT_DIR=build\windows\%BUILD_ARCH%\%FLAVOR%\installer"
 )
 for %%I in ("%BUNDLE_PATH%") do set "BUNDLE_PATH=%%~fI"
+pwsh -NoProfile -File "%~dp0innosetup\check_bundle.ps1"
+if errorlevel 1 exit /b 1
+
 if not defined OUTPUT_DIR set "OUTPUT_DIR=build\windows\%BUILD_ARCH%\installer"
 if not defined OUTPUT_NAME set "OUTPUT_NAME=mhabit_%BUILD_ARCH%_setup"
 for %%I in ("%OUTPUT_DIR%") do set "ISCC_OUTPUT=%%~fI"

@@ -194,6 +194,22 @@ jobs:
           path: ${{ steps.build.outputs.msix-path }}
           if-no-files-found: error
           retention-days: ${{ inputs.retention-days }}
+      - name: Reject mismatched EXE architecture
+        shell: pwsh
+        env:
+          BUNDLE_PATH: ${{ steps.build.outputs.path }}
+          BUILD_ARCH: ${{ matrix.variant.arch == 'x64' && 'arm64' || 'x64' }}
+        run: |
+          $output = .\scripts\build_exe.cmd 2>&1 | Out-String
+          if (!$LASTEXITCODE -or $output -notmatch 'Architecture mismatch') {
+            throw "Expected a bundle architecture error. Output was $output"
+          }
+          exit 0
+      - name: Test EXE installation, reinstall and removal
+        shell: pwsh
+        env:
+          INSTALLER: ${{ steps.build.outputs.exe-path }}
+        run: .\test\native\windows_installer.ps1 -Installer $env:INSTALLER
 
   build-linux-flatpak:
     name: Build Linux Flatpak

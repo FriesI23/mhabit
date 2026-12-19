@@ -233,6 +233,13 @@ scoop install friesi23-bucket/mhabit-beta
 3. Run the installer. It installs Table Habit for the current user and adds a
    Start menu shortcut. A desktop shortcut is optional.
 
+On Windows on Arm, use the native ARM64 installer. The x64 installer
+checks the operating system architecture and does not run under emulation.
+
+The EXE installation has no Windows package identity. Table Habit cannot
+list previously displayed notifications or dismiss an individual notification
+from Notification Center by ID. You can still cancel scheduled reminders.
+
 If MSIX installation fails with `0x800B0109` (untrusted root) or
 `0x800B010A` (certificate chain error), the EXE is another option.
 It does not need App Installer or a machine-wide certificate import.

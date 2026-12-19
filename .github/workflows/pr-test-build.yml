@@ -200,6 +200,7 @@ jobs:
               - 'windows/**'
               - 'scripts/build_msix*.cmd'
               - 'scripts/build_exe.cmd'
+              - 'scripts/innosetup/**'
               - 'test/native/windows_installer.ps1'
               - 'configs/innosetup/**'
               - '.github/actions/build_windows*/**'
