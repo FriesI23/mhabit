@@ -74,7 +74,7 @@ install -Dm755 configs/appimage/AppRun "$app/AppRun"
 install -Dm644 "configs/flatpak_builder/$id.desktop" "$app/usr/share/applications/$id.desktop"
 # Ubuntu 22.04's AppStream 0.15.2 rejects these newer optional URL types.
 mkdir -p "$app/usr/share/metainfo"
-sed -E '/<url type="(vcs-browser|contribute)">/d' \
+xmlstarlet ed -d "/component/url[@type='vcs-browser' or @type='contribute']" \
     "configs/flatpak_builder/$id.metainfo.xml" > "$app/usr/share/metainfo/$id.appdata.xml"
 icon="usr/share/icons/hicolor/1024x1024/apps/$id.png"
 install -Dm644 assets/logo/macos-1024x1024.png "$app/$icon"

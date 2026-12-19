@@ -25,7 +25,7 @@ runs:
       env:
         BUNDLE_PATH: ${{ inputs.bundle-path }}
       run: |
-        sudo apt-get install -y appstream desktop-file-utils
+        sudo apt-get install -y appstream desktop-file-utils xmlstarlet
         scripts/build_appimage.sh "$BUNDLE_PATH"
 
     - name: Check AppImage without FUSE

@@ -179,7 +179,7 @@ Build outputs located at:
 > and `.github/workflows/app-release.yml#jobs.build-linux||build-linux-flatpak`.
 
 > To build an AppImage, install [mise](https://mise.jdx.dev/getting-started.html),
-> `desktop-file-utils` and `appstream`. Review and trust the configuration with
+> `desktop-file-utils`, `appstream` and `xmlstarlet`. Review and trust the configuration with
 > `mise trust configs/appimage/mise.toml`, then run `make build-appimage`.
 > The output is in `build/appimage/`. See `scripts/build_appimage.sh` and
 > `.github/workflows/_build-linux-appimage.yml` for details.
