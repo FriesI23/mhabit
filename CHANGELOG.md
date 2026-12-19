@@ -2,6 +2,10 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
+## Unreleased
+
+- Add Linux AppImages for x86_64 and ARM64 with update metadata (#605)
+
 ## 1.27.27+216
 
 - Add an option to keep scoring after reaching 100 and enforce the score cap in

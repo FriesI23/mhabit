@@ -177,6 +177,24 @@ and settings in place. [Issue #727](https://github.com/FriesI23/mhabit/issues/72
 3. Run `fc-cache -f` in your Linux terminal as your usual user, then open
    Table Habit again.
 
+### GitHub: AppImage
+
+- Stable Version
+- Beta Version
+
+1. Download the `.AppImage` for your architecture (`uname -m`) from [GitHub Releases][github-releases].
+2. Run these commands in the download directory.
+
+   ```shell
+   chmod +x "mhabit-$(uname -m).AppImage"
+   "./mhabit-$(uname -m).AppImage"
+   ```
+
+   > If FUSE is unavailable, append `--appimage-extract-and-run` to the second command.
+
+AppImageUpdate checks stable builds for stable releases and beta builds for
+pre-releases only.
+
 ## Windows
 
 ### Microsoft Store

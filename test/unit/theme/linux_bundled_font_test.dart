@@ -30,6 +30,27 @@ void main() {
     },
   );
 
+  test('registers the font from an AppImage mount containing spaces', () async {
+    const expectedPath =
+        '/tmp/example mount/usr/share/fonts/NotoSansCJKsc-Regular.otf';
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final loaded = await loadLinuxBundledFont(
+      platform: TargetPlatform.linux,
+      appDir: '/tmp/example mount',
+      fileExists: (path) async => path == expectedPath,
+      readFile: (path) async {
+        expect(path, expectedPath);
+        return bytes;
+      },
+      registerFont: (data, family) async {
+        expect(data, same(bytes));
+        expect(family, linuxBundledFontFamily);
+      },
+    );
+
+    expect(loaded, isTrue);
+  });
+
   test('registers the Flatpak font with Flutter before use', () async {
     final bytes = Uint8List.fromList([1, 2, 3]);
     String? registeredFamily;
@@ -37,6 +58,7 @@ void main() {
 
     final loaded = await loadLinuxBundledFont(
       platform: TargetPlatform.linux,
+      appDir: '',
       fileExists: (path) async => path == linuxBundledFontPath,
       readFile: (path) async {
         expect(path, linuxBundledFontPath);

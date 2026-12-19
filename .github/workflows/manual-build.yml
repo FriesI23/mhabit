@@ -206,6 +206,15 @@ jobs:
       flatpak-name: mhabit-${{ matrix.variant.flatpak-arch }}.flatpak
       retention-days: ${{ fromJSON(format('{0}', inputs.retention-days)) }}
 
+  build-linux-appimage:
+    name: Build Linux AppImage
+    needs:
+      - precheck-gate
+    if: ${{ !cancelled() && needs.precheck-gate.result == 'success' && (inputs.target == 'all' || inputs.target == 'linux') }}
+    uses: ./.github/workflows/_build-linux-appimage.yml
+    with:
+      retention-days: ${{ fromJSON(format('{0}', inputs.retention-days)) }}
+
   summary:
     name: Build Summary
     if: ${{ always() }}
@@ -216,6 +225,7 @@ jobs:
       - build-macos-dmg
       - build-windows-msix
       - build-linux-flatpak
+      - build-linux-appimage
     runs-on: ubuntu-latest
     steps:
       - name: Write summary
@@ -228,7 +238,8 @@ jobs:
           IOS_RESULT: ${{ needs.build-ios.result }}
           MACOS_RESULT: ${{ needs.build-macos-dmg.result }}
           WINDOWS_RESULT: ${{ needs.build-windows-msix.result }}
-          LINUX_RESULT: ${{ needs.build-linux-flatpak.result }}
+          APPIMAGE_RESULT: ${{ needs.build-linux-appimage.result }}
+          FLATPAK_RESULT: ${{ needs.build-linux-flatpak.result }}
         run: |
           {
             echo "## Manual Build Summary"
@@ -244,7 +255,8 @@ jobs:
             echo "- iOS: $IOS_RESULT"
             echo "- macOS: $MACOS_RESULT"
             echo "- Windows: $WINDOWS_RESULT"
-            echo "- Linux Flatpak: $LINUX_RESULT"
+            echo "- Linux AppImage: $APPIMAGE_RESULT"
+            echo "- Linux Flatpak: $FLATPAK_RESULT"
             echo
             echo "### Artifact names"
             echo
@@ -262,6 +274,8 @@ jobs:
               echo "- mhabit-windows-arm64-msix"
             fi
             if [[ "$TARGET" == "all" || "$TARGET" == "linux" ]]; then
+              echo "- mhabit-x86_64.AppImage"
+              echo "- mhabit-aarch64.AppImage"
               echo "- mhabit-x86_64.flatpak"
               echo "- mhabit-aarch64.flatpak"
             fi
