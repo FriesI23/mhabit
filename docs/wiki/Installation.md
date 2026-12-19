@@ -224,6 +224,28 @@ scoop install friesi23-bucket/mhabit
 scoop install friesi23-bucket/mhabit-beta
 ```
 
+### GitHub: EXE
+
+1. Open [GitHub Releases][github-releases]. Choose the latest stable release
+   or a pre-release for beta builds.
+2. Check **Settings > System > About > System type** and download
+   `mhabit_x64_setup.exe` for x64 or `mhabit_arm64_setup.exe` for ARM64.
+3. Run the installer. It installs Table Habit for the current user and adds a
+   Start menu shortcut. A desktop shortcut is optional.
+
+If MSIX installation fails with `0x800B0109` (untrusted root) or
+`0x800B010A` (certificate chain error), the EXE is another option.
+It does not need App Installer or a machine-wide certificate import.
+Windows may still show a SmartScreen warning for a self-signed download.
+Check the source and compare the output of `Get-FileHash .\mhabit_x64_setup.exe`
+(or the ARM64 equivalent) with the matching `.sha256` file.
+
+To upgrade, close Table Habit and run the newer EXE. To uninstall, use
+**Settings > Apps > Installed apps**. Uninstalling leaves your local data
+in place. Before switching from MSIX or Microsoft Store, export your habits
+and keep the backup until you verify your data in the new installation.
+Import the backup if your habits are missing. Avoid running both copies together.
+
 ### Github: MSIX
 
 - Stable Version

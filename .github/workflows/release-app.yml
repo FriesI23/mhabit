@@ -54,7 +54,7 @@ jobs:
       - build-android
       - build-ios
       - build-macos-dmg
-      - build-windows-msix
+      - build-windows-installers
       - publish-linux
       - publish-linux-appimage
     runs-on: ubuntu-latest
@@ -207,8 +207,8 @@ jobs:
             ${{ steps.build.outputs.dmg-path }}
           token: ${{ secrets.APP_RELEASE_TOKEN }}
 
-  build-windows-msix:
-    name: "Build windows MSIX Installer"
+  build-windows-installers:
+    name: "Build Windows MSIX and EXE Installers"
     needs:
       - pre-build
     strategy:
@@ -226,6 +226,7 @@ jobs:
       - id: build
         uses: ./.github/actions/build_windows
         with:
+          package-exe: 'true'
           arch: ${{ matrix.variant.arch }}
           app-sign-key-pfx: ${{ secrets.APP_SIGN_KEY_PFX }}
           app-sign-key-pfx-password: ${{ secrets.APP_SIGN_KEY_PFX_PASSWORD }}
@@ -239,7 +240,9 @@ jobs:
           omitNameDuringUpdate: true
           omitPrereleaseDuringUpdate: true
           artifacts: >
-            ${{ steps.build.outputs.msix-path }}
+            ${{ steps.build.outputs.msix-path }},
+            ${{ steps.build.outputs.exe-path }},
+            ${{ steps.build.outputs.exe-sha256-path }}
           token: ${{ secrets.APP_RELEASE_TOKEN }}
 
   submit-windows-store:

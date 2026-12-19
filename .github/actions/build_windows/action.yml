@@ -1,14 +1,21 @@
 name: Build Windows
 description: >
   General Windows build process.
-  Build outputs are located in `build\windows\<arch>\f_generic\runner\Release`.
+  Build one native bundle and optionally package it for distribution.
   Requires Flutter installed on the runner.
 
 inputs:
   arch:
-    description: Target architecture of the MSIX package. Can be "x64" or "arm64".
+    description: Target architecture of the Windows bundle. Can be "x64" or "arm64".
     required: false
     default: x64
+  flavor:
+    description: Windows build flavor (defaults to the Flutter project default).
+    required: false
+  package-exe:
+    description: Package the native bundle as a signed EXE installer.
+    required: false
+    default: 'false'
   package-msix:
     description: Package the native bundle as a signed MSIX installer.
     required: false
@@ -17,13 +24,19 @@ inputs:
     description: Base64 encoded PFX certificate for Windows signing
     required: false
   app-sign-key-pfx-password:
-    description: Password for the PFX certificate used for signing MSIX
+    description: Password for the Windows signing certificate
     required: false
 
 outputs:
   path:
     description: Path to the native Windows bundle
     value: ${{ steps.build-bundle.outputs.path }}
+  exe-path:
+    description: Path to generated EXE installer
+    value: ${{ steps.package-exe.outputs.exe-path }}
+  exe-sha256-path:
+    description: Path to EXE checksum
+    value: ${{ steps.package-exe.outputs.exe-sha256-path }}
   msix-path:
     description: Path to generated MSIX file
     value: ${{ steps.package-msix.outputs.msix-path }}
@@ -35,16 +48,34 @@ runs:
       id: build-bundle
       env:
         TARGET_ARCH: ${{ inputs.arch }}
+        FLAVOR: ${{ inputs.flavor }}
       run: |
         if ($env:TARGET_ARCH -notin @('x64', 'arm64')) { throw 'Unsupported architecture' }
         $dartVersion = (.flutter\bin\dart --version 2>&1 | Out-String)
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if (-not $dartVersion.Contains("windows_$env:TARGET_ARCH")) { throw 'Flutter SDK architecture must match the requested package architecture' }
-        .flutter\bin\flutter build windows --release --flavor f_generic
+        $flavor = $env:FLAVOR
+        if (!$flavor) {
+          $flavor = (Select-String -Path pubspec.yaml -Pattern '^\s+default-flavor:\s+(\S+)').Matches.Groups[1].Value
+        }
+        .flutter\bin\flutter build windows --release --flavor $flavor
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        if (-not (Test-Path "build/windows/$env:TARGET_ARCH/f_generic/runner/Release/mhabit.exe")) { throw 'Runner architecture must match the requested package architecture' }
-        "path=build/windows/$env:TARGET_ARCH/f_generic/runner/Release" >> $env:GITHUB_OUTPUT
+        $build = "build/windows/$env:TARGET_ARCH/$flavor"
+        $bundle = "$build/runner/Release"
+        if (!(Test-Path "$bundle/mhabit.exe")) { throw 'Native Windows bundle missing' }
+        "path=$bundle" >> $env:GITHUB_OUTPUT
+        "installer-dir=$build/installer" >> $env:GITHUB_OUTPUT
       shell: pwsh
+    - name: Package EXE
+      id: package-exe
+      if: inputs.package-exe == 'true'
+      uses: ./.github/actions/package_windows_exe
+      with:
+        arch: ${{ inputs.arch }}
+        bundle-path: ${{ steps.build-bundle.outputs.path }}
+        output-dir: ${{ steps.build-bundle.outputs.installer-dir }}
+        app-sign-key-pfx: ${{ inputs.app-sign-key-pfx }}
+        app-sign-key-pfx-password: ${{ inputs.app-sign-key-pfx-password }}
     - name: Package MSIX
       id: package-msix
       if: inputs.package-msix == 'true'
