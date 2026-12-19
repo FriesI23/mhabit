@@ -192,6 +192,9 @@ and settings in place. [Issue #727](https://github.com/FriesI23/mhabit/issues/72
 
    > If FUSE is unavailable, append `--appimage-extract-and-run` to the second command.
 
+AppImageUpdate checks stable builds for stable releases and beta builds for
+pre-releases only.
+
 ## Windows
 
 ### Microsoft Store

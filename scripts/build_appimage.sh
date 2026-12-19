@@ -45,6 +45,12 @@ if [[ ! -x "$bundle/mhabit" || ! -s "$bundle/lib/libapp.so" ]]; then
     exit 1
 fi
 
+channel=${APPIMAGE_UPDATE_CHANNEL:-latest}
+case "$channel" in
+    latest|latest-pre) ;;
+    *) echo "Unsupported AppImage update channel: $channel" >&2; exit 1 ;;
+esac
+
 appimage_mise install --locked http:mhabit-{appimagetool,zsync,runtime,icu,noto,noto-license}
 tool=$(appimage_mise which appimagetool)
 runtime=$(appimage_mise which appimage-runtime)
@@ -105,7 +111,7 @@ install -m644 "/usr/share/common-licenses/$secret_license" "$licenses/"
 
 cd "$work"
 image="mhabit-$arch.AppImage"
-update="gh-releases-zsync|FriesI23|mhabit|latest|$image.zsync"
+update="gh-releases-zsync|FriesI23|mhabit|$channel|$image.zsync"
 ARCH="$arch" "$tool" --appimage-extract-and-run \
     --runtime-file "$runtime" -u "$update" "$app" "$image"
 test -s "$image.zsync"

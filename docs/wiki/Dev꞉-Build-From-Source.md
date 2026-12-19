@@ -181,6 +181,7 @@ Build outputs located at:
 > To build an AppImage, install [mise](https://mise.jdx.dev/getting-started.html),
 > `desktop-file-utils`, `appstream` and `xmlstarlet`. Review and trust the configuration with
 > `mise trust configs/appimage/mise.toml`, then run `make build-appimage`.
+> To test beta updates, run `APPIMAGE_UPDATE_CHANNEL=latest-pre make build-appimage`.
 > The output is in `build/appimage/`. See `scripts/build_appimage.sh` and
 > `.github/workflows/_build-linux-appimage.yml` for details.
 

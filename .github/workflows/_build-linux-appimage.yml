@@ -3,6 +3,10 @@ name: Build Linux AppImage
 on:
   workflow_call:
     inputs:
+      update-channel:
+        description: AppImageUpdate release selector.
+        type: string
+        default: latest
       retention-days:
         description: Artifact retention in days.
         type: number
@@ -29,6 +33,8 @@ jobs:
           arch: ${{ matrix.arch }}
       - id: package
         uses: ./.github/actions/package_linux_appimage
+        env:
+          APPIMAGE_UPDATE_CHANNEL: ${{ inputs.update-channel }}
         with:
           bundle-path: ${{ steps.bundle.outputs.path }}
       - name: Upload AppImage

@@ -316,6 +316,7 @@ jobs:
       - pre-build
     uses: ./.github/workflows/_build-linux-appimage.yml
     with:
+      update-channel: ${{ needs.pre-build.outputs.pre-release == 'true' && 'latest-pre' || 'latest' }}
       retention-days: 1
 
   publish-linux-appimage:
