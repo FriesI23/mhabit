@@ -1,4 +1,4 @@
-#if Ver < EncodeVer(6, 5, 0)
+﻿#if Ver < EncodeVer(6, 5, 0)
   #error Inno Setup 6.5 or later is required
 #endif
 #define Bundle GetEnv("BUNDLE_PATH")
@@ -43,6 +43,16 @@ SignedUninstaller=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 #if FileExists(Chinese)
 Name: "zhCN"; MessagesFile: "{#Chinese}"
+#endif
+
+[Messages]
+#define ReadyText "Note: You can cancel scheduled reminders. Once a notification appears, this version of Table Habit cannot list or dismiss it individually. Dismiss it in Notification Center.%n%nClick Install to continue."
+en.ReadyLabel2a={#ReadyText}
+en.ReadyLabel2b={#ReadyText}
+#if FileExists(Chinese)
+#define ReadyTextZh "提示：你可以取消尚未触发的提醒。通知发出后，此版本的 Table Habit 无法列出或逐条清除这些通知。你可以在通知中心手动清除。%n%n点击“安装”继续。"
+zhCN.ReadyLabel2a={#ReadyTextZh}
+zhCN.ReadyLabel2b={#ReadyTextZh}
 #endif
 
 [Tasks]
