@@ -56,6 +56,7 @@ jobs:
       - build-macos-dmg
       - build-windows-msix
       - publish-linux
+      - publish-linux-appimage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -307,4 +308,39 @@ jobs:
           omitPrereleaseDuringUpdate: true
           artifacts: >
             ${{ env.FLATPAK_BUNDLE }}
+          token: ${{ secrets.APP_RELEASE_TOKEN }}
+
+  build-linux-appimage:
+    name: Build Linux AppImage
+    needs:
+      - pre-build
+    uses: ./.github/workflows/_build-linux-appimage.yml
+    with:
+      retention-days: 1
+
+  publish-linux-appimage:
+    needs:
+      - build-linux-appimage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mhabit-*.AppImage
+          merge-multiple: true
+      - name: Check release files
+        run: |
+          for arch in x86_64 aarch64; do
+            sha256sum -c "mhabit-$arch.AppImage.sha256"
+            test -s "mhabit-$arch.AppImage.zsync"
+          done
+      - name: Release Linux AppImages
+        uses: ncipollo/release-action@v1
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          omitBodyDuringUpdate: true
+          omitDraftDuringUpdate: true
+          omitNameDuringUpdate: true
+          omitPrereleaseDuringUpdate: true
+          artifacts: "mhabit-*.AppImage*"
           token: ${{ secrets.APP_RELEASE_TOKEN }}

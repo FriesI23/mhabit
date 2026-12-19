@@ -1,0 +1,42 @@
+name: Build Linux AppImage
+
+on:
+  workflow_call:
+    inputs:
+      retention-days:
+        description: Artifact retention in days.
+        type: number
+        default: 0
+
+jobs:
+  build:
+    name: Build Linux AppImage (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup_flutter
+      - id: bundle
+        uses: ./.github/actions/build_linux
+        with:
+          arch: ${{ matrix.arch }}
+      - id: package
+        uses: ./.github/actions/package_linux_appimage
+        with:
+          bundle-path: ${{ steps.bundle.outputs.path }}
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.image }}
+          path: |
+            build/appimage/${{ steps.package.outputs.image }}
+            build/appimage/${{ steps.package.outputs.image }}.sha256
+            build/appimage/${{ steps.package.outputs.image }}.zsync
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days }}
