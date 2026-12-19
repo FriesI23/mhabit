@@ -202,12 +202,19 @@ For MSIX, run `scripts\build_msix.cmd`.
 
 #### EXE installer
 
-Install [Inno Setup](https://jrsoftware.org/isdl.php) 6.5 or later,
+Install [Inno Setup](https://jrsoftware.org/isdl.php) 7.1 or later,
 PowerShell 7 and the Visual Studio C++ redistributable files for the target
-architecture. Set `ISCC` to the compiler executable if it is outside the
-standard installation directory and PATH. The installer uses English and
-includes Simplified Chinese when `Languages\ChineseSimplified.isl` is present
-in the Inno Setup installation.
+architecture. You can install Inno Setup with WinGet.
+
+```cmd
+winget install --id JRSoftware.InnoSetup.7 -e -s winget
+```
+
+Set `ISCC` to the compiler executable if it is outside the standard
+installation directory and PATH. CI uses the [Tools.InnoSetup NuGet package](https://www.nuget.org/packages/Tools.InnoSetup)
+only for EXE packaging. Both builds use Inno Setup's built-in English
+and Simplified Chinese translations. Edit `notifications.en.txt` and
+`notifications.zhCN.txt` in `configs/innosetup/` to update the installation notice.
 
 Run `make build-exe` or `scripts\build_exe.cmd` from the repository root.
 The default build uses the project's default flavor. Only the production

@@ -29,10 +29,16 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Get Inno Setup with Simplified Chinese support
+      shell: pwsh
+      run: >
+        nuget install Tools.InnoSetup -Version 7.1.1 -ExcludeVersion -NonInteractive
+        -Source https://api.nuget.org/v3/index.json -OutputDirectory "$env:RUNNER_TEMP"
     - name: Package signed EXE
       id: package
       shell: pwsh
       env:
+        ISCC: ${{ runner.temp }}\Tools.InnoSetup\tools\ISCC.exe
         BUILD_ARCH: ${{ inputs.arch }}
         BUNDLE_PATH: ${{ inputs.bundle-path }}
         OUTPUT_DIR: ${{ inputs.output-dir }}

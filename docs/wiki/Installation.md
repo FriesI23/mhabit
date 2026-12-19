@@ -230,8 +230,9 @@ scoop install friesi23-bucket/mhabit-beta
    or a pre-release for beta builds.
 2. Check **Settings > System > About > System type** and download
    `mhabit_x64_setup.exe` for x64 or `mhabit_arm64_setup.exe` for ARM64.
-3. Run the installer. It installs Table Habit for the current user and adds a
-   Start menu shortcut. A desktop shortcut is optional.
+3. Run the installer and choose English or Simplified Chinese. Read the
+   notification limits, then select **Next**. Setup installs Table Habit for
+   the current user and adds a Start menu shortcut. A desktop shortcut is optional.
 
 With the EXE version, you can cancel scheduled reminders. Once a notification
 appears, Table Habit cannot list or individually dismiss it because the app

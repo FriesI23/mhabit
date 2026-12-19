@@ -1,11 +1,11 @@
 @echo off
 setlocal
 
+if not defined ISCC if exist "%LocalAppData%\Programs\Inno Setup 7\ISCC.exe" set "ISCC=%LocalAppData%\Programs\Inno Setup 7\ISCC.exe"
+if not defined ISCC if exist "%ProgramFiles%\Inno Setup 7\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Setup 7\ISCC.exe"
 if not defined ISCC for %%I in (ISCC.exe) do set "ISCC=%%~$PATH:I"
-if not defined ISCC if exist "%LocalAppData%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LocalAppData%\Programs\Inno Setup 6\ISCC.exe"
-if not defined ISCC set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" (
-  echo Install Inno Setup 6.5+ or set ISCC to the full path of ISCC.exe. >&2
+  echo Install Inno Setup 7.1+ or set ISCC to the full path of ISCC.exe. >&2
   exit /b 1
 )
 
