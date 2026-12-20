@@ -1,0 +1,2 @@
+- Add AppImages for x86_64 and ARM64 with support for AppImageUpdate (#605)
+- Add EXE installers for x64 and ARM64 (#739)

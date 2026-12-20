@@ -2,10 +2,10 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
-## Unreleased
+## 1.27.28+217-pre
 
-- Add Windows EXE installers for x64 and ARM64 (#739)
-- Add Linux AppImages for x86_64 and ARM64 with update metadata (#605)
+- Add AppImages for x86_64 and ARM64 with support for AppImageUpdate (#605)
+- Add EXE installers for x64 and ARM64 (#739)
 
 ## 1.27.27+216
 

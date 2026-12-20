@@ -1,30 +1,14 @@
-# Released: v1.27.27+216
+# Pre-Released: pre-v1.27.28+217
 
 ## ✨ Features
 
-- Choose whether each habit locks its score at 100 or continues scoring after
-  reaching 100. **Keep** locks the score by default. **Continue** lets missed
-  days lower the score and later check-ins raise it again. Backups and WebDAV
-  sync preserve this setting (#734, #736).
+- **Linux** — Download an AppImage for x86_64 or ARM64. AppImageUpdate checks
+  beta builds for new pre-releases only (#605, #741).
+- **Windows** — Install Table Habit for the current user with the new x64 or
+  ARM64 EXE installer. You can use it if MSIX installation fails due to a
+  certificate error (#739, #742).
 
-## 🐛 Fixes
+With the EXE version, you can cancel scheduled reminders. To dismiss a
+notification that has already appeared, use Windows Notification Center.
 
-- Keep chart scores within the 0–100 range (#733, #736).
-
-## 🌐 Localization
-
-- Update Welsh translation, thanks to Jon Stevenson's contribution on Weblate.
-  Welsh is now available in the app, and the iOS widget translation is complete
-  (#726, #730).
-- Update Esperanto translation, thanks to Jon Stevenson's contribution on
-  Weblate. This includes updates to the app and iOS widget (#726, #730).
-- Update Spanish translation, thanks to Jon Stevenson's contribution on
-  Weblate. This includes updates to the app and iOS widget (#730).
-
-## 📝 Documentation
-
-- Document how to rebuild the font cache if the Flatpak app starts without
-  opening a window (#728).
-  [Installation guide](https://github.com/FriesI23/mhabit/wiki/Installation#flatpak-starts-but-no-window-appears)
-
-[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.25+214...v1.27.27+216)
+[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.27+216...pre-v1.27.28+217)
