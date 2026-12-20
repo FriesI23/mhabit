@@ -177,8 +177,8 @@ flatpak install flathub io.github.friesi23.mhabit
 | **Android** | [Google Play][play-myapp] · [F-Droid][fdroid-myapp] · [IzzyOnDroid][lzzyondroid-myapp] | [GitHub APK][github-myapp] · [Obtainium][obtainium-myapp]                                                                           |
 | **iOS**     | [App Store][appstore-myapp]                                                            | [TestFlight][ios-testflight-pre-release] · [AltStore][altstore-source] · [SideStore][sidestore-source] · [GitHub IPA][github-myapp] |
 | **macOS**   | [App Store][appstore-myapp] · [Homebrew][homebrew-tap-wiki]                            | [TestFlight][ios-testflight-pre-release] · [GitHub DMG][github-myapp]                                                               |
-| **Windows** | [Microsoft Store][msstore-myapp] · [Scoop][scoop-bucket-wiki]                          | [GitHub EXE / MSIX][github-myapp]                                                                                                   |
-| **Linux**   | [Flathub][flathub-source]                                                              | [GitHub Flatpak][github-myapp]                                                                                                      |
+| **Windows** | [Microsoft Store][msstore-myapp] · [Scoop][scoop-bucket-wiki]                          | [GitHub EXE / MSIX][github-releases]                                                                                                |
+| **Linux**   | [Flathub][flathub-source]                                                              | [GitHub AppImage / Flatpak][github-releases]                                                                                        |
 
 </details>
 
@@ -335,6 +335,7 @@ limitations under the License.
 [appstore-myapp]: https://apps.apple.com/app/table-habit/id6744886469
 [msstore-myapp]: https://apps.microsoft.com/detail/9NG22PL73NGZ?referrer=appbadge&mode=direct
 [github-myapp]: https://github.com/FriesI23/mhabit/releases/latest
+[github-releases]: https://github.com/FriesI23/mhabit/releases
 [flathub-source]: https://flathub.org/apps/io.github.friesi23.mhabit
 [homebrew-tap-wiki]: https://github.com/FriesI23/mhabit/wiki/Installation#homebrew---custom-tap
 [scoop-bucket-wiki]: https://github.com/FriesI23/mhabit/wiki/Installation#scoop---custom-bucket
