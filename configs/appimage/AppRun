@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+APPDIR=$(dirname "$(readlink -f "$0")")
+export APPDIR
+export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$APPDIR/usr/bin/mhabit" "$@"

@@ -38,6 +38,7 @@ import '../habit_color.dart';
 import '../habit_form.dart';
 import '../habit_freq.dart';
 import '../habit_reminder.dart';
+import '../habit_scoring_mode.dart';
 import '../progress_percent.dart';
 import 'app_sync_task.dart';
 
@@ -423,6 +424,7 @@ class WebDavSyncHabitKey {
   static const String reminderQuest = 'reminder_quest';
   static const String startDate = 'start_date';
   static const String targetDays = 'target_days';
+  static const String keepScoringAfterGoal = 'keep_scoring_after_goal';
   static const String sortPosition = 'sort_position';
   static const String groupId = 'group_id';
   static const String sessionId = 'sessionId';
@@ -453,6 +455,7 @@ enum WebDavSyncHabitKeys {
   reminderQuest(WebDavSyncHabitKey.reminderQuest),
   startDate(WebDavSyncHabitKey.startDate),
   targetDays(WebDavSyncHabitKey.targetDays),
+  keepScoringAfterGoal(WebDavSyncHabitKey.keepScoringAfterGoal),
   sortPosition(WebDavSyncHabitKey.sortPosition),
   groupId(WebDavSyncHabitKey.groupId),
   sessionId(WebDavSyncHabitKey.sessionId),
@@ -549,6 +552,8 @@ class WebDavSyncHabitData implements JsonAdaptor {
   final int? startDate;
   @JsonKey(name: WebDavSyncHabitKey.targetDays)
   final int? targetDays;
+  @JsonKey(name: WebDavSyncHabitKey.keepScoringAfterGoal, includeIfNull: false)
+  final bool? keepScoringAfterGoal;
   @JsonKey(name: WebDavSyncHabitKey.sortPosition)
   final HabitSortPostion? sortPostion;
   @JsonKey(name: WebDavSyncHabitKey.groupId)
@@ -607,6 +612,7 @@ class WebDavSyncHabitData implements JsonAdaptor {
     this.reminderQuest,
     this.startDate,
     this.targetDays,
+    this.keepScoringAfterGoal,
     this.sortPostion,
     this.groupId,
     this.sessionId,
@@ -654,6 +660,7 @@ class WebDavSyncHabitData implements JsonAdaptor {
       reminderQuest: cell.remindQuestion,
       startDate: cell.startDate,
       targetDays: cell.targetDays,
+      keepScoringAfterGoal: cell.scoringMode.keepsScoringAfterGoal,
       sortPostion: cell.sortPosition,
       groupId: cell.groupId,
       etag: etag,
@@ -705,6 +712,13 @@ class WebDavSyncHabitData implements JsonAdaptor {
       remindQuestion: reminderQuest,
       startDate: startDate,
       targetDays: targetDays,
+      // Omit the column in a partial update from a legacy client.
+      keepScoringAfterGoal: switch (keepScoringAfterGoal) {
+        final bool enabled => HabitScoringMode.fromKeepScoringAfterGoal(
+          enabled,
+        ).dbCode,
+        null => null,
+      },
       sortPosition: sortPostion,
       groupId: groupId,
       syncExtras: encodeSyncExtras(unknown),

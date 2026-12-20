@@ -1,31 +1,14 @@
-# Released: v1.27.24+213
+# Pre-Released: pre-v1.27.28+217
 
-## 🐛 Fixes
+## ✨ Features
 
-- Report corrupt Loop ZIP backups as import errors (#715)
-- Restore reliable first-frame rendering and window lifecycle handling on
-  Windows. Use the English app name in the title bar to avoid garbled text
-  (#715)
-- Correct English text in habit details, check-ins, reminders, import, export,
-  and settings. Show the correct number of days until a habit starts in
-  Russian and Ukrainian (#720)
-- Avoid a crash when entering full screen or resizing the window on macOS by
-  temporarily switching to Skia
+- **Linux** — Download an AppImage for x86_64 or ARM64. AppImageUpdate checks
+  beta builds for new pre-releases only (#605, #741).
+- **Windows** — Install Table Habit for the current user with the new x64 or
+  ARM64 EXE installer. You can use it if MSIX installation fails due to a
+  certificate error (#739, #742).
 
-## 🌐 Localization
+With the EXE version, you can cancel scheduled reminders. To dismiss a
+notification that has already appeared, use Windows Notification Center.
 
-- Add Esperanto translation to the app and iOS Home Screen widgets, thanks to
-  Jon Stevenson's contribution on Weblate (#717)
-
-## 🧹 Others
-
-- Upgrade to Flutter 3.47.9 and Dart 3.13.7, and migrate the adaptive interface
-  and animated lists to standalone packages (#715)
-- Adopt native Windows build flavors and align Linux and Flatpak packaging
-  with the generic distribution (#715)
-- Enable Windows ARM64 release builds alongside x64, report failed artifact
-  uploads, and fix precheck handling in manual builds (#716)
-- Upgrade the Flatpak runtime and release build container to Freedesktop SDK
-  26.08 (#719)
-
-[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.20+209...v1.27.24+213)
+[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.27+216...pre-v1.27.28+217)

@@ -17,6 +17,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mhabit/common/consts.dart';
+import 'package:mhabit/storage/db/sql.dart';
 import 'package:mhabit/storage/db/table.dart';
 import 'package:mhabit/storage/db_helper_provider.dart';
 import 'package:path/path.dart' as path;
@@ -46,6 +47,13 @@ CREATE TABLE IF NOT EXISTS ${TableName.habits} (
     sort_position REAL NOT NULL DEFAULT 9e999
 )
 ''';
+
+Future<void> _createLegacyHabitsTableWithSyncExtras(Database db) async {
+  await db.execute(_v4CreateHabitsTable);
+  await db.execute(
+    'ALTER TABLE ${TableName.habits} ADD COLUMN sync_extras TEXT',
+  );
+}
 
 Future<void> _deleteTempDir(Directory dir) async {
   try {
@@ -467,6 +475,7 @@ CREATE TABLE IF NOT EXISTS ${TableName.groups} (
         options: OpenDatabaseOptions(
           version: 8,
           onCreate: (db, version) async {
+            await _createLegacyHabitsTableWithSyncExtras(db);
             await db.execute(
               'CREATE TABLE mh_groups (uuid TEXT PRIMARY KEY, name TEXT)',
             );
@@ -558,6 +567,7 @@ CREATE TABLE IF NOT EXISTS ${TableName.groups} (
         options: OpenDatabaseOptions(
           version: 9,
           onCreate: (db, _) async {
+            await _createLegacyHabitsTableWithSyncExtras(db);
             await db.execute(
               'CREATE TABLE mh_records '
               '(id_ INTEGER PRIMARY KEY, uuid TEXT, sync_extras TEXT)',
@@ -589,7 +599,77 @@ CREATE TABLE IF NOT EXISTS ${TableName.groups} (
       expect(rows[1]['uuid'], 'deleted-record');
       expect(rows[1]['is_deleted'], 1);
       expect(rows[1]['sync_extras'], '{"future_field":42}');
-      expect(await helper.local.db.getVersion(), 10);
+      expect(await helper.local.db.getVersion(), appDBVersion);
     });
   });
+
+  test(
+    'v10 upgrades scoring mode without changing habit or sync timestamps',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final dbPath = path.join(
+        await databaseFactory.getDatabasesPath(),
+        appDBName,
+      );
+      final oldDb = await databaseFactory.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: 10,
+          onCreate: (db, _) async {
+            await _createLegacyHabitsTableWithSyncExtras(db);
+            await db.execute(CustomSql.autoUpdateHabitsModifyTimeTrigger);
+            await db.execute(
+              'CREATE TABLE mh_sync (habit_uuid TEXT, dirty INTEGER)',
+            );
+          },
+        ),
+      );
+      const legacyExtras = {
+        'no-setting': null,
+        'enabled': '{"keep_scoring_after_goal":true,"future_field":42}',
+        'disabled': '{"keep_scoring_after_goal":false}',
+        'invalid': 'invalid JSON',
+      };
+      for (final entry in legacyExtras.entries) {
+        await oldDb.insert(TableName.habits, {
+          'uuid': entry.key,
+          'type_': 1,
+          'status': 1,
+          'daily_goal': 1,
+          'daily_goal_unit': '',
+          'start_date': 42,
+          'modify_t': 123,
+          'sync_extras': entry.value,
+        });
+      }
+      await oldDb.insert(TableName.sync, {'habit_uuid': 'enabled', 'dirty': 3});
+      await oldDb.close();
+
+      final helper = DBHelperViewModel();
+      addTearDown(helper.dispose);
+      await helper.init();
+      final db = helper.local.db;
+      final habits = {
+        for (final row in await db.query(TableName.habits)) row['uuid']: row,
+      };
+      expect(habits['no-setting']!['keep_scoring_after_goal'], 0);
+      expect(habits['enabled']!['keep_scoring_after_goal'], 1);
+      expect(habits['enabled']!['sync_extras'], '{"future_field":42}');
+      expect(habits['disabled']!['keep_scoring_after_goal'], 0);
+      expect(habits['disabled']!['sync_extras'], isNull);
+      expect(habits['invalid']!['keep_scoring_after_goal'], 0);
+      expect(habits['invalid']!['sync_extras'], 'invalid JSON');
+      expect(habits.values.map((row) => row['modify_t']), everyElement(123));
+      expect((await db.query(TableName.sync)).single['dirty'], 3);
+      expect(await db.getVersion(), 11);
+
+      await db.update(TableName.habits, {'name': 'Edited'});
+      final edited = await db.query(TableName.habits, columns: ['modify_t']);
+      expect(
+        edited.map((row) => row['modify_t']),
+        everyElement(greaterThan(123)),
+      );
+    },
+  );
 }

@@ -40,11 +40,13 @@ micro habits with a unique scoring system, rich growth charts, and
 Linux — **no ads, no account required**. See the translation badge above for supported languages. Licensed under Apache 2.0.
 
 <p align="center">
-  <a href="https://github.com/FriesI23/mhabit/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/4711835e032fe2735dc80c1329beb4685899aa91/get-it-on-github.svg" alt="Download Table Habit from GitHub Releases" height="60"></a>
+  <a href="https://github.com/FriesI23/mhabit/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/4711835e032fe2735dc80c1329beb4685899aa91/get-it-on-github.svg" alt="Download Table Habit from GitHub Releases" height="60" align="middle"></a>
   &nbsp;
-  <a href="https://f-droid.org/packages/io.github.friesi23.mhabit"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get Table Habit on F-Droid" height="60"></a>
+  <a href="https://f-droid.org/packages/io.github.friesi23.mhabit"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get Table Habit on F-Droid" height="60" align="middle"></a>
   &nbsp;
-  <a href="https://flathub.org/apps/io.github.friesi23.mhabit"><img src="docs/README/images/flathub-get-it-on.svg" alt="Get Table Habit on Flathub" height="60"></a>
+  <a href="https://apt.izzysoft.de/packages/io.github.friesi23.mhabit"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" alt="Get Table Habit on IzzyOnDroid" height="40" align="middle"></a>
+  &nbsp;
+  <a href="https://flathub.org/apps/io.github.friesi23.mhabit"><img src="docs/README/images/flathub-get-it-on.svg" alt="Get Table Habit on Flathub" height="60" align="middle"></a>
 </p>
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=io.github.friesi23.mhabit"><img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get Table Habit on Google Play" height="60"></a>
@@ -175,8 +177,8 @@ flatpak install flathub io.github.friesi23.mhabit
 | **Android** | [Google Play][play-myapp] · [F-Droid][fdroid-myapp] · [IzzyOnDroid][lzzyondroid-myapp] | [GitHub APK][github-myapp] · [Obtainium][obtainium-myapp]                                                                           |
 | **iOS**     | [App Store][appstore-myapp]                                                            | [TestFlight][ios-testflight-pre-release] · [AltStore][altstore-source] · [SideStore][sidestore-source] · [GitHub IPA][github-myapp] |
 | **macOS**   | [App Store][appstore-myapp] · [Homebrew][homebrew-tap-wiki]                            | [TestFlight][ios-testflight-pre-release] · [GitHub DMG][github-myapp]                                                               |
-| **Windows** | [Microsoft Store][msstore-myapp] · [Scoop][scoop-bucket-wiki]                          | [GitHub MSIX][github-myapp]                                                                                                         |
-| **Linux**   | [Flathub][flathub-source]                                                              | [GitHub Flatpak][github-myapp]                                                                                                      |
+| **Windows** | [Microsoft Store][msstore-myapp] · [Scoop][scoop-bucket-wiki]                          | [GitHub EXE / MSIX][github-releases]                                                                                                |
+| **Linux**   | [Flathub][flathub-source]                                                              | [GitHub AppImage / Flatpak][github-releases]                                                                                        |
 
 </details>
 
@@ -333,6 +335,7 @@ limitations under the License.
 [appstore-myapp]: https://apps.apple.com/app/table-habit/id6744886469
 [msstore-myapp]: https://apps.microsoft.com/detail/9NG22PL73NGZ?referrer=appbadge&mode=direct
 [github-myapp]: https://github.com/FriesI23/mhabit/releases/latest
+[github-releases]: https://github.com/FriesI23/mhabit/releases
 [flathub-source]: https://flathub.org/apps/io.github.friesi23.mhabit
 [homebrew-tap-wiki]: https://github.com/FriesI23/mhabit/wiki/Installation#homebrew---custom-tap
 [scoop-bucket-wiki]: https://github.com/FriesI23/mhabit/wiki/Installation#scoop---custom-bucket

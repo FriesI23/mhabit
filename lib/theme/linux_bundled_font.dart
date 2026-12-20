@@ -18,28 +18,32 @@ import 'dart:ui' show loadFontFromList;
 import 'package:flutter/foundation.dart';
 
 const linuxBundledFontFamily = 'mhabit Noto Sans CJK SC';
-const linuxBundledFontPath = '/app/share/fonts/NotoSansCJKsc-Regular.otf';
+const _fontFile = 'share/fonts/NotoSansCJKsc-Regular.otf';
+const linuxBundledFontPath = '/app/$_fontFile';
 
 typedef LinuxFontRegistrar = Future<void> Function(
   Uint8List bytes,
   String family,
 );
 
-/// Registers the Flatpak-bundled font directly with Flutter's font collection.
+/// Registers the packaged CJK font before Flutter builds the widget tree.
 ///
-/// Flutter's Linux system font manager does not reliably discover app fonts in
-/// every Flatpak environment. Registering the OTF before starting the widget
-/// tree makes the family deterministic while leaving non-Flatpak Linux builds
-/// unchanged when the file is absent.
+/// Flutter may not discover fonts in the Flatpak sandbox or AppImage mount.
+/// Unpackaged Linux builds fall back to system fonts when the file is absent.
 Future<bool> loadLinuxBundledFont({
   TargetPlatform? platform,
-  String path = linuxBundledFontPath,
+  String? path,
+  String? appDir,
   Future<bool> Function(String path)? fileExists,
   Future<Uint8List> Function(String path)? readFile,
   LinuxFontRegistrar? registerFont,
 }) async {
   if ((platform ?? defaultTargetPlatform) != TargetPlatform.linux) return false;
 
+  appDir ??= Platform.environment['APPDIR'];
+  path ??= appDir == null || appDir.isEmpty
+      ? linuxBundledFontPath
+      : '$appDir/usr/$_fontFile';
   final exists = fileExists ?? (String path) => File(path).exists();
   if (!await exists(path)) return false;
 

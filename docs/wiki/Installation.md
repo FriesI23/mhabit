@@ -165,6 +165,36 @@ more info see: [`Flathub - Setup`](https://flathub.org/setup)
    flatpak install --user mhabit-<arch>.flatpak -y
    ```
 
+### Flatpak starts but no window appears
+
+If Table Habit keeps running without a window after an update, a stale font
+cache in your Linux account may be the cause. Rebuilding it keeps your habits
+and settings in place. [Issue #727](https://github.com/FriesI23/mhabit/issues/727#issuecomment-7197649807)
+
+1. Stop Table Habit. If you started it from a terminal, press `Ctrl+C`.
+2. In your file manager, open `~/.cache` and rename the `fontconfig` folder
+   to an unused name such as `fontconfig.backup`.
+3. Run `fc-cache -f` in your Linux terminal as your usual user, then open
+   Table Habit again.
+
+### GitHub: AppImage
+
+- Stable Version
+- Beta Version
+
+1. Download the `.AppImage` for your architecture (`uname -m`) from [GitHub Releases][github-releases].
+2. Run these commands in the download directory.
+
+   ```shell
+   chmod +x "mhabit-$(uname -m).AppImage"
+   "./mhabit-$(uname -m).AppImage"
+   ```
+
+   > If FUSE is unavailable, append `--appimage-extract-and-run` to the second command.
+
+AppImageUpdate checks stable builds for stable releases and beta builds for
+pre-releases only.
+
 ## Windows
 
 ### Microsoft Store
@@ -193,6 +223,33 @@ scoop install friesi23-bucket/mhabit
 # or
 scoop install friesi23-bucket/mhabit-beta
 ```
+
+### GitHub: EXE
+
+1. Open [GitHub Releases][github-releases]. Choose the latest stable release
+   or a pre-release for beta builds.
+2. Check **Settings > System > About > System type** and download
+   `mhabit_x64_setup.exe` for x64 or `mhabit_arm64_setup.exe` for ARM64.
+3. Run the installer and choose English or Simplified Chinese. Read the
+   notification limits, then select **Next**. Setup installs Table Habit for
+   the current user and adds a Start menu shortcut. A desktop shortcut is optional.
+
+With the EXE version, you can cancel scheduled reminders. Once a notification
+appears, Table Habit cannot list or individually dismiss it because the app
+has no Windows package identity. You can dismiss it in Notification Center.
+
+If MSIX installation fails with `0x800B0109` (untrusted root) or
+`0x800B010A` (certificate chain error), the EXE is another option.
+It does not need App Installer or a machine-wide certificate import.
+Windows may still show a SmartScreen warning for a self-signed download.
+Check the source and compare the output of `Get-FileHash .\mhabit_x64_setup.exe`
+(or the ARM64 equivalent) with the matching `.sha256` file.
+
+To upgrade, close Table Habit and run the newer EXE. To uninstall, use
+**Settings > Apps > Installed apps**. Uninstalling leaves your local data
+in place. Before switching from MSIX or Microsoft Store, export your habits
+and keep the backup until you verify your data in the new installation.
+Import the backup if your habits are missing. Avoid running both copies together.
 
 ### Github: MSIX
 

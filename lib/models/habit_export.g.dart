@@ -121,6 +121,7 @@ abstract class _$HabitExportDataCWProxy {
     String? reminderQuest,
     int? startDate,
     int? targetDays,
+    bool keepScoringAfterGoal,
     String? groupId,
     List<RecordExportData> records,
   });
@@ -161,6 +162,7 @@ class _$HabitExportDataCWProxyImpl implements _$HabitExportDataCWProxy {
     Object? reminderQuest = const $CopyWithPlaceholder(),
     Object? startDate = const $CopyWithPlaceholder(),
     Object? targetDays = const $CopyWithPlaceholder(),
+    Object? keepScoringAfterGoal = const $CopyWithPlaceholder(),
     Object? groupId = const $CopyWithPlaceholder(),
     Object? records = const $CopyWithPlaceholder(),
   }) {
@@ -237,6 +239,12 @@ class _$HabitExportDataCWProxyImpl implements _$HabitExportDataCWProxy {
           ? _value.targetDays
           // ignore: cast_nullable_to_non_nullable
           : targetDays as int?,
+      keepScoringAfterGoal:
+          keepScoringAfterGoal == const $CopyWithPlaceholder() ||
+              keepScoringAfterGoal == null
+          ? _value.keepScoringAfterGoal
+          // ignore: cast_nullable_to_non_nullable
+          : keepScoringAfterGoal as bool,
       groupId: groupId == const $CopyWithPlaceholder()
           ? _value.groupId
           // ignore: cast_nullable_to_non_nullable
@@ -302,6 +310,7 @@ HabitExportData _$HabitExportDataFromJson(Map<String, dynamic> json) =>
       reminderQuest: json['reminder_quest'] as String?,
       startDate: (json['start_date'] as num?)?.toInt(),
       targetDays: (json['target_days'] as num?)?.toInt(),
+      keepScoringAfterGoal: json['keep_scoring_after_goal'] as bool? ?? false,
       groupId: json['group_id'] as String?,
       records:
           (json['records'] as List<dynamic>?)
@@ -330,6 +339,7 @@ Map<String, dynamic> _$HabitExportDataToJson(HabitExportData instance) =>
       'reminder_quest': ?instance.reminderQuest,
       'start_date': ?instance.startDate,
       'target_days': ?instance.targetDays,
+      'keep_scoring_after_goal': instance.keepScoringAfterGoal,
       'group_id': ?instance.groupId,
       'records': HabitExportData._recordsToJson(instance.records),
     };

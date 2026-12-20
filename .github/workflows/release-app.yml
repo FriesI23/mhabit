@@ -54,8 +54,9 @@ jobs:
       - build-android
       - build-ios
       - build-macos-dmg
-      - build-windows-msix
+      - build-windows-installers
       - publish-linux
+      - publish-linux-appimage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -206,8 +207,8 @@ jobs:
             ${{ steps.build.outputs.dmg-path }}
           token: ${{ secrets.APP_RELEASE_TOKEN }}
 
-  build-windows-msix:
-    name: "Build windows MSIX Installer"
+  build-windows-installers:
+    name: "Build Windows MSIX and EXE Installers"
     needs:
       - pre-build
     strategy:
@@ -225,6 +226,7 @@ jobs:
       - id: build
         uses: ./.github/actions/build_windows
         with:
+          package-exe: 'true'
           arch: ${{ matrix.variant.arch }}
           app-sign-key-pfx: ${{ secrets.APP_SIGN_KEY_PFX }}
           app-sign-key-pfx-password: ${{ secrets.APP_SIGN_KEY_PFX_PASSWORD }}
@@ -238,7 +240,9 @@ jobs:
           omitNameDuringUpdate: true
           omitPrereleaseDuringUpdate: true
           artifacts: >
-            ${{ steps.build.outputs.msix-path }}
+            ${{ steps.build.outputs.msix-path }},
+            ${{ steps.build.outputs.exe-path }},
+            ${{ steps.build.outputs.exe-sha256-path }}
           token: ${{ secrets.APP_RELEASE_TOKEN }}
 
   submit-windows-store:
@@ -307,4 +311,40 @@ jobs:
           omitPrereleaseDuringUpdate: true
           artifacts: >
             ${{ env.FLATPAK_BUNDLE }}
+          token: ${{ secrets.APP_RELEASE_TOKEN }}
+
+  build-linux-appimage:
+    name: Build Linux AppImage
+    needs:
+      - pre-build
+    uses: ./.github/workflows/_build-linux-appimage.yml
+    with:
+      update-channel: ${{ needs.pre-build.outputs.pre-release == 'true' && 'latest-pre' || 'latest' }}
+      retention-days: 1
+
+  publish-linux-appimage:
+    needs:
+      - build-linux-appimage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mhabit-*.AppImage
+          merge-multiple: true
+      - name: Check release files
+        run: |
+          for arch in x86_64 aarch64; do
+            sha256sum -c "mhabit-$arch.AppImage.sha256"
+            test -s "mhabit-$arch.AppImage.zsync"
+          done
+      - name: Release Linux AppImages
+        uses: ncipollo/release-action@v1
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          omitBodyDuringUpdate: true
+          omitDraftDuringUpdate: true
+          omitNameDuringUpdate: true
+          omitPrereleaseDuringUpdate: true
+          artifacts: "mhabit-*.AppImage*"
           token: ${{ secrets.APP_RELEASE_TOKEN }}

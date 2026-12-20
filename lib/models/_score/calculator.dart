@@ -18,16 +18,20 @@ import '../../common/types.dart';
 import '../../utils/app_clock.dart';
 import '../habit_date.dart';
 import '../habit_form.dart';
+import '../habit_scoring_mode.dart';
 import '../habit_summary.dart';
 import 'score.dart';
 
 class HabitScoreCalculator {
   static const num kMinScore = 0.0;
   static const num kMaxScore = 100.0;
+  // The growth curve and its inverse can round down at the target.
+  static const double _targetDaysTolerance = 1e-9;
 
   final HabitScore _habitScore;
   final HabitStartDate _startDate;
   final HabitRecordDate? _endDate;
+  final HabitScoringMode _scoringMode;
   final Iterable<HabitDate> _iterable;
   final bool Function(HabitDate date) _isAutoComplated;
   final HabitSummaryRecord? Function(HabitDate date) _getHabitRecord;
@@ -36,6 +40,7 @@ class HabitScoreCalculator {
     required this._habitScore,
     required this._startDate,
     this._endDate,
+    this._scoringMode = HabitScoringMode.lockAtGoal,
     required this._iterable,
     required this._isAutoComplated,
     required this._getHabitRecord,
@@ -106,10 +111,12 @@ class HabitScoreCalculator {
     void Function(num score)? onTotalScoreCalculated,
   }) {
     toDate = toDate ?? fromDate;
+    fromScore = fromScore.clamp(kMinScore, kMaxScore);
+    toScore = toScore.clamp(kMinScore, kMaxScore);
     if (fromScore != toScore) {
       onScoreChanged?.call(fromDate, toDate, fromScore, toScore);
     }
-    if (toScore > kMaxScore) {
+    if (_scoringMode == HabitScoringMode.lockAtGoal && toScore == kMaxScore) {
       onTotalScoreCalculated?.call(toScore);
       return true;
     }
@@ -122,7 +129,6 @@ class HabitScoreCalculator {
   }) {
     // performs the calculation of the habit score and triggers regr events
     num crtScore = kMinScore;
-    num crtDays = 0.0;
     num lastScore = crtScore;
 
     HabitRecordDate crtDate = _startDate;
@@ -146,7 +152,6 @@ class HabitScoreCalculator {
         return;
       }
 
-      crtDays = _habitScore.calcHabitGrowCurveDay(crtScore);
       crtDate = date.addDays(1);
 
       // step 2.1: Calc params for score adjustment based on record
@@ -173,11 +178,20 @@ class HabitScoreCalculator {
         return;
       }
 
-      crtDays = _habitScore.calcHabitGrowCurveDay(crtScore);
       // step 2.3:  Update current score with calculated increase days
-      crtDays = _habitScore.getNewDays(crtDays, increaseDays);
+      if (increaseDays <= 0) continue;
+      final targetDays = _habitScore.targetDays;
+      final crtDays = _habitScore.getNewDays(
+        _habitScore.calcHabitGrowCurveDay(crtScore),
+        increaseDays,
+        targetDays: targetDays,
+      );
       lastScore = crtScore;
-      crtScore = _habitScore.calcHabitGrowCurveValue(crtDays);
+      crtScore = crtDays >= targetDays - _targetDaysTolerance
+          ? kMaxScore
+          : _habitScore
+                .calcHabitGrowCurveValue(crtDays)
+                .clamp(kMinScore, kMaxScore);
       if (triggerScoreChangedEvent(
         fromDate: date,
         fromScore: lastScore,
@@ -218,6 +232,7 @@ class ArchivedHabitScoreCalculator extends HabitScoreCalculator {
     required super.habitScore,
     required super.startDate,
     super.endDate,
+    super.scoringMode,
     required super.iterable,
     required super.isAutoComplated,
     required super.getHabitRecord,

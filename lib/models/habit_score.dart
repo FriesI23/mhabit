@@ -16,3 +16,4 @@ export '_score/calculator.dart'
     show ArchivedHabitScoreCalculator, HabitScoreCalculator;
 export '_score/data.dart' show HabitScoreChangedProtoData;
 export '_score/score.dart';
+export 'habit_scoring_mode.dart';

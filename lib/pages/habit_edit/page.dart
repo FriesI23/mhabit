@@ -12,8 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoIcons, CupertinoMenuAnchor, CupertinoMenuItem;
 import 'package:flutter/foundation.dart';
 import 'package:mhabit_adaptive_ui/material.dart';
+import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart' show AdaptiveStyle;
 import 'package:provider/provider.dart';
 import 'package:tuple/tuple.dart';
 
@@ -29,6 +32,7 @@ import '../../models/habit_display.dart';
 import '../../models/habit_form.dart';
 import '../../models/habit_freq.dart';
 import '../../models/habit_reminder.dart';
+import '../../models/habit_scoring_mode.dart';
 import '../../providers/app_ui/app_caches.dart';
 import '../../providers/app_ui/app_developer.dart';
 import '../../providers/app_ui/app_first_day.dart';
@@ -423,6 +427,8 @@ class _PageState extends State<_Page> {
                 kHabitDivider,
                 buildTargetDaysField(context),
                 kHabitDivider,
+                const _ScoringModeField(),
+                kHabitDivider,
                 buildRemindarField(context),
                 kHabitDivider,
                 const _DescField(),
@@ -503,6 +509,99 @@ final class _Appbar extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+final class _ScoringModeField extends StatefulWidget {
+  const _ScoringModeField();
+
+  @override
+  State<_ScoringModeField> createState() => _ScoringModeFieldState();
+}
+
+final class _ScoringModeFieldState extends State<_ScoringModeField> {
+  AnimationStatus _menuStatus = AnimationStatus.dismissed;
+
+  void _updateMenuStatus(AnimationStatus status) {
+    _menuStatus = status;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = context.select<HabitFormViewModel, HabitScoringMode>(
+      (vm) => vm.scoringMode,
+    );
+    final l10n = L10n.of(context);
+    final labels = {
+      HabitScoringMode.lockAtGoal: l10n?.habitEdit_scoringMode_keep ?? 'Keep',
+      HabitScoringMode.continueAfterGoal:
+          l10n?.habitEdit_scoringMode_continue ?? 'Continue',
+    };
+    final apple = AdaptiveStyle.of(context) == AdaptiveStyle.apple;
+    final iconColor = Theme.of(context).colorScheme.outline;
+
+    Widget buildMenuItem(MapEntry<HabitScoringMode, String> entry) {
+      final selected = entry.key == mode;
+      final leading = Opacity(
+        opacity: selected ? 1 : 0,
+        child: Icon(apple ? CupertinoIcons.check_mark : Icons.check),
+      );
+      final label = Semantics(selected: selected, child: Text(entry.value));
+      void select() =>
+          context.read<HabitFormViewModel>().scoringMode = entry.key;
+
+      return apple
+          ? CupertinoMenuItem(leading: leading, onPressed: select, child: label)
+          : MenuItemButton(
+              leadingIcon: leading,
+              onPressed: select,
+              child: label,
+            );
+    }
+
+    final menuChildren = labels.entries.map(buildMenuItem).toList();
+
+    Widget buildTile(
+      BuildContext context,
+      MenuController controller,
+      Widget? child,
+    ) {
+      // The tap target fills the anchor, so both share local coordinates.
+      Offset? tapPosition;
+      return InkWell(
+        onTapUp: (details) => tapPosition = details.localPosition,
+        onTap: () {
+          final position = tapPosition;
+          tapPosition = null;
+          // The overlay stays mounted while the menu is closing.
+          if (controller.isOpen && _menuStatus.isForwardOrCompleted) {
+            controller.close();
+          } else {
+            controller.open(position: position);
+          }
+        },
+        child: ListTile(
+          key: const ValueKey('habit-edit-scoring-mode'),
+          leading: Icon(Icons.trending_up, color: iconColor),
+          title: Text(labels[mode]!),
+        ),
+      );
+    }
+
+    return apple
+        ? CupertinoMenuAnchor(
+            constrainCrossAxis: true,
+            enableSwipe: false,
+            onAnimationStatusChanged: _updateMenuStatus,
+            menuChildren: menuChildren,
+            builder: buildTile,
+          )
+        : MenuAnchor(
+            animated: true,
+            onAnimationStatusChanged: _updateMenuStatus,
+            menuChildren: menuChildren,
+            builder: buildTile,
+          );
   }
 }
 

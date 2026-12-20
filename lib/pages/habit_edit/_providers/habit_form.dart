@@ -28,6 +28,7 @@ import '../../../models/habit_form.dart';
 import '../../../models/habit_freq.dart';
 import '../../../models/habit_group.dart';
 import '../../../models/habit_reminder.dart';
+import '../../../models/habit_scoring_mode.dart';
 import '../../../providers/support/commons.dart';
 import '../../../providers/workflow/app_event.dart';
 import '../../../providers/workflow/group_manager.dart';
@@ -346,6 +347,13 @@ class HabitFormViewModel extends ChangeNotifier
 
   DateTime? get modifyT => _form.editParams?.modifyT;
 
+  HabitScoringMode get scoringMode => _form.scoringMode;
+  set scoringMode(HabitScoringMode value) {
+    if (_form.scoringMode == value) return;
+    _form.scoringMode = value;
+    notifyListeners();
+  }
+
   HabitDisplayEditMode get editMode => _form.editMode;
 
   bool canSaveHabit() {
@@ -400,6 +408,7 @@ class HabitFormViewModel extends ChangeNotifier
       freqCustom: jsonEncode(freq["args"]),
       startDate: startDate.epochDay,
       targetDays: targetDays,
+      keepScoringAfterGoal: scoringMode.dbCode,
       remindCustom: reminder != null ? jsonEncode(reminder.toJson()) : null,
       remindQuestion: reminder != null ? reminderQuest : null,
       sortPosition: double.infinity,
@@ -431,6 +440,7 @@ class HabitFormViewModel extends ChangeNotifier
       freqCustom: jsonEncode(freq["args"]),
       startDate: startDate.epochDay,
       targetDays: targetDays,
+      keepScoringAfterGoal: scoringMode.dbCode,
       remindCustom: reminder != null ? jsonEncode(reminder.toJson()) : null,
       remindQuestion: reminder != null ? reminderQuest : null,
       groupId: _form.groupId,

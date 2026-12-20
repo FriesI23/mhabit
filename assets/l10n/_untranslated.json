@@ -3,6 +3,8 @@
     "common_listSeparator",
     "habitEdit_colorPicker_customSectionLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_displayFilterAction_label",
     "habitDisplay_groupType_createDate",
@@ -122,6 +124,8 @@
 
   "cs": [
     "common_listSeparator",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_statisticsAction_label",
     "habitDisplay_displayFilterAction_label",
     "habitDetail_recordCalendar_label",
@@ -160,6 +164,11 @@
     "appSetting_appleSidebarStyle_edge"
   ],
 
+  "cy": [
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue"
+  ],
+
   "de": [
     "common_listSeparator",
     "habitEdit_colorPicker_historySectionLabel",
@@ -170,6 +179,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_exportHabitsSuccSnackbarText",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
@@ -408,6 +419,16 @@
     "appSetting_appleSidebarStyle_edge"
   ],
 
+  "eo": [
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue"
+  ],
+
+  "es": [
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue"
+  ],
+
   "eu": [
     "common_listSeparator",
     "habitEdit_saveButton_text",
@@ -446,6 +467,8 @@
     "habitEdit_targetDays_title",
     "habitEdit_targetDays_dialogTitle",
     "habitEdit_targetDays",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitEdit_reminder_hintText",
     "habitEdit_reminder_freq_weekHelpText",
     "habitEdit_reminder_freq_week_text",
@@ -1017,6 +1040,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_notFoundImage_text_01",
     "habitDisplay_notFoundImage_text_02",
     "habitDisplay_deleteSingleHabitSuccSnackbarText",
@@ -1279,6 +1304,8 @@
     "common_listSeparator",
     "habitEdit_colorPicker_customSectionLabel",
     "habitEdit_colorPicker_tintToggleLabel",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_exportHabitsSuccSnackbarText",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
@@ -1487,6 +1514,8 @@
   ],
 
   "he": [
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDetail_recordCalendar_label",
     "habitDetail_recordCalendar_tooltip",
     "appSetting_appleCollapsedSidebarSwitcher_titleText",
@@ -1526,6 +1555,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
     "habitDisplay_displayFilterAction_label",
@@ -1649,6 +1680,8 @@
     "habitEdit_colorPicker_customSectionLabel",
     "habitEdit_colorPicker_tintToggleLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_notFoundImage_text_01",
     "habitDisplay_notFoundImage_text_02",
     "habitDisplay_deleteSingleHabitSuccSnackbarText",
@@ -1886,6 +1919,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_notFoundImage_text_01",
     "habitDisplay_notFoundImage_text_02",
     "habitDisplay_selectedHabits_title",
@@ -2058,6 +2093,8 @@
     "habitEdit_targetDays_title",
     "habitEdit_targetDays_dialogTitle",
     "habitEdit_targetDays",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitEdit_reminder_hintText",
     "habitEdit_reminder_freq_weekHelpText",
     "habitEdit_reminder_freq_week_text",
@@ -2655,6 +2692,8 @@
     "habitEdit_targetDays_title",
     "habitEdit_targetDays_dialogTitle",
     "habitEdit_targetDays",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitEdit_reminder_hintText",
     "habitEdit_reminder_freq_weekHelpText",
     "habitEdit_reminder_freq_week_text",
@@ -3231,6 +3270,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_notFoundImage_text_01",
     "habitDisplay_notFoundImage_text_02",
     "habitDisplay_selectedHabits_title",
@@ -3380,6 +3421,8 @@
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
     "habitEdit_habitFreq_show_perdayfreq",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitEdit_desc_hintText",
     "habitDisplay_emptyImage_text_01",
     "habitDisplay_notFoundImage_text_01",
@@ -3659,6 +3702,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_notFoundImage_text_01",
     "habitDisplay_notFoundImage_text_02",
     "habitDisplay_exportHabitsSuccSnackbarText",
@@ -3807,6 +3852,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
     "habitDisplay_displayFilterAction_label",
@@ -3930,6 +3977,8 @@
     "habitEdit_colorPicker_customSectionLabel",
     "habitEdit_colorPicker_tintedLabel",
     "habitEdit_colorPicker_untintedLabel",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
     "habitDisplay_displayFilterAction_label",
@@ -4011,6 +4060,8 @@
     "habitEdit_colorPicker_untintedLabel",
     "habitEdit_colorPicker_tintToggleOnHint",
     "habitEdit_colorPicker_tintToggleOffHint",
+    "habitEdit_scoringMode_keep",
+    "habitEdit_scoringMode_continue",
     "habitDisplay_selectedHabits_title",
     "habitDisplay_statisticsAction_label",
     "habitDisplay_displayFilterAction_label",

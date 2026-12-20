@@ -1,0 +1,48 @@
+name: Package Windows EXE
+description: Build a per-user Inno Setup installer from an existing native Windows bundle.
+
+inputs:
+  arch:
+    description: Architecture of the existing bundle (x64 or arm64).
+    required: true
+  bundle-path:
+    description: Path to the native Windows Release bundle.
+    required: true
+  output-dir:
+    description: Directory for the installer and checksum.
+    required: true
+  app-sign-key-pfx:
+    description: Base64 encoded Windows signing certificate.
+    required: true
+  app-sign-key-pfx-password:
+    description: Signing certificate password.
+    required: true
+
+outputs:
+  exe-path:
+    description: Path to the installer.
+    value: ${{ steps.package.outputs.exe-path }}
+  exe-sha256-path:
+    description: Path to the checksum.
+    value: ${{ steps.package.outputs.exe-sha256-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Get Inno Setup with Simplified Chinese support
+      shell: pwsh
+      run: >
+        nuget install Tools.InnoSetup -Version 7.1.1 -ExcludeVersion -NonInteractive
+        -Source https://api.nuget.org/v3/index.json -OutputDirectory "$env:RUNNER_TEMP"
+    - name: Package signed EXE
+      id: package
+      shell: pwsh
+      env:
+        ISCC: ${{ runner.temp }}\Tools.InnoSetup\tools\ISCC.exe
+        BUILD_ARCH: ${{ inputs.arch }}
+        BUNDLE_PATH: ${{ inputs.bundle-path }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        CERTIFICATE_BASE64: ${{ inputs.app-sign-key-pfx }}
+        CERTIFICATE_PASSWORD: ${{ inputs.app-sign-key-pfx-password }}
+      run: |
+        & "$env:GITHUB_ACTION_PATH/package.ps1"

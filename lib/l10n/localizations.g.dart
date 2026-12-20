@@ -374,6 +374,18 @@ abstract class L10n {
   /// **'days'**
   String get habitEdit_targetDays;
 
+  /// No description provided for @habitEdit_scoringMode_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get habitEdit_scoringMode_keep;
+
+  /// No description provided for @habitEdit_scoringMode_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get habitEdit_scoringMode_continue;
+
   /// No description provided for @habitEdit_reminder_hintText.
   ///
   /// In en, this message translates to:

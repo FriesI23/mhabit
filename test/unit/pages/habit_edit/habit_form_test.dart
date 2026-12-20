@@ -12,20 +12,39 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoMenuItem;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mhabit/common/consts.dart';
 import 'package:mhabit/common/types.dart';
+import 'package:mhabit/l10n/localizations.dart';
 import 'package:mhabit/models/app_event.dart';
+import 'package:mhabit/models/group.dart';
 import 'package:mhabit/models/habit_color.dart';
 import 'package:mhabit/models/habit_daily_goal.dart';
 import 'package:mhabit/models/habit_date.dart';
 import 'package:mhabit/models/habit_display.dart';
 import 'package:mhabit/models/habit_form.dart';
 import 'package:mhabit/models/habit_freq.dart';
+import 'package:mhabit/models/habit_scoring_mode.dart';
 import 'package:mhabit/pages/habit_edit/_providers/habit_form.dart';
+import 'package:mhabit/pages/habit_edit/page.dart';
+import 'package:mhabit/providers/app_ui/app_developer.dart';
+import 'package:mhabit/providers/app_ui/app_experimental_feature.dart';
+import 'package:mhabit/providers/app_ui/app_first_day.dart';
+import 'package:mhabit/providers/support/global.dart';
 import 'package:mhabit/providers/workflow/app_event.dart';
+import 'package:mhabit/providers/workflow/group_manager.dart';
 import 'package:mhabit/providers/workflow/habits_manager.dart';
 import 'package:mhabit/storage/db/handlers/habit.dart';
+import 'package:mhabit/theme/color.dart';
+import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
+import 'package:provider/provider.dart';
+
+final class _EmptyGroupManager extends GroupManager {
+  @override
+  Future<List<GroupDBCell>> loadAllActiveGroups() async => [];
+}
 
 final class _FakeHabitFormAccess implements HabitFormAccess {
   HabitDBCell? lastCreatedCell;
@@ -56,6 +75,98 @@ final class _FakeHabitFormAccess implements HabitFormAccess {
 }
 
 void main() {
+  for (final style in AdaptiveStyle.values) {
+    testWidgets('habit edit scoring mode uses the ${style.name} menu', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final access = _FakeHabitFormAccess();
+      final form = HabitForm.empty()..name = 'Scoring habit';
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<HabitFormAccess>.value(value: access),
+            Provider<GroupManager>(create: (_) => _EmptyGroupManager()),
+            ChangeNotifierProvider(create: (_) => AppEventBus()),
+            ChangeNotifierProvider(create: (_) => AppFirstDayViewModel()),
+            ChangeNotifierProvider(
+              create: (_) => AppExperimentalFeatureViewModel(),
+            ),
+            ChangeNotifierProvider(
+              create: (_) => AppDeveloperViewModel(
+                global: Global()..switchDevelopMode(false),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: L10n.supportedLocales,
+            locale: const Locale('en'),
+            theme: ThemeData(extensions: [lightCustomColors]),
+            builder: (context, child) => AppAdaptiveUiTheme(
+              data: AppAdaptiveUiTheme.of(context).copyWith(style: style),
+              child: child!,
+            ),
+            home: HabitEditPage(initForm: form),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('habit-edit-scoring-mode'));
+      await tester.scrollUntilVisible(
+        row,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final l10n = L10n.of(tester.element(row))!;
+      final tile = tester.widget<ListTile>(row);
+      expect(tile.subtitle, isNull);
+      expect(tile.trailing, isNull);
+      expect(find.text('Keep'), findsOneWidget);
+      expect(form.scoringMode, HabitScoringMode.lockAtGoal);
+
+      final menuItemType = style == AdaptiveStyle.apple
+          ? CupertinoMenuItem
+          : MenuItemButton;
+      final keepOption = find.widgetWithText(menuItemType, 'Keep');
+      final menuOption = find.widgetWithText(menuItemType, 'Continue');
+      final bounds = tester.getRect(row);
+      await tester.tapAt(Offset(bounds.left + 48, bounds.center.dy));
+      await tester.pumpAndSettle();
+      final leftMenu = tester.getRect(menuOption);
+      await tester.tap(keepOption);
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(menuOption, findsOneWidget);
+      expect(menuOption.hitTestable(), findsNothing);
+
+      await tester.tapAt(Offset(bounds.right - 52, bounds.center.dy));
+      await tester.pumpAndSettle();
+      expect(menuOption, findsOneWidget);
+      expect(tester.getRect(menuOption).left, greaterThan(leftMenu.left + 40));
+      expect(form.scoringMode, HabitScoringMode.lockAtGoal);
+      await tester.tap(menuOption);
+      await tester.pumpAndSettle();
+
+      expect(menuOption, findsNothing);
+      expect(
+        find.descendant(of: row, matching: find.text('Continue')),
+        findsOneWidget,
+      );
+      expect(form.scoringMode, HabitScoringMode.continueAfterGoal);
+      expect(access.lastCreatedCell, isNull);
+      await tester.tap(find.text(l10n.habitEdit_saveButton_text));
+      await tester.pumpAndSettle();
+      expect(
+        access.lastCreatedCell?.scoringMode,
+        HabitScoringMode.continueAfterGoal,
+      );
+    });
+  }
+
   HabitFormViewModel getMockViewModel() {
     return HabitFormViewModel();
   }
@@ -194,11 +305,14 @@ void main() {
       final provider = HabitFormViewModel()..attachAccess(access);
 
       provider.name = 'New Habit';
+      expect(provider.scoringMode, HabitScoringMode.lockAtGoal);
+      provider.scoringMode = HabitScoringMode.continueAfterGoal;
       final saved = await provider.saveHabit();
 
       expect(saved, isNotNull);
       expect(access.lastCreatedCell, isNotNull);
       expect(access.lastCreatedCell?.name, 'New Habit');
+      expect(access.lastCreatedCell?.keepScoringAfterGoal, 1);
       expect(access.lastUpdatedCell, isNull);
 
       provider.dispose();

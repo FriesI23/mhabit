@@ -199,8 +199,12 @@ jobs:
             windows:
               - 'windows/**'
               - 'scripts/build_msix*.cmd'
+              - 'scripts/build_exe.cmd'
+              - 'test/native/windows_installer.ps1'
+              - 'configs/innosetup/**'
               - '.github/actions/build_windows*/**'
               - '.github/actions/package_windows_msix/**'
+              - '.github/actions/package_windows_exe/**'
 
       - name: Parse explicit platform list
         id: platforms

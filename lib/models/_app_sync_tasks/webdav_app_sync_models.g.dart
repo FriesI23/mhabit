@@ -155,6 +155,7 @@ abstract class _$WebDavSyncHabitDataCWProxy {
     String? reminderQuest,
     int? startDate,
     int? targetDays,
+    bool? keepScoringAfterGoal,
     HabitSortPostion? sortPostion,
     String? groupId,
     String? sessionId,
@@ -203,6 +204,7 @@ class _$WebDavSyncHabitDataCWProxyImpl implements _$WebDavSyncHabitDataCWProxy {
     Object? reminderQuest = const $CopyWithPlaceholder(),
     Object? startDate = const $CopyWithPlaceholder(),
     Object? targetDays = const $CopyWithPlaceholder(),
+    Object? keepScoringAfterGoal = const $CopyWithPlaceholder(),
     Object? sortPostion = const $CopyWithPlaceholder(),
     Object? groupId = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),
@@ -294,6 +296,10 @@ class _$WebDavSyncHabitDataCWProxyImpl implements _$WebDavSyncHabitDataCWProxy {
           ? _value.targetDays
           // ignore: cast_nullable_to_non_nullable
           : targetDays as int?,
+      keepScoringAfterGoal: keepScoringAfterGoal == const $CopyWithPlaceholder()
+          ? _value.keepScoringAfterGoal
+          // ignore: cast_nullable_to_non_nullable
+          : keepScoringAfterGoal as bool?,
       sortPostion: sortPostion == const $CopyWithPlaceholder()
           ? _value.sortPostion
           // ignore: cast_nullable_to_non_nullable
@@ -541,6 +547,7 @@ WebDavSyncHabitData _$WebDavSyncHabitDataFromJson(Map<String, dynamic> json) =>
       reminderQuest: json['reminder_quest'] as String?,
       startDate: (json['start_date'] as num?)?.toInt(),
       targetDays: (json['target_days'] as num?)?.toInt(),
+      keepScoringAfterGoal: json['keep_scoring_after_goal'] as bool?,
       sortPostion: json['sort_position'] as HabitSortPostion?,
       groupId: json['group_id'] as String?,
       sessionId: json['sessionId'] as String?,
@@ -572,6 +579,7 @@ Map<String, dynamic> _$WebDavSyncHabitDataToJson(
   'reminder_quest': instance.reminderQuest,
   'start_date': instance.startDate,
   'target_days': instance.targetDays,
+  'keep_scoring_after_goal': ?instance.keepScoringAfterGoal,
   'sort_position': instance.sortPostion,
   'group_id': instance.groupId,
   'sessionId': instance.sessionId,

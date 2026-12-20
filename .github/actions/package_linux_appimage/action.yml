@@ -1,0 +1,48 @@
+name: Package Linux AppImage
+description: Package an existing Linux release bundle and check the resulting AppImage.
+
+inputs:
+  bundle-path:
+    description: Path to the native Flutter Linux bundle.
+    required: true
+
+outputs:
+  image:
+    description: AppImage filename under build/appimage.
+    value: ${{ steps.check.outputs.image }}
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v5
+      with:
+        version: '2026.12.12'
+        install: false
+        cache: false
+
+    - name: Package AppImage
+      shell: bash
+      env:
+        BUNDLE_PATH: ${{ inputs.bundle-path }}
+      run: |
+        sudo apt-get install -y appstream desktop-file-utils xmlstarlet
+        scripts/build_appimage.sh "$BUNDLE_PATH"
+
+    - name: Check AppImage without FUSE
+      id: check
+      shell: bash
+      working-directory: build/appimage
+      run: |
+        image="mhabit-$(uname -m).AppImage"
+        sha256sum -c "$image.sha256"
+        test -s "$image.zsync"
+        "./$image" --appimage-extract > /dev/null
+        cd squashfs-root
+        test -x AppRun
+        test -x usr/bin/mhabit
+        test -s usr/bin/lib/libapp.so
+        test -s usr/bin/lib/libsqlite3.so
+        test -s usr/share/fonts/NotoSansCJKsc-Regular.otf
+        LD_LIBRARY_PATH="$PWD/usr/lib" ldd usr/bin/mhabit usr/lib/libicui18n.so | tee dependencies.txt
+        if grep -q 'not found' dependencies.txt; then exit 1; fi
+        echo "image=$image" >> "$GITHUB_OUTPUT"
