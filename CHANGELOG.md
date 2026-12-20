@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Add Windows EXE installers for x64 and ARM64 (#739)
 - Add Linux AppImages for x86_64 and ARM64 with update metadata (#605)
 
 ## 1.27.27+216

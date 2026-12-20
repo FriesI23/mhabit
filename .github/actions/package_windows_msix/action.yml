@@ -57,6 +57,13 @@ runs:
           [System.IO.Directory]::Delete($inputPath)
         }
       shell: pwsh
+    - name: Remove signing certificate
+      if: always()
+      shell: pwsh
+      run: |
+        if (Test-Path windows/certificate/publish.pfx) {
+          Remove-Item -LiteralPath windows/certificate/publish.pfx -Force
+        }
     - id: output
       env:
         OUTPUT_PATH: ${{ inputs.bundle-path }}/mhabit_${{ inputs.arch }}.msix

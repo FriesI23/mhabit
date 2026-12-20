@@ -197,11 +197,51 @@ flutter pub get
 flutter build windows
 ```
 
-Default build outputs are located at `build/windows/<arch>/f_generic/runner/Release`
-(`x64` or `arm64`).
+Windows builds go to `build/windows/<arch>/<flavor>/runner/Release`.
+For MSIX, run `scripts\build_msix.cmd`.
 
-> To build `msix` package, refer to `scripts\build_msix.cmd`
-> and `.github/workflows/release-app.yml#jobs.build-windows-msix`.
+#### EXE installer
+
+Install [Inno Setup](https://jrsoftware.org/isdl.php) 7.1 or later,
+PowerShell 7 and the Visual Studio C++ redistributable files for the target
+architecture. You can install Inno Setup with WinGet.
+
+```cmd
+winget install --id JRSoftware.InnoSetup.7 -e -s winget
+```
+
+Set `ISCC` to the compiler executable if it is outside the standard
+installation directory and PATH. CI uses the [Tools.InnoSetup NuGet package](https://www.nuget.org/packages/Tools.InnoSetup)
+only for EXE packaging. Both builds use Inno Setup's built-in English
+and Simplified Chinese translations. Edit `notifications.en.txt` and
+`notifications.zhCN.txt` in `configs/innosetup/` to update the installation notice.
+
+Run `make build-exe` or `scripts\build_exe.cmd` from the repository root.
+The default build uses the project's default flavor. Only the production
+runner can use the Table Habit installer identity. The unsigned EXE and
+its SHA256 file go to `build/windows/<arch>/<flavor>/installer/`.
+
+To package an existing production bundle offline, set `BUNDLE_PATH` and
+`BUILD_ARCH` (`x64` or `arm64`) in a Command Prompt. This skips Flutter.
+`OUTPUT_DIR` and `OUTPUT_NAME` (without the extension) are optional.
+
+```cmd
+set "BUNDLE_PATH=build\windows\arm64\f_generic\runner\Release"
+set "BUILD_ARCH=arm64"
+set "OUTPUT_DIR=build\installers"
+scripts\build_exe.cmd
+```
+
+PR builds upload the native Windows bundle only. Manual builds and releases
+sign the application, uninstaller and setup using the Windows SDK and the
+project signing certificate.
+
+To test installation, reinstallation and removal, use a disposable Windows
+account without existing Table Habit data. Keep the checksum beside the
+installer and run `pwsh -File test/native/windows_installer.ps1 -Installer <path-to-setup.exe>`.
+The test launches the app and leaves its user data in place after removal.
+
+#### Windows flavors
 
 Windows uses Flutter's native flavors, with `f_generic` selected by default.
 Following flavors are allowed:

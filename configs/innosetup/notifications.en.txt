@@ -1,0 +1,5 @@
+Notification limits in the EXE version
+
+You can cancel scheduled reminders before they appear.
+
+Once a notification appears, Table Habit cannot list it or dismiss it individually. You can dismiss it in Windows Notification Center.

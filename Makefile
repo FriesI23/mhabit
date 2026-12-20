@@ -43,7 +43,7 @@ IOS_TEST_DESTINATION ?=
 SCRIPTS_PYTHON := poetry --directory scripts/python-scripts run python
 
 
-.PHONY: help init bootstrap build-appimage \
+.PHONY: help init bootstrap build-appimage build-exe \
 	normalize-l10n sync-native-l10n build-runner format format-swift check-swift fix gen-icons test gen \
 	test-ci test-scripts test-native test-linux test-windows test-macos test-ios test-ios-integration test-all test-integration \
 	verify-generated verify-submodules aio aio-full sync-rules unsync-rules \
@@ -56,6 +56,7 @@ help:
 	@echo   bootstrap         Alias of init
 	@echo   normalize-l10n    Normalize ARB resources
 	@echo   sync-native-l10n  Fill missing native strings from configured ARB references
+	@echo   build-exe         Build a Windows EXE installer for the host architecture
 	@echo   build-appimage    Build a Linux AppImage for the host architecture
 	@echo   build-runner      Run Pigeon, build_runner generators and gen-l10n
 	@echo   format            Format Dart sources and, on macOS, handwritten Swift
@@ -108,6 +109,14 @@ normalize-l10n:
 
 sync-native-l10n:
 	$(call run_script,sync_native_l10n)
+
+build-exe:
+ifeq ($(OS),Windows_NT)
+	$(call run_script,build_exe)
+else
+	@echo ERROR: build-exe requires a Windows host
+	@exit 1
+endif
 
 build-appimage:
 ifeq ($(HOST_PLATFORM),Linux)
