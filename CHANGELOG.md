@@ -2,10 +2,11 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
-## 1.27.28+217-pre
+## 1.27.29+218-pre
 
 - Add AppImages for x86_64 and ARM64 with support for AppImageUpdate (#605)
 - Add EXE installers for x64 and ARM64 (#739)
+- Add Simplified Chinese translations for four widget error messages (#746)
 
 ## 1.27.27+216
 

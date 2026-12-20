@@ -1,4 +1,4 @@
-# Pre-Released: pre-v1.27.28+217
+# Pre-Released: pre-v1.27.29+218
 
 ## ✨ Features
 
@@ -11,4 +11,10 @@
 With the EXE version, you can cancel scheduled reminders. To dismiss a
 notification that has already appeared, use Windows Notification Center.
 
-[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.27+216...pre-v1.27.28+217)
+## 🌐 Localization
+
+- Update Simplified Chinese translation, thanks to fengsping's contribution on
+  Weblate. The iOS widget now shows four error messages in Simplified Chinese
+  (#746).
+
+[Full Changelog](https://github.com/FriesI23/mhabit/compare/v1.27.27+216...pre-v1.27.29+218)
