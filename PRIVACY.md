@@ -13,7 +13,7 @@ third-party services. You can disable most of these features in settings:
 | Synchronisation         | Table Habit supports synchronisation of your habits across multiple devices. If you choose to synchronise with a third-party, data will be sent to your service provider, in which case the third-party privacy policy applies. | Disabled | Yes             |
 | Device connection check | This application checks for network connectivity to provide the option to synchronize data.                                                                                                                                     | Enabled  | No (1)          |
 
-(1): Network connectivity is automatically checked when enbale synchronisation.
+(1): Network connectivity is automatically checked when enabling synchronisation.
 
 ## Personal Information
 

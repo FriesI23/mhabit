@@ -259,7 +259,7 @@ Import the backup if your habits are missing. Avoid running both copies together
 1. Fetch last version's `*.msix` file from ["Github Releases"][github-releases] page.
    Beta version marked as `pre-release`.
 2. Double click `MSIX` file and install.
-   > If installtion failed due to signature issues,
+   > If installation failed due to signature issues,
    > please refer to [this](#cant-install-windows-app-via-msix-installer-show-signature-error) FAQ.
 
 ## FAQ
@@ -278,7 +278,7 @@ This is because the MSIX installation package provided in Github/Releases/Assets
 is a self-signed version, corresponding certificate must be trusted
 on each machine which attempt to install it.
 
-Install the certificate by following theese steps:
+Install the certificate by following these steps:
 
 > See [**"Installing a test certificate directly from an MSIX package"**][msix-install-cert]
 > for steps with screenshots.
