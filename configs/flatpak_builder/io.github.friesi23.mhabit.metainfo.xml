@@ -99,6 +99,9 @@
     <category>Utility</category>
   </categories>
   <releases>
+    <release version="1.27.30+219" date="2026-12-23">
+      <url type="details">https://github.com/FriesI23/mhabit/releases/tag/v1.27.30+219</url>
+    </release>
     <release version="1.27.29+218-pre" date="2026-12-20">
       <url type="details">https://github.com/FriesI23/mhabit/releases/tag/pre-v1.27.29+218</url>
     </release>

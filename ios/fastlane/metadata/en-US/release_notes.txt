@@ -1,4 +1,1 @@
-- Add an option to keep scoring after reaching 100 and enforce the score cap in
-  charts (#734, #733)
-- Add Welsh as a language option and update Esperanto and Spanish translations
-  (#726, #730)
+- Add Simplified Chinese translations for four widget error messages (#746)
