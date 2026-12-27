@@ -669,5 +669,8 @@
     "@habitDisplay_groupType_manual": {
         "description": "Group sort type: manual ordering via drag-and-drop"
     },
-    "appSetting_uiStyle_automatic": "Automático"
+    "appSetting_uiStyle_automatic": "Automático",
+    "habitEdit_colorPicker_historySectionLabel": "Usado recentemente",
+    "habitEdit_colorPicker_cancel": "Cancelar",
+    "habitEdit_colorPicker_tintToggleOffHint": "Algumas cores podem reduzir a legibilidade do texto nos temas claros ou escuros."
 }
