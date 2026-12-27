@@ -4,9 +4,109 @@
     "@localeScriptName": {
         "description": "The human-readable name of the language used for the locale."
     },
-    "appName": "🚧(nl) - Table Habit",
+    "appName": "Table Habit",
     "common_appThemeMode_light": "Licht",
     "common_appThemeMode_dark": "Donker",
     "common_appThemeMode_followSystem": "Automatisch",
-    "appSetting_uiStyle_automatic": "Automatisch"
+    "appSetting_uiStyle_automatic": "Automatisch",
+    "common_listSeparator": ", ",
+    "@common_listSeparator": {
+        "description": "Separator used between items in compact localized lists."
+    },
+    "habitEdit_saveButton_text": "Opslaan",
+    "habitEdit_habitName_hintText": "Naam Gewoonte ...",
+    "habitEdit_colorPicker_title": "Kies een kleur",
+    "habitEdit_colorPicker_historySectionLabel": "Recentelijk gebruikt",
+    "habitEdit_colorPicker_cancel": "Annuleren",
+    "habitEdit_colorPicker_tintedLabel": "Getint",
+    "habitEdit_colorPicker_untintedLabel": "Niet getint",
+    "habitEdit_habitTypeDialog_title": "Type Gewoonte",
+    "habitEdit_habitType_positiveText": "Positief",
+    "habitEdit_habitType_negativeText": "Negatief",
+    "habitEdit_habitDailyGoal_hintText": "Dagelijkse doel, standaard {number}",
+    "@habitEdit_habitDailyGoal_hintText": {
+        "description": "default habit daily goal",
+        "placeholders": {
+            "number": {
+                "type": "num",
+                "example": "1"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoal_negativeHintText": "Minimum dagelijkse drempel, standaard {number}",
+    "@habitEdit_habitDailyGoal_negativeHintText": {
+        "description": "default habit daily goal for negative habit",
+        "placeholders": {
+            "number": {
+                "type": "num",
+                "example": "0"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoal_errorText01": "Dagelijkse doel moet > {number}",
+    "@habitEdit_habitDailyGoal_errorText01": {
+        "description": "minimum number for habit daily goal",
+        "placeholders": {
+            "number": {
+                "type": "num",
+                "example": "0"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoal_negativeErrorText01": "dagelijkse doel moet ≥ {number}",
+    "@habitEdit_habitDailyGoal_negativeErrorText01": {
+        "description": "minimum number for negative habit daily goal",
+        "placeholders": {
+            "number": {
+                "type": "num",
+                "example": "0"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoal_negativeErrorText02": "Dagelijkse doel moet ≤ {number}",
+    "@habitEdit_habitDailyGoal_negativeErrorText02": {
+        "description": "maximum number for negative habit daily goal",
+        "placeholders": {
+            "number": {
+                "type": "num",
+                "example": "0"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoalUnit_hintText": "Dagelijkse doel eenheid",
+    "habitEdit_habitDailyGoalExtra_hintText": "Gewenste maximum dagelijkse doel",
+    "habitEdit_habitDailyGoalExtra_errorText": "Ongeldige waarde, moet leeg zijn of ≥ {dailyGoal}",
+    "@habitEdit_habitDailyGoalExtra_errorText": {
+        "placeholders": {
+            "dailyGoal": {
+                "type": "num",
+                "example": "1"
+            }
+        }
+    },
+    "habitEdit_habitDailyGoalExtra_negativeHintText": "Maximum dagelijkse limiet",
+    "habitEdit_frequencySelector_title": "Selecteer frequentie",
+    "habitEdit_habitFreq_daily": "Dagelijks",
+    "habitEdit_habitFreq_perweek_text": "%%time%% keer per week",
+    "habitEdit_habitFreq_permonth_text": "%%time%% keer per maand",
+    "habitEdit_habitFreq_predayfreq_text": "%%time%% keer in %%day%% dagen",
+    "habitEdit_habitFreq_show_daily": "Dagelijks",
+    "habitEdit_habitFreq_show_perweek": "{freq, plural, =1{Per week} ander{minstens {freq} keer per week}}",
+    "@habitEdit_habitFreq_show_perweek": {
+        "placeholders": {
+            "freq": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "habitEdit_targetDays_title": "{targetDays} dagen",
+    "@habitEdit_targetDays_title": {
+        "placeholders": {
+            "targetDays": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    }
 }
