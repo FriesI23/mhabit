@@ -2,6 +2,10 @@
 
 [中文](./docs/CHANGELOG/zh.md)
 
+## Unreleased
+
+- Accept a decimal comma when entering habit records and daily goals (#750)
+
 ## 1.27.30+219
 
 - Add AppImages for x86_64 and ARM64 with support for AppImageUpdate (#605, #741)

@@ -15,7 +15,21 @@
 import 'package:flutter/services.dart';
 
 class TextFormatterCustom {
-  static final decimalr2 = FilteringTextInputFormatter.allow(
+  static final _decimalPoint = FilteringTextInputFormatter.allow(
     RegExp(r'^\d+\.?\d{0,2}'),
   );
+  static final _decimalComma = RegExp(r'^\d+,\d{0,2}$');
+
+  static final decimalr2 = TextInputFormatter.withFunction((
+    oldValue,
+    newValue,
+  ) {
+    final text = newValue.text;
+    if (!text.contains(',')) {
+      return _decimalPoint.formatEditUpdate(oldValue, newValue);
+    }
+    // Don't turn a grouped value such as 1,234 into 1.23.
+    if (!_decimalComma.hasMatch(text)) return oldValue;
+    return newValue.copyWith(text: text.replaceFirst(',', '.'));
+  });
 }
