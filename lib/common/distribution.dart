@@ -5,6 +5,7 @@
 enum AppDistribution {
   github('github'),
   googlePlay('google_play'),
+  vivo('vivo'),
   appStore('app_store'),
   microsoftStore('microsoft_store'),
   fdroid('fdroid'),
@@ -14,6 +15,8 @@ enum AppDistribution {
   const AppDistribution(this.value);
 
   final String value;
+
+  bool get requiresChinaIcpFiling => this == vivo;
 
   static AppDistribution parse(String value) {
     for (final distribution in values) {
@@ -26,5 +29,5 @@ enum AppDistribution {
 /// The release channel supplied by the build's compilation environment.
 const systemAppDistribution = String.fromEnvironment('APP_DISTRIBUTION');
 
-/// The configured default used to initialize a support workflow.
+/// The build channel, independent of the temporary support preview.
 final defaultAppDistribution = AppDistribution.parse(systemAppDistribution);

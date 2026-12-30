@@ -8,6 +8,7 @@ void main() {
   const channels = {
     'github': AppDistribution.github,
     'google_play': AppDistribution.googlePlay,
+    'vivo': AppDistribution.vivo,
     'app_store': AppDistribution.appStore,
     'microsoft_store': AppDistribution.microsoftStore,
     'fdroid': AppDistribution.fdroid,

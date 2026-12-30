@@ -12,16 +12,39 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../common/consts.dart';
+import '../../../common/distribution.dart';
+import '../../../common/flavor.dart';
 import '../../../widgets/styles.dart';
 
 class ICPFillingNumberTile extends StatelessWidget {
   const ICPFillingNumberTile({super.key});
 
+  static bool isVisible({
+    required bool isAndroid,
+    required AppDistribution distribution,
+    required String? flavor,
+    required Locale locale,
+  }) {
+    if (isAndroid) return distribution.requiresChinaIcpFiling;
+    return flavor == appFlaborStore &&
+        locale.languageCode == 'zh' &&
+        locale.scriptCode == null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!isVisible(
+      isAndroid: defaultTargetPlatform == TargetPlatform.android,
+      distribution: defaultAppDistribution,
+      flavor: appFlavor,
+      locale: Localizations.localeOf(context),
+    )) {
+      return const SizedBox.shrink();
+    }
     final theme = Theme.of(context);
     return Padding(
       padding: kListTileContentPadding.copyWith(bottom: 5.0, top: 20.0),

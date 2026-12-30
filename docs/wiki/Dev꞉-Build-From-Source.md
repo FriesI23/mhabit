@@ -19,7 +19,7 @@ to `github`.
 flutter build appbundle --flavor f_generic --dart-define=APP_DISTRIBUTION=google_play
 ```
 
-Supported values are `github`, `google_play`, `app_store`, `microsoft_store`,
+Supported values are `github`, `google_play`, `vivo`, `app_store`, `microsoft_store`,
 `fdroid`, `flathub`, and `custom`.
 
 Use **Settings → Developer → Support channel** to change the channel for the

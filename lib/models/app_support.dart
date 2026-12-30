@@ -47,6 +47,7 @@ enum AppSupportAction {
     AppDistribution.microsoftStore => microsoftStore,
     AppDistribution.flathub => flathub,
     AppDistribution.github ||
+    AppDistribution.vivo ||
     AppDistribution.fdroid ||
     AppDistribution.custom => githubStar,
   };
