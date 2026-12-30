@@ -7,6 +7,7 @@ import 'package:mhabit/models/app_support.dart';
 
 void main() {
   for (final (distribution, target) in [
+    (AppDistribution.vivo, AppSupportAction.githubStar),
     (AppDistribution.github, AppSupportAction.githubStar),
     (AppDistribution.googlePlay, AppSupportAction.googlePlay),
     (AppDistribution.appStore, AppSupportAction.appStore),

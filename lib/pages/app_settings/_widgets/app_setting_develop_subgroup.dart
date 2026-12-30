@@ -105,6 +105,7 @@ class AppSettingDevelopSubGroup extends StatelessWidget {
           labels: const {
             AppDistribution.github: 'Default (GitHub)',
             AppDistribution.googlePlay: 'Google Play',
+            AppDistribution.vivo: 'vivo',
             AppDistribution.appStore: 'App Store',
             AppDistribution.microsoftStore: 'Microsoft Store',
             AppDistribution.fdroid: 'F-Droid',

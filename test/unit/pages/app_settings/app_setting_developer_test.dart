@@ -116,11 +116,13 @@ void main() {
       await select('developer-text-direction-control', 'Auto');
       expect(direction, isNull);
       expect(directionCalls, 2);
+      await select('developer-app-support-channel-control', 'vivo');
+      expect(supportDistribution, AppDistribution.vivo);
       await select('developer-app-support-channel-control', 'Google Play');
       expect(supportDistribution, AppDistribution.googlePlay);
       await select('developer-app-support-channel-control', 'Default (GitHub)');
       expect(supportDistribution, AppDistribution.github);
-      expect(supportDistributionCalls, 2);
+      expect(supportDistributionCalls, 3);
       await tester.tap(find.text('Export DataBase'));
       await tester.tap(find.text('Clear DataBase'));
       expect(exportCalls, 1);

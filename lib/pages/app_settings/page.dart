@@ -27,7 +27,6 @@ import '../../common/consts.dart';
 import '../../common/distribution.dart';
 import '../../common/enums.dart';
 import '../../common/exceptions.dart';
-import '../../common/flavor.dart';
 import '../../common/utils.dart';
 import '../../extensions/adaptive_navigation_context_extensions.dart';
 import '../../extensions/adaptive_style_extensions.dart';
@@ -1028,17 +1027,6 @@ class _PageState extends State<_Page> with XShare {
           },
         );
 
-    Widget buildChinaIPC(BuildContext context) => Builder(
-      builder: (context) {
-        final locale = Localizations.localeOf(context);
-        final isInMainlandChina =
-            locale.languageCode == 'zh' && locale.scriptCode == null;
-        return appFlavor == appFlaborStore && isInMainlandChina
-            ? const ICPFillingNumberTile()
-            : const SizedBox();
-      },
-    );
-
     return ColorfulNavibar(
       child: Scaffold(
         body: CustomScrollView(
@@ -1078,7 +1066,7 @@ class _PageState extends State<_Page> with XShare {
                   buildOthersSubGroup(context),
                   const AppSettingSupportSection(),
                   buildDevelopSubGroup(context),
-                  buildChinaIPC(context),
+                  const ICPFillingNumberTile(),
                 ],
               ),
             ),
