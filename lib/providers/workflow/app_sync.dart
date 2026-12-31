@@ -40,6 +40,7 @@ import '../../models/app_sync_tasks.dart';
 import '../../models/app_sync_timer.dart';
 import '../../reminders/providers/noti_app_sync_provider.dart';
 import '../../storage/db_helper_provider.dart';
+import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_clock.dart';
@@ -689,9 +690,27 @@ class AppSyncContainer<T extends AppSyncTask<R>, R extends AppSyncTaskResult> {
     logEventCallback = loggerReplay.add;
   }
 
-  void startRecordSyncLog() {
+  void startRecordSyncLog({PrivacyConsent? consent}) {
     final loggerReplay = this.loggerReplay;
     if (loggerReplay == null || loggerReplay.isClosed) return;
+    final privacy = consent ?? appPrivacy;
+    if (!privacy.allowsDiagnostics) {
+      loggerReplay.close();
+      return;
+    }
+    // Debug can switch into a restricted channel while this task is running.
+    if (kDebugMode || privacy.policy != null) {
+      // A task and its completed copy share this replay buffer. Revocation
+      // must invalidate the whole buffer even if the user later opts back in.
+      void onPrivacyChanged() {
+        if (!privacy.allowsDiagnostics) stopRecordSyncLog();
+      }
+
+      privacy.addListener(onPrivacyChanged);
+      loggerReplay.done.whenComplete(
+        () => privacy.removeListener(onPrivacyChanged),
+      );
+    }
     l.Logger.addLogListener(logEventCallback);
   }
 
@@ -717,6 +736,7 @@ class AppSyncContainer<T extends AppSyncTask<R>, R extends AppSyncTaskResult> {
     final loggerReplay = this.loggerReplay;
     final filePath = this.filePath;
     if (loggerReplay != null &&
+        !loggerReplay.isClosed &&
         filePath != null &&
         loggerStreamer == null &&
         result?.isSuccessed != true) {
@@ -790,6 +810,7 @@ final class AppSyncTaskDispatcher with ChangeNotifier {
 
   @override
   void dispose() {
+    _task?.stopRecordSyncLog();
     _confirmEventController.close();
     _startSyncEventController.close();
     super.dispose();

@@ -49,6 +49,7 @@ import '../../reminders/notification_channel.dart';
 import '../../routes/app_navigation_coordinator.dart';
 import '../../routes/app_navigation_scroll_controller.dart';
 import '../../storage/db_helper_provider.dart';
+import '../../storage/privacy_consent.dart';
 import '../../storage/profile_provider.dart';
 import '../../widgets/provider.dart';
 
@@ -197,7 +198,10 @@ class AppProviders extends SingleChildStatelessWidget {
   Iterable<SingleChildWidget> _buildRootAdjacentSupportProviders() => [
     ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
       lazy: false,
-      create: (_) => AppSupportOwner(),
+      create: (_) => AppSupportOwner(
+        initialDistribution: appPrivacy.distribution,
+        onDistributionChanged: appPrivacy.setDebugDistribution,
+      ),
       update: (context, profile, previous) => previous
         ..updateProfile(profile)
         ..init(),

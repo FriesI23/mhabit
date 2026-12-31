@@ -26,6 +26,8 @@ void main() {
       var clearCalls = 0;
       var supportResets = 0;
       var supportShows = 0;
+      var privacyResets = 0;
+      var canResetPrivacy = false;
       var supportDistribution = AppDistribution.github;
       var supportDistributionCalls = 0;
       late StateSetter update;
@@ -57,6 +59,9 @@ void main() {
                             : null,
                         onResetSupportReminderPressed: () => supportResets++,
                         onPreviewAppSupportPressed: () => supportShows++,
+                        onResetPrivacyConsentPressed: canResetPrivacy
+                            ? () => privacyResets++
+                            : null,
                         isDisplayDebugMenuSelect: debug,
                         textDirectionOverride: direction,
                         onDisplayDebugMenuSelectChanged: enabled
@@ -116,8 +121,12 @@ void main() {
       await select('developer-text-direction-control', 'Auto');
       expect(direction, isNull);
       expect(directionCalls, 2);
-      await select('developer-app-support-channel-control', 'vivo');
+      await select('developer-app-support-channel-control', 'Vivo');
       expect(supportDistribution, AppDistribution.vivo);
+      final resetPrivacy = find.byKey(
+        const ValueKey('developer-reset-privacy-consent'),
+      );
+      expect(resetPrivacy, findsNothing);
       await select('developer-app-support-channel-control', 'Google Play');
       expect(supportDistribution, AppDistribution.googlePlay);
       await select('developer-app-support-channel-control', 'Default (GitHub)');
@@ -165,8 +174,14 @@ void main() {
       }
       expect(supportResets, 2);
       expect(supportShows, 2);
+      update(() => canResetPrivacy = true);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(resetPrivacy);
+      await tester.tap(resetPrivacy);
+      expect(privacyResets, 1);
       update(() => active = false);
       await tester.pumpAndSettle();
+      expect(resetPrivacy.hitTestable(), findsNothing);
       expect(find.text('Show debug menu').hitTestable(), findsNothing);
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant({platform}));

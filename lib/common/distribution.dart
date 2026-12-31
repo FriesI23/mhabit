@@ -18,6 +18,15 @@ enum AppDistribution {
 
   bool get requiresChinaIcpFiling => this == vivo;
 
+  /// A hosted policy opts this Android channel into the first-run notice.
+  Uri? privacyPolicy({required bool isAndroid}) {
+    if (!isAndroid || this != vivo) return null;
+    return Uri.parse(
+      'https://swsdl.vivo.com.cn/appstore/developer/privacy-policy/'
+      '29251e4aad274aa182d5691167ff43d0.html',
+    );
+  }
+
   static AppDistribution parse(String value) {
     for (final distribution in values) {
       if (distribution.value == value) return distribution;

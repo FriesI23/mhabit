@@ -96,6 +96,7 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onCollectLogsSwitcherChanged(bool newStatus) async {
+    if (newStatus && !await requestDiagnosticConsent(context)) return;
     if (!mounted) return;
     await context.read<AppDebuggerViewModel>().setCollectLogsSatus(newStatus);
     if (!mounted) return;
@@ -105,6 +106,7 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onDownloadLogButtonPressed(BuildContext context) async {
+    if (!await requestDiagnosticConsent(context)) return;
     final filePath = await AppPathProvider().getAppDebugLogFilePath();
     final fileExist = await File(filePath).exists();
     if (!context.mounted) return;
@@ -139,6 +141,7 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onOpenDebugButtonPressed(BuildContext context) async {
+    if (!await requestDiagnosticConsent(context)) return;
     final filePath = await AppPathProvider().getAppDebugInfoFilePath();
     final debugInfo = await AppInfo().generateAppDebugInfo();
     await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
@@ -147,6 +150,7 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onSaveDebugButtonPressed(BuildContext context) async {
+    if (!await requestDiagnosticConsent(context)) return;
     final filePath = await AppPathProvider().getAppDebugInfoFilePath();
     final debugInfo = await AppInfo().generateAppDebugInfo();
     await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
@@ -156,6 +160,7 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onShareDebugZip(BuildContext context) async {
+    if (!await requestDiagnosticConsent(context)) return;
     final zipFilePath = await widget.debugBundleBuilder();
     if (!context.mounted) return;
     final subject = L10n.of(context)

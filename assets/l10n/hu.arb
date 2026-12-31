@@ -893,6 +893,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Adatvédelem",
     "appAbout_privacyTile_subTitleText": "Az alkalmazásban elérheted az adatvédelmi szabályzatot",
+    "privacyNotice_settings": "Az alkalmazásban elérheted az adatvédelmi szabályzatot",
     "appAbout_donateTile_titleText": "Adományozás",
     "appAbout_donateTile_subTitleText": "Személyes fejlesztő vagyok. Ha tetszik az alkalmazás, vegyél nekem egy ☕-t.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

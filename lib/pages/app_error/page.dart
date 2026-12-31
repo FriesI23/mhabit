@@ -21,6 +21,7 @@ import 'package:sliver_tools/sliver_tools.dart';
 
 import '../../common/app_info.dart';
 import '../../extensions/navigator_extensions.dart';
+import '../../storage/privacy_consent.dart';
 import '../../utils/app_clock.dart';
 import '../../utils/app_path_provider.dart';
 import '../../widgets/helpers.dart';
@@ -53,7 +54,11 @@ class AppErrorPage extends StatelessWidget {
 
     sb.writeln(await AppInfo().generateAppDebugInfo());
     writeDivider(flag: 1);
-    sb.writeln(details.exception.toString());
+    sb.writeln(
+      appPrivacy.allowsDiagnostics
+          ? details.exception.toString()
+          : details.exception.runtimeType,
+    );
     sb.writeln("Crash date: ${AppClock().now()}");
     writeDivider();
     sb.write(details.stack.toString());
@@ -61,26 +66,28 @@ class AppErrorPage extends StatelessWidget {
 
     sb.writeln();
 
-    writeDivider(flag: 1);
-    sb.writeln("Last $lastLogLines logs");
-    writeDivider();
-    final file = File(await AppPathProvider().getAppDebugLogFilePath());
-    sb.writeAll(
-      await file
-          .exists()
-          .then(
-            (value) =>
-                value ? file.readAsLines() : Future.value(const <String>[]),
-          )
-          .then(
-            (value) => value.length <= lastLogLines
-                ? value
-                : value.sublist(value.length - lastLogLines),
-          ),
-      '\n',
-    );
-    sb.writeln();
-    writeDivider(flag: 2);
+    if (appPrivacy.allowsDiagnostics) {
+      writeDivider(flag: 1);
+      sb.writeln("Last $lastLogLines logs");
+      writeDivider();
+      final file = File(await AppPathProvider().getAppDebugLogFilePath());
+      sb.writeAll(
+        await file
+            .exists()
+            .then(
+              (value) =>
+                  value ? file.readAsLines() : Future.value(const <String>[]),
+            )
+            .then(
+              (value) => value.length <= lastLogLines
+                  ? value
+                  : value.sublist(value.length - lastLogLines),
+            ),
+        '\n',
+      );
+      sb.writeln();
+      writeDivider(flag: 2);
+    }
 
     Clipboard.setData(ClipboardData(text: sb.toString())).then((value) {
       if (!context.mounted) return;

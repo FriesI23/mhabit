@@ -75,6 +75,7 @@ import '../../routes/helpers/habit_edit_helper.dart';
 import '../../routes/helpers/habits_status_changer_helper.dart';
 import '../../routes/navigator_helpers.dart' show GoRouterNavigationState;
 import '../../storage/db_helper_builder.dart';
+import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_builder.dart';
 import '../../storage/profile_provider.dart';
@@ -95,10 +96,17 @@ import 'shell.dart';
 /// initialized within MaterialApp. Some feature that depend on these inherited
 /// widgets can be initialized in [AppPostInit].
 class AppEntry extends StatelessWidget {
-  static const _profileHandlers = <ProfileHandlerBuilder>[
-    AppReminderProfileHandler.new,
+  static const _appearanceHandlers = <ProfileHandlerBuilder>[
+    AdaptiveStyleOverrideProfileHandler.new,
+    AppLanguageProfileHanlder.new,
     AppThemeTypeProfileHandler.new,
+    AppThemeColorProfileHandler.new,
     AppThemeMainColorProfileHandler.new,
+  ];
+
+  static const _profileHandlers = <ProfileHandlerBuilder>[
+    ..._appearanceHandlers,
+    AppReminderProfileHandler.new,
     CompactUISwitcherProfileHandler.new,
     DisplaySortModeProfileHandler.new,
     DisplayHabitsFilterProfileHandler.new,
@@ -115,7 +123,6 @@ class AppEntry extends StatelessWidget {
     CustomColorHistoryProfileHandler.new,
     CollectLogswitcherProfileHandler.new,
     LoggingLevelProfileHandler.new,
-    AppLanguageProfileHanlder.new,
     AppSyncSwitchHandler.new,
     AppSyncServerConfigHandler.new,
     AppSyncFetchIntervalHandler.new,
@@ -123,15 +130,60 @@ class AppEntry extends StatelessWidget {
     HabitGroupingExperimentalFeature.new,
     AppNotifyConfigProfileHandler.new,
     AppLaunchEntryProfileHandler.new,
-    AppThemeColorProfileHandler.new,
     AppLastChangelogVersionProfileHandler.new,
     NaturalSortExperimentalFeature.new,
-    AdaptiveStyleOverrideProfileHandler.new,
     AppleSidebarStyleModeProfileHandler.new,
     AppleCollapsedSidebarProfileHandler.new,
   ];
 
   const AppEntry({super.key});
+
+  /// Read only the display settings needed by the notice and its policy route.
+  /// The full app, including device services, starts after an explicit choice.
+  static Future<Widget> buildPrivacyNotice({
+    required PrivacyConsent consent,
+    required VoidCallback onFirstChoice,
+  }) async {
+    final notice = Scaffold(
+      body: SafeArea(
+        child: PrivacyNoticeDialog(
+          consent: consent,
+          onFirstChoice: onFirstChoice,
+        ),
+      ),
+    );
+    final profile = ProfileViewModel(_appearanceHandlers);
+    final theme = AppThemeViewModel();
+    try {
+      await profile.init();
+      theme.updateProfile(profile);
+      final color = theme.themeColor;
+      final mainColor = theme.mainColor;
+      return AppRootView(
+        themeMode: transToMaterialThemeType(theme.themeType),
+        adaptiveStyleOverride: theme.adaptiveStyleOverride,
+        language: profile.getHandler<AppLanguageProfileHanlder>()?.get(),
+        lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
+          themeColor: color,
+          themeMainColor: mainColor,
+        ),
+        darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
+          themeColor: color,
+          themeMainColor: mainColor,
+        ),
+        child: notice,
+      );
+    } catch (_) {
+      // Invalid display settings must not prevent the user from choosing.
+      return AppRootView.withDefault(
+        darkThemeBuilder: (_) => ThemeData.dark(),
+        child: notice,
+      );
+    } finally {
+      theme.dispose();
+      profile.dispose();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

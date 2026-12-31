@@ -26,6 +26,7 @@ import '../../../l10n/localizations.dart';
 import '../../../utils/app_clock.dart';
 import '../../../utils/app_sync.dart';
 import '../../../utils/xshare.dart';
+import '../../common/widgets.dart' show requestDiagnosticConsent;
 
 class AppSyncFailLogsTile extends StatefulWidget {
   final String? path;
@@ -101,6 +102,7 @@ class _AppSyncFailLogsTile extends State<AppSyncFailLogsTile> with XShare {
   bool get enabled => isEmpty == false;
 
   void _onTilePressed() async {
+    if (!await requestDiagnosticConsent(context)) return;
     final zipFilePath = await generateZippedSyncFailedLogs();
     if (!mounted) return;
     trySaveFiles(

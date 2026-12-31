@@ -1091,6 +1091,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "Flutter",
     "appAbout_privacyTile_titleText": "פרטיות",
     "appAbout_privacyTile_subTitleText": "עיון במדיניות הפרטיות של יישום זה",
+    "privacyNotice_settings": "עיון במדיניות הפרטיות של יישום זה",
     "appAbout_donateTile_titleText": "תרומה",
     "appAbout_donateTile_subTitleText": "אני מפתח עצמאי. אם אהבת את היישום, אפשר לקנות לי ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

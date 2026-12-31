@@ -894,6 +894,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Gizlilik",
     "appAbout_privacyTile_subTitleText": "Uygulamadaki gizlilik politikasına erişin",
+    "privacyNotice_settings": "Uygulamadaki gizlilik politikasına erişin",
     "appAbout_donateTile_titleText": "Bağış yap",
     "appAbout_donateTile_subTitleText": "Ben kişisel bir geliştiriciyim. Bu uygulamayı beğendiyseniz, lütfen bana bir ☕ satın alın.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

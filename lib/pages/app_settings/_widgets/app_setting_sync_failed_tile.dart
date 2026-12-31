@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
@@ -23,12 +24,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/localizations.dart';
 import '../../../logging/helper.dart';
 import '../../../models/app_sync_tasks.dart';
 import '../../../providers/workflow/app_sync.dart';
 import '../../../utils/app_path_provider.dart';
 import '../../../utils/xshare.dart';
 import '../../../widgets/widgets.dart';
+import '../../common/widgets.dart' show requestDiagnosticConsent;
 
 class AppSettingSyncFailedTile extends StatefulWidget {
   const AppSettingSyncFailedTile({super.key});
@@ -50,9 +53,20 @@ class _AppSettingSyncFailedTile extends State<AppSettingSyncFailedTile>
     if (sessionId == null) return;
 
     Future<void> doSave(String sessionId) async {
-      if (!mounted) return;
+      if (!mounted || !await requestDiagnosticConsent(context)) return;
       final path = await AppPathProvider().getSyncFailedLogFilePath(sessionId);
+      final exists = await File(path).exists();
       if (!mounted) return;
+      if (!exists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              L10n.of(context)!.appSync_exportAllLogsTile_subtitleText('true'),
+            ),
+          ),
+        );
+        return;
+      }
       final result = await trySaveFiles(
         [XFile(path)],
         defaultTargetPlatform,

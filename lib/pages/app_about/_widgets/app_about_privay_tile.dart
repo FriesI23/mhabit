@@ -19,7 +19,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 
 import '../../../l10n/localizations.dart';
+import '../../../storage/privacy_consent.dart';
 import '../../../widgets/widgets.dart';
+import '../../common/widgets.dart'
+    show PrivacyPolicyModal, requestDiagnosticConsent;
 
 class AppAboutPrivacyTile extends StatefulWidget {
   final String privacyPath;
@@ -55,6 +58,14 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
   );
 
   void _onPressed() async {
+    if (appPrivacy.policy != null) {
+      if (appPrivacy.allowsDiagnostics) {
+        await PrivacyPolicyModal.show(context, consent: appPrivacy);
+      } else {
+        await requestDiagnosticConsent(context);
+      }
+      return;
+    }
     final text = await rootBundle.loadString(widget.privacyPath);
     if (!mounted) return;
     final l10n = L10n.of(context);
@@ -81,9 +92,15 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
       title: l10n != null
           ? Text(l10n.appAbout_privacyTile_titleText)
           : const Text("Privacy"),
-      subtitle: l10n != null
-          ? Text(l10n.appAbout_privacyTile_subTitleText)
-          : const Text("Unknown"),
+      subtitle: ListenableBuilder(
+        listenable: appPrivacy,
+        builder: (_, _) => Text(
+          (appPrivacy.policy == null
+                  ? l10n?.appAbout_privacyTile_subTitleText
+                  : l10n?.privacyNotice_settings) ??
+              "Unknown",
+        ),
+      ),
       onTap: _onPressed,
     );
   }

@@ -2626,6 +2626,60 @@ abstract class L10n {
   /// **'Access the privacy policy in this app'**
   String get appAbout_privacyTile_subTitleText;
 
+  /// No description provided for @privacyNotice_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit data stays on this device unless you sync it to your server.\n\nWith your consent, the app reads device information to adapt the display and diagnose problems. Logs may include file paths and server addresses. You can still check in if you decline.'**
+  String get privacyNotice_summary;
+
+  /// No description provided for @privacyNotice_policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy (Chinese)'**
+  String get privacyNotice_policy;
+
+  /// No description provided for @privacyNotice_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get privacyNotice_decline;
+
+  /// No description provided for @privacyNotice_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get privacyNotice_accept;
+
+  /// No description provided for @privacyNotice_revoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent'**
+  String get privacyNotice_revoke;
+
+  /// No description provided for @privacyNotice_revokeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will stop collecting diagnostic logs. You can still check in.'**
+  String get privacyNotice_revokeHint;
+
+  /// No description provided for @privacyNotice_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy and consent'**
+  String get privacyNotice_settings;
+
+  /// No description provided for @privacyNotice_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your choice. Try again.'**
+  String get privacyNotice_saveFailed;
+
+  /// No description provided for @privacyNotice_linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the policy. Try again or copy the link below.'**
+  String get privacyNotice_linkFailed;
+
   /// No description provided for @appAbout_donateTile_titleText.
   ///
   /// In en, this message translates to:

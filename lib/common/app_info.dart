@@ -21,6 +21,7 @@ import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart'
     show AppleSystemVersion;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../storage/privacy_consent.dart';
 import '../utils/app_path_provider.dart';
 import 'async.dart';
 import 'distribution.dart';
@@ -106,8 +107,9 @@ class AppInfo implements AsyncInitialization {
     _appleSystemVersion = null;
     final deviceInfo = DeviceInfoPlugin();
     if (Platform.isAndroid) {
-      final androidInfo = await deviceInfo.androidInfo;
-      _androidBuildVersion = androidInfo.version;
+      _androidBuildVersion = appPrivacy.allowsDiagnostics
+          ? (await deviceInfo.androidInfo).version
+          : null;
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;
       _iosMachineIdentifier = iosInfo.utsname.machine;
@@ -144,17 +146,21 @@ class AppInfo implements AsyncInitialization {
   }
 
   bool isAndroidAndAdaptToFullScreen() {
-    return Platform.isAndroid && _androidBuildVersion!.sdkInt >= 29;
+    return Platform.isAndroid && (_androidBuildVersion?.sdkInt ?? 0) >= 29;
   }
 
   /// [Flutter / Supporting predictive back](https://docs.flutter.dev/release/breaking-changes/android-predictive-back#supporting-predictive-back)
   bool shouldEnablePredictBackPage() {
-    return Platform.isAndroid && _androidBuildVersion!.sdkInt >= 34;
+    return Platform.isAndroid && (_androidBuildVersion?.sdkInt ?? 0) >= 34;
   }
 
   bool shouldHideDonate() => false;
 
-  Future<String> generateAppDebugInfo() => _AppDebugInfoBuilder().build();
+  /// File logging may request a smaller report, even with consent.
+  Future<String> generateAppDebugInfo({bool includeDetails = true}) =>
+      _AppDebugInfoBuilder().build(
+        includeDeviceInfo: includeDetails && appPrivacy.allowsDiagnostics,
+      );
 }
 
 final class _AppDebugInfoBuilder {
@@ -216,17 +222,24 @@ final class _AppDebugInfoBuilder {
     );
   }
 
-  Future<String> build() async {
+  Future<String> build({required bool includeDeviceInfo}) async {
     final StringBuffer buffer = StringBuffer();
     buffer.writeln();
     buffer.writeln("┌──────────────── Debug Info: Started ────────────────");
     buffer.writeln("│");
-    buffer.writeln("├─ Device Info: ──────────────────────────────────────");
-    await _buildDeviceInfo(buffer, intent: 4);
-    buffer.writeln("├─ Device Info Ended ─────────────────────────────────");
+    if (includeDeviceInfo) {
+      buffer.writeln("├─ Device Info: ──────────────────────────────────────");
+      await _buildDeviceInfo(buffer, intent: 4);
+      buffer.writeln("├─ Device Info Ended ─────────────────────────────────");
+    }
     buffer.writeln("│");
     buffer.writeln("├─ Package Info: ─────────────────────────────────────");
-    await _buildPackageInfo(buffer, intent: 4);
+    if (includeDeviceInfo) {
+      await _buildPackageInfo(buffer, intent: 4);
+    } else {
+      final package = await PackageInfo.fromPlatform();
+      buffer.writeln('    Version: ${package.version}+${package.buildNumber}');
+    }
     buffer.writeln(
       "    BuildMode: debug=$kDebugMode, profile=$kProfileMode, "
       "release=$kReleaseMode | isWeb=$kIsWeb",
@@ -238,11 +251,18 @@ final class _AppDebugInfoBuilder {
     buffer.writeln(
       "    DefaultAppDistribution: ${defaultAppDistribution.value}",
     );
+    if (kDebugMode) {
+      buffer.writeln(
+        "    ActiveAppDistribution: ${appPrivacy.distribution.value}",
+      );
+    }
     buffer.writeln("├─ Package Info Ended ────────────────────────────────");
     buffer.writeln("│");
-    buffer.writeln("├─ Path Info: ────────────────────────────────────────");
-    await _buildPathInfo(buffer, intent: 4);
-    buffer.writeln("├─ Path Info Ended ───────────────────────────────────");
+    if (includeDeviceInfo) {
+      buffer.writeln("├─ Path Info: ────────────────────────────────────────");
+      await _buildPathInfo(buffer, intent: 4);
+      buffer.writeln("├─ Path Info Ended ───────────────────────────────────");
+    }
     buffer.writeln("└────────────────── Debug Info: Ended ────────────────");
     return buffer.toString();
   }

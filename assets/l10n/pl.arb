@@ -847,6 +847,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Prywatność",
     "appAbout_privacyTile_subTitleText": "Dostęp do polityki prywatności w aplikacji",
+    "privacyNotice_settings": "Dostęp do polityki prywatności w aplikacji",
     "appAbout_donateTile_titleText": "Wesprzyj",
     "appAbout_donateTile_subTitleText": "Jestem indywidualnym deweloperem. Jeśli podoba Ci się aplikacja, kup mi ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

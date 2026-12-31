@@ -1105,6 +1105,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Privateco",
     "appAbout_privacyTile_subTitleText": "Aliri la privatecan politikon en ĉi tiu aplikaĵo",
+    "privacyNotice_settings": "Aliri la privatecan politikon en ĉi tiu aplikaĵo",
     "appAbout_donateTile_titleText": "Donaci",
     "appAbout_donateTile_subTitleText": "Mi estas sendependa programisto. Se vi ŝatas ĉi tiun aplikaĵon, bonvolu aĉeti al mi ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

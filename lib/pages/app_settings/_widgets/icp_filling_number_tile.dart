@@ -14,10 +14,12 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common/consts.dart';
 import '../../../common/distribution.dart';
 import '../../../common/flavor.dart';
+import '../../../providers/workflow/app_support.dart';
 import '../../../widgets/styles.dart';
 
 class ICPFillingNumberTile extends StatelessWidget {
@@ -39,7 +41,11 @@ class ICPFillingNumberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isVisible(
       isAndroid: defaultTargetPlatform == TargetPlatform.android,
-      distribution: defaultAppDistribution,
+      distribution: kDebugMode
+          ? context.select<AppSupportOwner?, AppDistribution>(
+              (owner) => owner?.distribution ?? defaultAppDistribution,
+            )
+          : defaultAppDistribution,
       flavor: appFlavor,
       locale: Localizations.localeOf(context),
     )) {

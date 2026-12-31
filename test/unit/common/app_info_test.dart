@@ -104,8 +104,37 @@ void main() {
       expect(info, contains('SystemAppDistribution: $systemAppDistribution'));
       expect(
         info,
+        contains('ActiveAppDistribution: ${defaultAppDistribution.value}'),
+      );
+      expect(
+        info,
         contains('DefaultAppDistribution: ${defaultAppDistribution.value}'),
       );
+    },
+  );
+
+  test(
+    'basic diagnostics keep app and build context without device data or paths',
+    () async {
+      PackageInfo.setMockInitialValues(
+        appName: 'mhabit',
+        packageName: 'io.github.friesi23.mhabit',
+        version: '1.27.30',
+        buildNumber: '219',
+        buildSignature: 'private-signature',
+      );
+      final report = await AppInfo().generateAppDebugInfo(
+        includeDetails: false,
+      );
+      expect(report, contains('Version: 1.27.30+219'));
+      expect(
+        report,
+        contains('DefaultAppDistribution: ${defaultAppDistribution.value}'),
+      );
+      expect(report, contains('OperatingSystem: ${Platform.operatingSystem}'));
+      expect(report, isNot(contains('Device Info')));
+      expect(report, isNot(contains('Path Info')));
+      expect(report, isNot(contains('private-signature')));
     },
   );
 

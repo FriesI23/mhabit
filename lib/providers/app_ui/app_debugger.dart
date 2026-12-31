@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -25,6 +27,7 @@ import '../../reminders/notification_channel.dart';
 import '../../reminders/notification_data.dart';
 import '../../reminders/notification_id_range.dart';
 import '../../reminders/notification_service.dart';
+import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_clock.dart';
@@ -39,8 +42,35 @@ class AppDebuggerViewModel
   LoggingLevelProfileHandler? _loggingLevel;
   final NotificationService _notificationService;
 
-  AppDebuggerViewModel({NotificationService? notificationService})
-    : _notificationService = notificationService ?? NotificationService();
+  final PrivacyConsent _privacy;
+  final AppLoggerMananger _logger;
+
+  AppDebuggerViewModel({
+    NotificationService? notificationService,
+    PrivacyConsent? privacy,
+    AppLoggerMananger? logger,
+  }) : _notificationService = notificationService ?? NotificationService(),
+       _logger = logger ?? appLog,
+       _privacy = privacy ?? appPrivacy {
+    _privacy.addListener(_onPrivacyChanged);
+  }
+
+  @override
+  void dispose() {
+    _privacy.removeListener(_onPrivacyChanged);
+    super.dispose();
+  }
+
+  void _onPrivacyChanged() {
+    if (!_privacy.allowsDiagnostics) {
+      _updateLoggerProcesser();
+      if (_collectLogsSwitcher?.get() == true) {
+        unawaited(_collectLogsSwitcher?.set(false));
+        processDebuggingNotification();
+      }
+    }
+    notifyListeners();
+  }
 
   @override
   void updateProfile(ProfileViewModel newProfile) {
@@ -48,22 +78,33 @@ class AppDebuggerViewModel
     _collectLogsSwitcher = newProfile
         .getHandler<CollectLogswitcherProfileHandler>();
     _loggingLevel = newProfile.getHandler<LoggingLevelProfileHandler>();
+    if (!_privacy.allowsDiagnostics && _collectLogsSwitcher?.get() == true) {
+      unawaited(_collectLogsSwitcher?.set(false));
+    }
     isCollectLogs
         ? kAppLogLevel = _loggingLevel?.get() ?? kAppLogLevel
         : _loggingLevel?.remove();
     _updateLoggerProcesser();
   }
 
-  bool get isCollectLogs => _collectLogsSwitcher?.get() ?? false;
+  bool get isCollectLogs =>
+      _privacy.allowsDiagnostics && (_collectLogsSwitcher?.get() ?? false);
 
   Future<void> setCollectLogsSatus(bool newStatus) async {
+    if (newStatus && !_privacy.allowsDiagnostics) return;
     if (newStatus != isCollectLogs) {
       Future<String>? appDebugInfo;
-      if (newStatus) appDebugInfo = AppInfo().generateAppDebugInfo();
+      // Avoid copying a device snapshot into a log that outlives consent.
+      if (newStatus) {
+        appDebugInfo = AppInfo().generateAppDebugInfo(
+          includeDetails: _privacy.policy == null,
+        );
+      }
       await _collectLogsSwitcher?.set(newStatus);
       _updateLoggerProcesser();
       await _syncLoggingLevelToProfile(newStatus ? kAppLogLevel : null);
-      await appDebugInfo?.then((value) => appLog.debugger.info(value));
+      final report = await appDebugInfo;
+      if (report != null && isCollectLogs) _logger.debugger.info(report);
       notifyListeners();
     }
   }
@@ -81,7 +122,7 @@ class AppDebuggerViewModel
   Future<bool>? _syncLoggingLevelToProfile(LogLevel? newLevel) =>
       newLevel != null ? _loggingLevel?.set(newLevel) : _loggingLevel?.remove();
 
-  void _updateLoggerProcesser() => appLog.changeLoggerByType(
+  void _updateLoggerProcesser() => _logger.changeLoggerByType(
     isCollectLogs
         ? AppLoggerHandlerType.debugging
         : AppLoggerHandlerType.normal,

@@ -1714,6 +1714,38 @@ class L10nEo extends L10n {
       'Aliri la privatecan politikon en ĉi tiu aplikaĵo';
 
   @override
+  String get privacyNotice_summary =>
+      'Habit data stays on this device unless you sync it to your server.\n\nWith your consent, the app reads device information to adapt the display and diagnose problems. Logs may include file paths and server addresses. You can still check in if you decline.';
+
+  @override
+  String get privacyNotice_policy => 'Privacy policy (Chinese)';
+
+  @override
+  String get privacyNotice_decline => 'Decline';
+
+  @override
+  String get privacyNotice_accept => 'Agree';
+
+  @override
+  String get privacyNotice_revoke => 'Withdraw consent';
+
+  @override
+  String get privacyNotice_revokeHint =>
+      'The app will stop collecting diagnostic logs. You can still check in.';
+
+  @override
+  String get privacyNotice_settings =>
+      'Aliri la privatecan politikon en ĉi tiu aplikaĵo';
+
+  @override
+  String get privacyNotice_saveFailed =>
+      'Couldn’t save your choice. Try again.';
+
+  @override
+  String get privacyNotice_linkFailed =>
+      'Couldn’t load the policy. Try again or copy the link below.';
+
+  @override
   String get appAbout_donateTile_titleText => 'Donaci';
 
   @override

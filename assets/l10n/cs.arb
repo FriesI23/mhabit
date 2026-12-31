@@ -1075,6 +1075,7 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Soukromí",
     "appAbout_privacyTile_subTitleText": "Přístup k zásadám ochrany osobních údajů v této aplikaci",
+    "privacyNotice_settings": "Přístup k zásadám ochrany osobních údajů v této aplikaci",
     "appAbout_donateTile_titleText": "Podpořit darováním",
     "appAbout_donateTile_subTitleText": "Jsem samostatně působící vývojář. Pokud se Vám tato aplikace líbí, prosím kupte mi ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

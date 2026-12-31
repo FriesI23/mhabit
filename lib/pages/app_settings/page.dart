@@ -59,6 +59,7 @@ import '../../providers/workflow/habits_manager.dart';
 import '../../providers/workflow/thirdparty_file_importer.dart';
 import '../../routes/navigator_helpers.dart';
 import '../../storage/db_helper_provider.dart';
+import '../../storage/privacy_consent.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_path_provider.dart';
 import '../../utils/xshare.dart';
@@ -443,10 +444,30 @@ class _PageState extends State<_Page> with XShare {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  void _showSupportMessage(String message) {
+  void _showDeveloperMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(buildSnackBarWithDismiss(context, content: Text(message)));
+  }
+
+  Future<void> _resetPrivacyConsent() async {
+    if (!mounted || !context.read<AppDeveloperViewModel>().isInDevelopMode) {
+      return;
+    }
+    final preview = appPrivacy.distribution != defaultAppDistribution;
+    try {
+      await appPrivacy.resetForNextLaunch();
+    } on Exception {
+      if (mounted) _showDeveloperMessage('Could not reset privacy consent.');
+      return;
+    }
+    if (mounted) {
+      _showDeveloperMessage(
+        preview
+            ? 'Preview consent reset. Open About → Privacy to test.'
+            : 'Privacy consent reset. Restart the app to test.',
+      );
+    }
   }
 
   Future<void> _resetSupportReminder() async {
@@ -457,7 +478,7 @@ class _PageState extends State<_Page> with XShare {
     if (support.developerActionInProgress) return;
     final saved = await support.resetReminderForNextLaunch();
     if (!mounted) return;
-    _showSupportMessage(
+    _showDeveloperMessage(
       saved
           ? 'Support reminder reset. Restart the app to test the automatic dialog.'
           : 'Could not reset the support reminder. Check logs and retry.',
@@ -491,7 +512,7 @@ class _PageState extends State<_Page> with XShare {
       },
     );
     if (mounted && !shown) {
-      _showSupportMessage(
+      _showDeveloperMessage(
         'Could not show the support dialog. Check logs and retry.',
       );
     }
@@ -1023,6 +1044,9 @@ class _PageState extends State<_Page> with XShare {
               onAppSupportDistributionChanged: _onAppSupportDistributionChanged,
               onResetSupportReminderPressed: _resetSupportReminder,
               onPreviewAppSupportPressed: _previewSupportDialog,
+              onResetPrivacyConsentPressed: appPrivacy.policy == null
+                  ? null
+                  : _resetPrivacyConsent,
             );
           },
         );

@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 
@@ -30,6 +31,7 @@ class AppSettingDevelopSubGroup extends StatelessWidget {
   final ValueChanged<AppDistribution>? onAppSupportDistributionChanged;
   final VoidCallback? onResetSupportReminderPressed;
   final VoidCallback? onPreviewAppSupportPressed;
+  final VoidCallback? onResetPrivacyConsentPressed;
 
   const AppSettingDevelopSubGroup({
     super.key,
@@ -44,6 +46,7 @@ class AppSettingDevelopSubGroup extends StatelessWidget {
     this.onAppSupportDistributionChanged,
     this.onResetSupportReminderPressed,
     this.onPreviewAppSupportPressed,
+    this.onResetPrivacyConsentPressed,
   });
 
   @override
@@ -99,13 +102,13 @@ class AppSettingDevelopSubGroup extends StatelessWidget {
           ),
         ),
         _DeveloperChoiceTile<AppDistribution>(
-          title: 'Support channel',
+          title: kDebugMode ? 'App distribution' : 'Support channel',
           controlKey: const ValueKey('developer-app-support-channel-control'),
           value: appSupportDistribution,
           labels: const {
             AppDistribution.github: 'Default (GitHub)',
             AppDistribution.googlePlay: 'Google Play',
-            AppDistribution.vivo: 'vivo',
+            AppDistribution.vivo: 'Vivo',
             AppDistribution.appStore: 'App Store',
             AppDistribution.microsoftStore: 'Microsoft Store',
             AppDistribution.fdroid: 'F-Droid',
@@ -130,6 +133,16 @@ class AppSettingDevelopSubGroup extends StatelessWidget {
           ),
           onTap: onPreviewAppSupportPressed,
         ),
+        if (onResetPrivacyConsentPressed != null)
+          AdaptiveListTile(
+            key: const ValueKey('developer-reset-privacy-consent'),
+            title: const Text('Reset privacy consent'),
+            subtitle:
+                kDebugMode && appSupportDistribution != defaultAppDistribution
+                ? const Text('Clear the choice for this preview.')
+                : const Text('Show the privacy notice on next launch.'),
+            onTap: onResetPrivacyConsentPressed,
+          ),
       ],
     ),
   );

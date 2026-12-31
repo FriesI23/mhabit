@@ -19,6 +19,7 @@ import 'package:path/path.dart' as path;
 
 import '../common/app_info.dart';
 import '../common/consts.dart';
+import '../storage/privacy_consent.dart';
 import 'app_path_provider.dart';
 
 String buildDebugLogFilePath(String dirPath) =>
@@ -38,9 +39,10 @@ Future<String> generateZippedDebugInfo() async {
   final zipPath = path.join(path.dirname(debugInfoFile.path), debuggerZipFile);
   final encoder = ZipFileEncoder()..create(zipPath);
   await Future.wait([
-    debugLogFile.exists().then(
-      (value) => value ? encoder.addFile(debugLogFile) : null,
-    ),
+    if (appPrivacy.allowsDiagnostics)
+      debugLogFile.exists().then(
+        (value) => value ? encoder.addFile(debugLogFile) : null,
+      ),
     encoder.addFile(debugInfoFile),
   ]).then((_) => encoder.close());
   return zipPath;

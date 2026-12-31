@@ -30,6 +30,7 @@ import 'entries/habit_widget/entry.dart';
 import 'logging/logger_manager.dart';
 import 'reminders/notification_service.dart';
 import 'storage/desktop_window_persistence.dart';
+import 'storage/privacy_consent.dart';
 import 'theme/linux_bundled_font.dart';
 import 'utils/local_timezone.dart';
 import 'widgets/bingding.dart';
@@ -50,8 +51,14 @@ Future<void> main() async {
 
   // Load standard date data before eo to support DateFormat without a locale.
   await initializeDateFormatting();
+  await appPrivacy.initialize(_requestPrivacyConsent);
   await loadLinuxBundledFont();
-  await AppLoggerMananger(t: AppLoggerHandlerType.debugging).init();
+  await AppLoggerMananger(
+    // For channels with a policy, wait for the explicit log switch in the profile.
+    t: appPrivacy.policy == null
+        ? AppLoggerHandlerType.debugging
+        : AppLoggerHandlerType.normal,
+  ).init();
   await AppInfo().init();
   await NotificationService().init();
   await LocalTimeZoneManager().init();
@@ -70,6 +77,18 @@ Future<void> main() async {
   } else {
     runApp(const AppEntry());
   }
+}
+
+/// Only the notice is mounted until the user makes an explicit choice.
+Future<void> _requestPrivacyConsent() async {
+  final choice = Completer<void>();
+  runApp(
+    await AppEntry.buildPrivacyNotice(
+      consent: appPrivacy,
+      onFirstChoice: choice.complete,
+    ),
+  );
+  return choice.future;
 }
 
 Future<void> _runMacOSApp() async {

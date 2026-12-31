@@ -1578,6 +1578,34 @@ class L10nZh extends L10n {
   String get appAbout_privacyTile_subTitleText => '查看该应用中相关隐私政策';
 
   @override
+  String get privacyNotice_summary =>
+      '习惯数据默认保存在本机，开启同步后才会上传到你指定的服务器。\n\n同意后，应用会读取设备信息，用于界面适配和故障排查。诊断日志可能含文件路径和服务器地址。不同意也能打卡。';
+
+  @override
+  String get privacyNotice_policy => '查看《隐私政策》';
+
+  @override
+  String get privacyNotice_decline => '不同意';
+
+  @override
+  String get privacyNotice_accept => '同意';
+
+  @override
+  String get privacyNotice_revoke => '撤回同意';
+
+  @override
+  String get privacyNotice_revokeHint => '撤回后将停止收集诊断日志，不影响打卡。';
+
+  @override
+  String get privacyNotice_settings => '隐私政策与授权管理';
+
+  @override
+  String get privacyNotice_saveFailed => '保存失败，请重试。';
+
+  @override
+  String get privacyNotice_linkFailed => '隐私政策加载失败，请重试或复制下方链接。';
+
+  @override
   String get appAbout_donateTile_titleText => '捐赠';
 
   @override
