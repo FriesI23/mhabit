@@ -8,11 +8,13 @@ import 'profile/handlers/privacy_consent.dart';
 
 /// Reads the build channel's saved choice before the app profile is mounted.
 final class PrivacyConsentPersistence implements AsyncInitialization {
-  /// A missing or unreadable choice requires showing the notice.
+  /// Missing, unreadable or timed-out preferences require showing the notice.
   @override
   Future<bool?> init() async {
     try {
-      final preferences = await SharedPreferences.getInstance();
+      final preferences = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 2),
+      );
       return PrivacyConsentProfileHandler(preferences).get();
     } catch (_) {
       return null;

@@ -162,7 +162,7 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildAppSyncProviders() => [
-    ChangeNotifierProxyProvider4<
+    ViewModelProxyProvider4<
       ProfileViewModel,
       DBHelperViewModel,
       NotificationChannelData,
@@ -170,7 +170,7 @@ class AppProviders extends SingleChildStatelessWidget {
       AppSyncOwner
     >(
       create: (_) => AppSyncOwner(),
-      update: (_, profile, helper, channel, privacy, previous) => previous!
+      update: (_, profile, helper, channel, privacy, previous) => previous
         ..attachPrivacy(privacy)
         ..updateProfile(profile)
         ..updateDBHelper(helper)

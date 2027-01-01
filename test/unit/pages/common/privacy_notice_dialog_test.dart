@@ -35,6 +35,18 @@ final class _UnavailablePreferences extends InMemoryPreferencesStore {
   Future<Map<String, Object>> getAll() async => throw StateError('unavailable');
 }
 
+final class _DelayedPreferences extends InMemoryPreferencesStore {
+  _DelayedPreferences(super.values) : super.withData();
+
+  final pendingRead = Completer<void>();
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    await pendingRead.future;
+    return super.getAll();
+  }
+}
+
 AppPrivacyViewModel _vivo() {
   final privacy = AppPrivacyViewModel(
     distribution: AppDistribution.vivo,
@@ -161,6 +173,26 @@ void main() {
       ...saved,
       PrivacyConsentProfileHandler(prefs).key: false,
     });
+  });
+
+  testWidgets('a late consent read cannot skip the startup notice', (
+    tester,
+  ) async {
+    final original = PreferencesTestStore.instance;
+    addTearDown(() => PreferencesTestStore.instance = original);
+    final prefs = await SharedPreferences.getInstance();
+    final store = _DelayedPreferences({
+      PrivacyConsentProfileHandler(prefs).key: true,
+    });
+    PreferencesTestStore.instance = store;
+
+    final persistence = PrivacyConsentPersistence();
+    final firstRead = persistence.init();
+    await tester.pump(const Duration(seconds: 2));
+    store.pendingRead.complete();
+    await tester.pump();
+    expect(await firstRead, isNull);
+    expect(await persistence.init(), isTrue);
   });
 
   for (final unavailable in [false, true]) {

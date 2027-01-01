@@ -57,6 +57,24 @@ typedef ViewModelProxyProviderShouldPost3<T1, T2, T3, R> = bool Function(
   R previous,
 );
 
+typedef ViewModelProxyProviderBuilder4<T1, T2, T3, T4, R> = R Function(
+  BuildContext context,
+  T1 value1,
+  T2 value2,
+  T3 value3,
+  T4 value4,
+  R previous,
+);
+
+typedef ViewModelProxyProviderShouldPost4<T1, T2, T3, T4, R> = bool Function(
+  BuildContext context,
+  T1 value1,
+  T2 value2,
+  T3 value3,
+  T4 value4,
+  R previous,
+);
+
 typedef ViewModelProxyProviderPostCallback<T, R> = void Function(
   Duration t,
   T value,
@@ -75,6 +93,15 @@ typedef ViewModelProxyProviderPostCallback3<T1, T2, T3, R> = void Function(
   T1 value1,
   T2 value2,
   T3 value3,
+  R vm,
+);
+
+typedef ViewModelProxyProviderPostCallback4<T1, T2, T3, T4, R> = void Function(
+  Duration t,
+  T1 value1,
+  T2 value2,
+  T3 value3,
+  T4 value4,
   R vm,
 );
 
@@ -188,6 +215,59 @@ class ViewModelProxyProvider3<T1, T2, T3, R extends ChangeNotifier?>
            if (willPost) {
              WidgetsBinding.instance.addPostFrameCallback(
                (t) => post(t, value1, value2, value3, vm),
+             );
+           }
+           return vm;
+         },
+       );
+}
+
+class ViewModelProxyProvider4<T1, T2, T3, T4, R extends ChangeNotifier?>
+    extends ChangeNotifierProxyProvider4<T1, T2, T3, T4, R> {
+  static R _defaultCreater<R>(BuildContext context) => context.read<R>();
+  static R _defaultUpdater<T1, T2, T3, T4, R>(
+    BuildContext context,
+    T1 value1,
+    T2 value2,
+    T3 value3,
+    T4 value4,
+    R previous,
+  ) => previous;
+
+  ViewModelProxyProvider4({
+    super.key,
+    Create<R>? create,
+    ViewModelProxyProviderBuilder4<T1, T2, T3, T4, R>? update,
+    ViewModelProxyProviderShouldPost4<T1, T2, T3, T4, R>? shouldPost,
+    ViewModelProxyProviderPostCallback4<T1, T2, T3, T4, R>? post,
+    super.lazy,
+  }) : super(
+         create: create ?? _defaultCreater<R>,
+         update: (context, value1, value2, value3, value4, previous) {
+           assert(previous != null);
+           final current = previous as R;
+           final willPost =
+               post != null &&
+               (shouldPost?.call(
+                     context,
+                     value1,
+                     value2,
+                     value3,
+                     value4,
+                     current,
+                   ) ??
+                   true);
+           final vm = (update ?? _defaultUpdater)(
+             context,
+             value1,
+             value2,
+             value3,
+             value4,
+             current,
+           );
+           if (willPost) {
+             WidgetsBinding.instance.addPostFrameCallback(
+               (t) => post(t, value1, value2, value3, value4, vm),
              );
            }
            return vm;
