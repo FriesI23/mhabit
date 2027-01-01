@@ -69,29 +69,34 @@ class AppPrivacyViewModel extends ChangeNotifier
     }
   }
 
-  Future<void> save(bool allow) => _setChoice(allow);
+  Future<bool> save(bool allow) => _setChoice(allow);
 
-  Future<void> resetForNextLaunch() => _setChoice(null);
+  Future<bool> resetForNextLaunch() => _setChoice(null);
 
-  Future<void> _setChoice(bool? value) async {
-    if (!mounted || policy == null) return;
+  Future<bool> _setChoice(bool? value) async {
+    if (!mounted || policy == null) return false;
     final channel = distribution;
-    // Preview choices stay in memory and cannot overwrite the build channel.
+    // Preview choices stay in memory. Only persist the build channel.
     if (channel == _buildDistribution) {
       final handler = _handler;
-      if (handler != null) {
-        final saved = await (value == null
-            ? handler.remove()
-            : handler.set(value));
-        if (!saved) throw Exception('Could not save privacy consent');
-      } else if (value != false) {
-        // A storage failure must not prevent declining the first notice.
-        throw Exception('Privacy settings unavailable');
+      if (handler == null) {
+        // Declining is still possible when preferences are unavailable.
+        if (value != false) return false;
+      } else {
+        try {
+          final saved = value == null
+              ? await handler.remove()
+              : await handler.set(value);
+          if (!saved) return false;
+        } on Exception {
+          return false;
+        }
       }
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     _choices[channel] = value;
     if (channel == distribution) notifyListeners();
+    return true;
   }
 
   @override

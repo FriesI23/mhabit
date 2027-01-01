@@ -91,32 +91,15 @@ import 'navigation_destination.dart';
 import 'providers.dart';
 import 'shell.dart';
 
-typedef _StartupAppearance = ({
-  ThemeMode themeMode,
-  AdaptiveStyle? adaptiveStyleOverride,
-  Locale? language,
-  AppThemeColor themeColor,
-  Color mainColor,
-});
-
 /// Note: [AppProviders] are use to build providers that need to be initialized
 /// in [MaterialApp]. An important to note that, e.g., [Localizations] are
 /// initialized within MaterialApp. Some feature that depend on these inherited
 /// widgets can be initialized in [AppPostInit].
 class AppEntry extends StatelessWidget {
-  // Only these preferences are needed before the full app starts.
-  static const _startupHandlers = <ProfileHandlerBuilder>[
-    PrivacyConsentProfileHandler.new,
-    AdaptiveStyleOverrideProfileHandler.new,
-    AppLanguageProfileHanlder.new,
-    AppThemeTypeProfileHandler.new,
-    AppThemeColorProfileHandler.new,
-    AppThemeMainColorProfileHandler.new,
-  ];
-
   static const _profileHandlers = <ProfileHandlerBuilder>[
-    ..._startupHandlers,
     AppReminderProfileHandler.new,
+    AppThemeTypeProfileHandler.new,
+    AppThemeMainColorProfileHandler.new,
     CompactUISwitcherProfileHandler.new,
     DisplaySortModeProfileHandler.new,
     DisplayHabitsFilterProfileHandler.new,
@@ -131,8 +114,10 @@ class AppEntry extends StatelessWidget {
     AppFlagsProfileHandler.new,
     AppSupportReminderProfileHandler.new,
     CustomColorHistoryProfileHandler.new,
+    PrivacyConsentProfileHandler.new,
     CollectLogswitcherProfileHandler.new,
     LoggingLevelProfileHandler.new,
+    AppLanguageProfileHanlder.new,
     AppSyncSwitchHandler.new,
     AppSyncServerConfigHandler.new,
     AppSyncFetchIntervalHandler.new,
@@ -140,8 +125,10 @@ class AppEntry extends StatelessWidget {
     HabitGroupingExperimentalFeature.new,
     AppNotifyConfigProfileHandler.new,
     AppLaunchEntryProfileHandler.new,
+    AppThemeColorProfileHandler.new,
     AppLastChangelogVersionProfileHandler.new,
     NaturalSortExperimentalFeature.new,
+    AdaptiveStyleOverrideProfileHandler.new,
     AppleSidebarStyleModeProfileHandler.new,
     AppleCollapsedSidebarProfileHandler.new,
   ];
@@ -154,21 +141,18 @@ class AppEntry extends StatelessWidget {
     required void Function(Widget) showNotice,
     required AppPrivacyViewModel consent,
   }) async {
-    if (consent.policy == null) return true;
-    final profile = ProfileViewModel(_startupHandlers);
+    final profile = ProfileViewModel(_profileHandlers);
     try {
       // The user can still decline if preferences are unavailable.
       final loaded = await profile.init().onError<Object>((_, _) => false);
       if (loaded) consent.updateProfile(profile);
       if (consent.needsChoice) {
         final choice = Completer<void>();
-        showNotice(
-          _buildPrivacyNotice(
-            consent: consent,
-            appearance: _loadAppearance(profile),
-            onFirstChoice: choice.complete,
-          ),
+        final notice = PrivacyNoticeDialog(
+          consent: consent,
+          onFirstChoice: choice.complete,
         );
+        showNotice(_buildPrivacyNotice(profile, notice));
         await choice.future;
       }
       return consent.allowsDiagnostics;
@@ -177,59 +161,36 @@ class AppEntry extends StatelessWidget {
     }
   }
 
-  static _StartupAppearance? _loadAppearance(ProfileViewModel profile) {
-    if (!profile.inited) return null;
+  static Widget _buildPrivacyNotice(ProfileViewModel profile, Widget notice) {
+    final child = Scaffold(body: SafeArea(child: notice));
     final theme = AppThemeViewModel();
     try {
       theme.updateProfile(profile);
-      return (
+      final color = theme.themeColor;
+      final mainColor = theme.mainColor;
+      return AppRootView(
         themeMode: transToMaterialThemeType(theme.themeType),
         adaptiveStyleOverride: theme.adaptiveStyleOverride,
         language: profile.getHandler<AppLanguageProfileHanlder>()?.get(),
-        themeColor: theme.themeColor,
-        mainColor: theme.mainColor,
+        lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
+          themeColor: color,
+          themeMainColor: mainColor,
+        ),
+        darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
+          themeColor: color,
+          themeMainColor: mainColor,
+        ),
+        child: child,
       );
     } catch (_) {
-      // Invalid display settings must not prevent the user from choosing.
-      return null;
+      // Invalid display preferences must not block the first choice.
+      return AppRootView.withDefault(
+        darkThemeBuilder: (_) => ThemeData.dark(),
+        child: child,
+      );
     } finally {
       theme.dispose();
     }
-  }
-
-  static Widget _buildPrivacyNotice({
-    required AppPrivacyViewModel consent,
-    required _StartupAppearance? appearance,
-    required VoidCallback onFirstChoice,
-  }) {
-    final notice = Scaffold(
-      body: SafeArea(
-        child: PrivacyNoticeDialog(
-          consent: consent,
-          onFirstChoice: onFirstChoice,
-        ),
-      ),
-    );
-    if (appearance == null) {
-      return AppRootView.withDefault(
-        darkThemeBuilder: (_) => ThemeData.dark(),
-        child: notice,
-      );
-    }
-    return AppRootView(
-      themeMode: appearance.themeMode,
-      adaptiveStyleOverride: appearance.adaptiveStyleOverride,
-      language: appearance.language,
-      lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
-        themeColor: appearance.themeColor,
-        themeMainColor: appearance.mainColor,
-      ),
-      darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
-        themeColor: appearance.themeColor,
-        themeMainColor: appearance.mainColor,
-      ),
-      child: notice,
-    );
   }
 
   @override

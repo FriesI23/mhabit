@@ -17,7 +17,6 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
-import 'package:provider/provider.dart';
 
 import '../../../extensions/context_extensions.dart';
 import '../../../l10n/localizations.dart';
@@ -90,20 +89,14 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final hasPolicy = context.select<AppPrivacyViewModel?, bool>(
-      (privacy) => privacy?.policy != null,
-    );
     return AdaptiveListTile.navigation(
       leading: const Icon(MdiIcons.shieldLockOutline),
       title: l10n != null
           ? Text(l10n.appAbout_privacyTile_titleText)
           : const Text("Privacy"),
-      subtitle: Text(
-        (hasPolicy
-                ? l10n?.privacyNotice_settings
-                : l10n?.appAbout_privacyTile_subTitleText) ??
-            "Unknown",
-      ),
+      subtitle: l10n != null
+          ? Text(l10n.appAbout_privacyTile_subTitleText)
+          : const Text("Unknown"),
       onTap: _onPressed,
     );
   }

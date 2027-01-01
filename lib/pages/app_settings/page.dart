@@ -456,19 +456,15 @@ class _PageState extends State<_Page> with XShare {
     }
     final privacy = context.read<AppPrivacyViewModel>();
     final preview = privacy.distribution != defaultAppDistribution;
-    try {
-      await privacy.resetForNextLaunch();
-    } on Exception {
-      if (mounted) _showDeveloperMessage('Could not reset privacy consent.');
-      return;
-    }
-    if (mounted) {
-      _showDeveloperMessage(
-        preview
-            ? 'Preview consent reset. Open About → Privacy to test.'
-            : 'Privacy consent reset. Restart the app to test.',
-      );
-    }
+    final saved = await privacy.resetForNextLaunch();
+    if (!mounted) return;
+    _showDeveloperMessage(
+      !saved
+          ? 'Could not reset privacy consent.'
+          : preview
+          ? 'Preview consent reset. Open About → Privacy to test.'
+          : 'Privacy consent reset. Restart the app to test.',
+    );
   }
 
   Future<void> _resetSupportReminder() async {

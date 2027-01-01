@@ -1011,7 +1011,6 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "Flutter",
     "appAbout_privacyTile_titleText": "Конфіденційність",
     "appAbout_privacyTile_subTitleText": "Ознайомтеся з політикою конфіденційності в цьому додатку",
-    "privacyNotice_settings": "Ознайомтеся з політикою конфіденційності в цьому додатку",
     "appAbout_donateTile_titleText": "Пожертвуйте",
     "appAbout_donateTile_subTitleText": "Я персональний розробник. Якщо вам подобається цей додаток, купіть мені ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

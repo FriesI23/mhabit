@@ -16,27 +16,24 @@ void main() {
     Locale('en'),
   ];
 
-  test(
-    'Android filing follows the channel regardless of flavor or language',
-    () {
-      for (final channel in AppDistribution.values) {
-        for (final locale in locales) {
-          for (final flavor in [appFlaborStore, appFlavorGeneric]) {
-            expect(
-              ICPFillingNumberTile.isVisible(
-                isAndroid: true,
-                distribution: channel,
-                flavor: flavor,
-                locale: locale,
-              ),
-              channel == AppDistribution.vivo,
-              reason: '$channel, $locale, $flavor',
-            );
-          }
+  test('Android filing follows the distribution', () {
+    for (final channel in AppDistribution.values) {
+      for (final locale in locales) {
+        for (final flavor in [appFlaborStore, appFlavorGeneric]) {
+          expect(
+            ICPFillingNumberTile.isVisible(
+              isAndroid: true,
+              distribution: channel,
+              flavor: flavor,
+              locale: locale,
+            ),
+            channel == AppDistribution.vivo,
+            reason: '$channel, $locale, $flavor',
+          );
         }
       }
-    },
-  );
+    }
+  });
 
   test('other platforms keep the store flavor and locale checks', () {
     for (final locale in locales) {
@@ -57,9 +54,8 @@ void main() {
   testWidgets('Debug channel switches refresh the Android filing in place', (
     tester,
   ) async {
-    final owner = AppSupportOwner(
-      initialDistribution: AppDistribution.googlePlay,
-    );
+    final owner = AppSupportOwner()
+      ..setDistribution(AppDistribution.googlePlay);
     addTearDown(owner.dispose);
     await tester.pumpWidget(
       ChangeNotifierProvider.value(

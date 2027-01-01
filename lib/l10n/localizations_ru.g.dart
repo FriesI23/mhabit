@@ -1732,16 +1732,8 @@ class L10nRu extends L10n {
       'The app will stop collecting diagnostic logs. You can still check in.';
 
   @override
-  String get privacyNotice_settings =>
-      'Ознакомьтесь с политикой конфиденциальности в этом приложении';
-
-  @override
   String get privacyNotice_saveFailed =>
       'Couldn’t save your choice. Try again.';
-
-  @override
-  String get privacyNotice_linkFailed =>
-      'Couldn’t load the policy. Try again or copy the link below.';
 
   @override
   String get appAbout_donateTile_titleText => 'Пожертвовать';

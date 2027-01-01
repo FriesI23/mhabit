@@ -1105,7 +1105,6 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Preifatrwydd",
     "appAbout_privacyTile_subTitleText": "Gweld y polisi preifatrwydd yn yr ap hwn",
-    "privacyNotice_settings": "Gweld y polisi preifatrwydd yn yr ap hwn",
     "appAbout_donateTile_titleText": "Rhoi rhodd",
     "appAbout_donateTile_subTitleText": "Rwy'n ddatblygwr annibynnol. Os ydych chi'n hoffi'r ap hwn, prynwch ☕ i mi.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

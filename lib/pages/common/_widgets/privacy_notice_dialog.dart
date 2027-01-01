@@ -3,23 +3,21 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../../../extensions/context_extensions.dart';
 import '../../../l10n/localizations.dart';
 import '../../../providers/app_ui/app_privacy.dart';
 import 'privacy_policy_modal.dart';
 
-Future<bool> requestDiagnosticConsent(BuildContext context) async {
-  final privacy = context.maybeRead<AppPrivacyViewModel>();
-  if (privacy == null) return AppPrivacyViewModel.buildPolicy == null;
-  final granted = await privacy.requestDiagnostics(
+Future<bool> requestDiagnosticConsent(BuildContext context) {
+  final privacy = context.read<AppPrivacyViewModel>();
+  return privacy.requestDiagnostics(
     () => showAdaptiveModalDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (_) => PrivacyNoticeDialog(consent: privacy),
     ),
   );
-  return granted && context.mounted;
 }
 
 /// Startup waits for an explicit choice. A later request can be cancelled.
@@ -45,22 +43,16 @@ class _PrivacyNoticeDialogState extends State<PrivacyNoticeDialog> {
 
   Future<void> _choose(bool allow) async {
     if (_saving) return;
-    setState(() {
-      _saving = true;
-      _saveFailed = false;
-    });
-    try {
-      await widget.consent.save(allow);
-    } on Exception {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _saveFailed = true;
-        });
-      }
+    setState(() => _saving = true);
+    final saved = await widget.consent.save(allow);
+    if (!mounted) return;
+    if (!saved) {
+      setState(() {
+        _saving = false;
+        _saveFailed = true;
+      });
       return;
     }
-    if (!mounted) return;
     if (widget.onFirstChoice case final complete?) {
       complete();
     } else {

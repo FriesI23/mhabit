@@ -836,7 +836,6 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "Конфиденциальность",
     "appAbout_privacyTile_subTitleText": "Ознакомьтесь с политикой конфиденциальности в этом приложении",
-    "privacyNotice_settings": "Ознакомьтесь с политикой конфиденциальности в этом приложении",
     "appAbout_donateTile_titleText": "Пожертвовать",
     "appAbout_donateTile_subTitleText": "Я индивидуальный разработчик. Если вам нравится это приложение, купите мне ☕.",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

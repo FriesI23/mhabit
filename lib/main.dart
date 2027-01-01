@@ -52,7 +52,15 @@ Future<void> main() async {
   // Load standard date data before eo to support DateFormat without a locale.
   await initializeDateFormatting();
   final hasPolicy = AppPrivacyViewModel.buildPolicy != null;
-  final allowsDiagnostics = !hasPolicy || await _requestPrivacyConsent();
+  var allowsDiagnostics = true;
+  if (hasPolicy) {
+    final privacy = AppPrivacyViewModel();
+    allowsDiagnostics = await AppEntry.requestPrivacyConsent(
+      consent: privacy,
+      showNotice: runApp,
+    );
+    privacy.dispose();
+  }
   await loadLinuxBundledFont();
   await AppLoggerMananger(
     // For channels with a policy, wait for the explicit log switch in the profile.
@@ -75,18 +83,6 @@ Future<void> main() async {
     await _runAppWithNativeTitleBar();
   } else {
     runApp(const AppEntry());
-  }
-}
-
-Future<bool> _requestPrivacyConsent() async {
-  final privacy = AppPrivacyViewModel();
-  try {
-    return await AppEntry.requestPrivacyConsent(
-      consent: privacy,
-      showNotice: runApp,
-    );
-  } finally {
-    privacy.dispose();
   }
 }
 

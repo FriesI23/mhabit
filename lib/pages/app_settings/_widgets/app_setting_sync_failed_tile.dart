@@ -31,7 +31,6 @@ import '../../../providers/workflow/app_sync.dart';
 import '../../../utils/app_path_provider.dart';
 import '../../../utils/xshare.dart';
 import '../../../widgets/widgets.dart';
-import '../../common/widgets.dart' show requestDiagnosticConsent;
 
 class AppSettingSyncFailedTile extends StatefulWidget {
   const AppSettingSyncFailedTile({super.key});
@@ -53,18 +52,15 @@ class _AppSettingSyncFailedTile extends State<AppSettingSyncFailedTile>
     if (sessionId == null) return;
 
     Future<void> doSave(String sessionId) async {
-      if (!mounted || !await requestDiagnosticConsent(context)) return;
+      if (!mounted) return;
       final path = await AppPathProvider().getSyncFailedLogFilePath(sessionId);
       final exists = await File(path).exists();
       if (!mounted) return;
       if (!exists) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              L10n.of(context)!.appSync_exportAllLogsTile_subtitleText('true'),
-            ),
-          ),
-        );
+        final message = L10n.of(context)!
+            .appSync_exportAllLogsTile_subtitleText('true');
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
         return;
       }
       final result = await trySaveFiles(

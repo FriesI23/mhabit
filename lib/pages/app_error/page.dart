@@ -40,7 +40,14 @@ class AppErrorPage extends StatelessWidget {
     this.showCloseBtn = true,
   });
 
-  void onPressFAB(BuildContext context) async {
+  Future<String> _buildReport(AppPrivacyViewModel? privacy) async {
+    // Startup errors can occur before the profile is available.
+    if (!(privacy?.allowsDiagnostics ??
+        AppPrivacyViewModel.buildPolicy == null)) {
+      final info = await AppInfo().generateAppDebugInfo(includeDetails: false);
+      return '$info\n${details.exception.runtimeType}\n'
+          'Crash date: ${AppClock().now()}\n${details.stack}';
+    }
     final sb = StringBuffer();
 
     void writeDivider({int flag = 0}) {
@@ -53,22 +60,11 @@ class AppErrorPage extends StatelessWidget {
       sb.writeln('─' * 53);
     }
 
-    // Profile and database errors can occur before the app providers exist.
-    final privacy = context.maybeRead<AppPrivacyViewModel>();
-    final includeDetails =
-        privacy?.allowsDiagnostics ?? AppPrivacyViewModel.buildPolicy == null;
     sb.writeln(
-      await AppInfo().generateAppDebugInfo(
-        includeDetails: includeDetails,
-        distribution: privacy?.distribution,
-      ),
+      await AppInfo().generateAppDebugInfo(distribution: privacy?.distribution),
     );
     writeDivider(flag: 1);
-    sb.writeln(
-      includeDetails
-          ? details.exception.toString()
-          : details.exception.runtimeType,
-    );
+    sb.writeln(details.exception.toString());
     sb.writeln("Crash date: ${AppClock().now()}");
     writeDivider();
     sb.write(details.stack.toString());
@@ -76,30 +72,33 @@ class AppErrorPage extends StatelessWidget {
 
     sb.writeln();
 
-    if (includeDetails) {
-      writeDivider(flag: 1);
-      sb.writeln("Last $lastLogLines logs");
-      writeDivider();
-      final file = File(await AppPathProvider().getAppDebugLogFilePath());
-      sb.writeAll(
-        await file
-            .exists()
-            .then(
-              (value) =>
-                  value ? file.readAsLines() : Future.value(const <String>[]),
-            )
-            .then(
-              (value) => value.length <= lastLogLines
-                  ? value
-                  : value.sublist(value.length - lastLogLines),
-            ),
-        '\n',
-      );
-      sb.writeln();
-      writeDivider(flag: 2);
-    }
+    writeDivider(flag: 1);
+    sb.writeln("Last $lastLogLines logs");
+    writeDivider();
+    final file = File(await AppPathProvider().getAppDebugLogFilePath());
+    sb.writeAll(
+      await file
+          .exists()
+          .then(
+            (value) =>
+                value ? file.readAsLines() : Future.value(const <String>[]),
+          )
+          .then(
+            (value) => value.length <= lastLogLines
+                ? value
+                : value.sublist(value.length - lastLogLines),
+          ),
+      '\n',
+    );
+    sb.writeln();
+    writeDivider(flag: 2);
 
-    Clipboard.setData(ClipboardData(text: sb.toString())).then((value) {
+    return sb.toString();
+  }
+
+  void onPressFAB(BuildContext context) async {
+    final report = await _buildReport(context.maybeRead<AppPrivacyViewModel>());
+    Clipboard.setData(ClipboardData(text: report)).then((value) {
       if (!context.mounted) return;
       final snackBar = buildSnackBarWithDismiss(
         context,

@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit/common/consts.dart';
@@ -11,7 +12,9 @@ import 'package:mhabit/entries/app/entry.dart';
 import 'package:mhabit/l10n/localizations.dart';
 import 'package:mhabit/models/app_adaptive_style_mode.dart';
 import 'package:mhabit/pages/app_about/widgets.dart';
+import 'package:mhabit/pages/app_debugger/page.dart';
 import 'package:mhabit/pages/common/widgets.dart';
+import 'package:mhabit/providers/app_ui/app_debugger.dart';
 import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/providers/workflow/app_support.dart';
 import 'package:mhabit/storage/profile/handlers.dart';
@@ -61,6 +64,7 @@ Widget _host(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  tearDown(() => rootBundle.evict('PRIVACY.md'));
 
   test('only the Android vivo build prompts at startup', () async {
     for (final distribution in AppDistribution.values) {
@@ -89,9 +93,8 @@ void main() {
       );
       addTearDown(privacy.dispose);
       final support = AppSupportOwner(
-        initialDistribution: privacy.distribution,
         onDistributionChanged: privacy.setDebugDistribution,
-      );
+      )..setDistribution(privacy.distribution);
       addTearDown(support.dispose);
       await AppEntry.requestPrivacyConsent(
         consent: privacy,
@@ -121,7 +124,6 @@ void main() {
   );
 
   testWidgets('startup uses the saved appearance and language', (tester) async {
-    SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await AdaptiveStyleOverrideProfileHandler(prefs)
         .set(AppAdaptiveStyleMode.apple);
@@ -244,33 +246,32 @@ void main() {
   });
 
   testWidgets(
-    'a cancelled request has no effect, approval resumes only the initial action',
+    'debug sharing waits for consent and resumes only the initial action',
     (tester) async {
       final consent = await _loadVivo();
       await consent.save(false);
+      final debugger = AppDebuggerViewModel(privacy: consent);
+      addTearDown(debugger.dispose);
+      final bundle = Completer<String>();
       var actions = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: appSupportedLocales,
-          home: ChangeNotifierProvider.value(
-            value: consent,
-            builder: (context, _) => Scaffold(
-              body: TextButton(
-                onPressed: () async {
-                  if (await requestDiagnosticConsent(context)) {
-                    actions++;
-                  }
-                },
-                child: const Text('Export'),
-              ),
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: consent),
+            ChangeNotifierProvider.value(value: debugger),
+          ],
+          child: _host(
+            AppDebuggerPage.testOnly(
+              debugBundleBuilder: () {
+                actions++;
+                return bundle.future;
+              },
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      final action = find.text('Export');
+      final action = find.byType(FloatingActionButton);
       final l10n = L10n.of(tester.element(action))!;
       await tester.tap(action);
       await tester.pumpAndSettle();
@@ -279,9 +280,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(actions, 0);
       expect(consent.choice, false);
-      final trigger = tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Export'))
-          .onPressed!;
+      final trigger = tester.widget<FloatingActionButton>(action).onPressed!;
       trigger();
       trigger();
       await tester.pumpAndSettle();
@@ -294,6 +293,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PrivacyNoticeDialog), findsNothing);
       expect(actions, 2);
+      await tester.pumpWidget(const SizedBox());
+      bundle.complete('unused');
+      await tester.pump();
     },
   );
 
@@ -329,9 +331,7 @@ void main() {
     ) async {
       final consent = await _loadVivo();
       final prompt = Completer<void>();
-      var started = false;
       Uri? opened;
-      final startup = prompt.future.then((_) => started = true);
       await tester.pumpWidget(
         _host(
           PrivacyNoticeDialog(
@@ -348,12 +348,10 @@ void main() {
       final l10n = L10n.of(tester.element(find.byType(PrivacyNoticeDialog)))!;
       expect(find.text(l10n.appAbout_privacyTile_titleText), findsOneWidget);
       expect(find.text(l10n.privacyNotice_summary), findsOneWidget);
-      expect(
-        accept
-            ? find.text(l10n.privacyNotice_accept)
-            : find.text(l10n.privacyNotice_decline),
-        findsOneWidget,
+      final action = find.text(
+        accept ? l10n.privacyNotice_accept : l10n.privacyNotice_decline,
       );
+      expect(action, findsOneWidget);
       final dialog = tester.widget<AdaptiveDialog>(find.byType(AdaptiveDialog));
       expect(
         dialog.actions.any((a) => a.isDefaultAction || a.isDestructiveAction),
@@ -361,7 +359,7 @@ void main() {
       );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(started, isFalse);
+      expect(prompt.isCompleted, isFalse);
       expect(consent.choice, isNull);
       expect(opened, isNull);
       await tester.tap(find.text(l10n.privacyNotice_policy));
@@ -381,15 +379,10 @@ void main() {
       expect(opened?.host, 'swsdl.vivo.com.cn');
       expect(opened?.path, endsWith('29251e4aad274aa182d5691167ff43d0.html'));
       expect(consent.choice, isNull);
-      expect(started, isFalse);
-      await tester.tap(
-        find.text(
-          accept ? l10n.privacyNotice_accept : l10n.privacyNotice_decline,
-        ),
-      );
+      expect(prompt.isCompleted, isFalse);
+      await tester.tap(action);
       await tester.pumpAndSettle();
-      await startup;
-      expect(started, isTrue);
+      expect(prompt.isCompleted, isTrue);
       expect(consent.allowsDiagnostics, accept);
       final next = _vivo();
       await AppEntry.requestPrivacyConsent(
@@ -496,14 +489,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fail'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.privacyNotice_linkFailed), findsOneWidget);
+    expect(find.text(l10n.common_loadError_text), findsOneWidget);
     expect(find.text(consent.policy.toString()), findsOneWidget);
     expect(find.text(l10n.privacyNotice_summary), findsOneWidget);
     expect(consent.choice, isTrue);
     await tester.tap(find.text(l10n.common_loadError_retryText));
     await tester.pumpAndSettle();
     expect(find.text('Fail'), findsOneWidget);
-    expect(find.text(l10n.privacyNotice_linkFailed), findsNothing);
+    expect(find.text(l10n.common_loadError_text), findsNothing);
     await tester.tap(find.text('Fail'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.privacyNotice_revoke));
@@ -565,7 +558,6 @@ void main() {
       await tester.pumpAndSettle();
       final tile = find.byType(AppAboutPrivacyTile);
       final l10n = L10n.of(tester.element(tile))!;
-      expect(find.text(l10n.privacyNotice_settings), findsOneWidget);
       await tester.tap(tile);
       await tester.pumpAndSettle();
       expect(find.byType(PrivacyNoticeDialog), findsOneWidget);
@@ -573,10 +565,13 @@ void main() {
       await tester.pumpAndSettle();
       privacy.setDebugDistribution(AppDistribution.googlePlay);
       await tester.pumpAndSettle();
-      expect(find.text(l10n.appAbout_privacyTile_subTitleText), findsOneWidget);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThematicMarkdownBlock), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       privacy.setDebugDistribution(AppDistribution.vivo);
       await tester.pumpAndSettle();
-      expect(find.text(l10n.privacyNotice_settings), findsOneWidget);
       expect(privacy.choice, isFalse);
     },
   );

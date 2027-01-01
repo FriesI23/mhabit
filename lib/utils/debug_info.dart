@@ -28,27 +28,25 @@ String buildDebugLogFilePath(String dirPath) =>
 String buildDebugInfoFilePath(String dirPath) =>
     path.join(dirPath, debuggerInfoFileName);
 
-Future<String> generateZippedDebugInfo({
-  required bool includeDetails,
-  AppDistribution? distribution,
+Future<String> generateDebugInfoFile({
+  required AppDistribution distribution,
+  required bool zip,
 }) async {
   final pathProvider = AppPathProvider();
-  final debugLogFile = File(await pathProvider.getAppDebugLogFilePath());
   final debugInfoFile = await File(await pathProvider.getAppDebugInfoFilePath())
       .writeAsString(
-        await AppInfo().generateAppDebugInfo(
-          includeDetails: includeDetails,
-          distribution: distribution,
-        ),
+        await AppInfo().generateAppDebugInfo(distribution: distribution),
         mode: FileMode.writeOnly,
       );
+  if (!zip) return debugInfoFile.path;
+
+  final debugLogFile = File(await pathProvider.getAppDebugLogFilePath());
   final zipPath = path.join(path.dirname(debugInfoFile.path), debuggerZipFile);
   final encoder = ZipFileEncoder()..create(zipPath);
   await Future.wait([
-    if (includeDetails)
-      debugLogFile.exists().then(
-        (value) => value ? encoder.addFile(debugLogFile) : null,
-      ),
+    debugLogFile.exists().then(
+      (value) => value ? encoder.addFile(debugLogFile) : null,
+    ),
     encoder.addFile(debugInfoFile),
   ]).then((_) => encoder.close());
   return zipPath;

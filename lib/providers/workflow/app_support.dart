@@ -102,10 +102,8 @@ class AppSupportOwner extends ChangeNotifier
     ProfileViewModel? profile,
     DateTime Function()? now,
     Future<AboutInfo> Function()? loadInfo,
-    AppDistribution? initialDistribution,
     this._onDistributionChanged,
-  }) : _distribution = initialDistribution ?? defaultAppDistribution,
-       _now = now ?? AppClock().now,
+  }) : _now = now ?? AppClock().now,
        _loadInfo = loadInfo ?? loadAboutInfo {
     if (profile != null) updateProfile(profile);
   }
@@ -117,7 +115,7 @@ class AppSupportOwner extends ChangeNotifier
   final DateTime Function() _now;
   final Future<AboutInfo> Function() _loadInfo;
   final ValueChanged<AppDistribution>? _onDistributionChanged;
-  AppDistribution _distribution;
+  AppDistribution _distribution = defaultAppDistribution;
   Future<bool>? _initFuture;
   Future<void>? _reminderCheck;
   bool _inited = false;
@@ -158,7 +156,7 @@ class AppSupportOwner extends ChangeNotifier
   void setDistribution(AppDistribution value) {
     if (!mounted || _distribution == value) return;
     _distribution = value;
-    if (kDebugMode) _onDistributionChanged?.call(value);
+    _onDistributionChanged?.call(value);
     notifyListeners();
   }
 

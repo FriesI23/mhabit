@@ -103,7 +103,6 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onDownloadLogButtonPressed(BuildContext context) async {
-    if (!await requestDiagnosticConsent(context)) return;
     final filePath = await AppPathProvider().getAppDebugLogFilePath();
     final fileExist = await File(filePath).exists();
     if (!context.mounted) return;
@@ -137,39 +136,35 @@ class _PageState extends State<_Page> with XShare {
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 
-  Future<String> _writeDebugInfo(BuildContext context) async {
-    final debugger = context.read<AppDebuggerViewModel>();
-    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
-    final debugInfo = await debugger.buildDebugInfo();
-    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
-    return filePath;
+  Future<String?> _writeDebugInfo(
+    BuildContext context, {
+    bool zip = false,
+  }) async {
+    if (!await requestDiagnosticConsent(context) || !context.mounted) {
+      return null;
+    }
+    if (zip && widget.debugBundleBuilder != null) {
+      return widget.debugBundleBuilder!();
+    }
+    return context.read<AppDebuggerViewModel>().writeDebugInfo(zip: zip);
   }
 
   void _onOpenDebugButtonPressed(BuildContext context) async {
-    if (!await requestDiagnosticConsent(context)) return;
-    if (!context.mounted) return;
     final filePath = await _writeDebugInfo(context);
-    if (!mounted) return;
+    if (filePath == null || !mounted) return;
     OpenFile.open(filePath, type: "text/plain");
   }
 
   void _onSaveDebugButtonPressed(BuildContext context) async {
-    if (!await requestDiagnosticConsent(context)) return;
-    if (!context.mounted) return;
     final filePath = await _writeDebugInfo(context);
-    if (!context.mounted) return;
+    if (filePath == null || !context.mounted) return;
     final subject = L10n.of(context)?.debug_downladDebugInfo_subject;
     saveSingleFile(filePath, subject: subject);
   }
 
   void _onShareDebugZip(BuildContext context) async {
-    if (!await requestDiagnosticConsent(context)) return;
-    if (!context.mounted) return;
-    final buildBundle =
-        widget.debugBundleBuilder ??
-        context.read<AppDebuggerViewModel>().buildDebugBundle;
-    final zipFilePath = await buildBundle();
-    if (!context.mounted) return;
+    final zipFilePath = await _writeDebugInfo(context, zip: true);
+    if (zipFilePath == null || !context.mounted) return;
     final subject = L10n.of(context)
         ?.debug_downladDebugZip_subject(debuggerZipFile);
     trySaveFiles(

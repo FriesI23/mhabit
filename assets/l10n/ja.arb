@@ -851,7 +851,6 @@
     "appAbout_licenseThirdPartyTile_subtitleText": "flutter",
     "appAbout_privacyTile_titleText": "プライバシー",
     "appAbout_privacyTile_subTitleText": "このアプリのプライバシーポリシーにアクセスする",
-    "privacyNotice_settings": "このアプリのプライバシーポリシーにアクセスする",
     "appAbout_donateTile_titleText": "寄付",
     "appAbout_donateTile_subTitleText": "私は個人の開発者です。もしこのアプリを気に入っていただけたら、コーヒーを一杯ご馳走してください ☕",
     "appAbout_donateTile_ways": "@paypal,@buyMeACoffee,@alipay,@wechatPay,@cryptoCurrencyAll",

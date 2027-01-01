@@ -1597,13 +1597,7 @@ class L10nZh extends L10n {
   String get privacyNotice_revokeHint => '撤回后将停止收集诊断日志，不影响打卡。';
 
   @override
-  String get privacyNotice_settings => '隐私政策与授权管理';
-
-  @override
   String get privacyNotice_saveFailed => '保存失败，请重试。';
-
-  @override
-  String get privacyNotice_linkFailed => '隐私政策加载失败，请重试或复制下方链接。';
 
   @override
   String get appAbout_donateTile_titleText => '捐赠';

@@ -57,7 +57,6 @@ class _PrivacyPolicyModalState extends State<PrivacyPolicyModal> {
   }
 
   Future<void> _withdrawConsent() async {
-    if (_saving || ModalRoute.of(context)?.isCurrent != true) return;
     final l10n = L10n.of(context)!;
     final confirmed = await showAdaptiveConfirmDialog(
       context: context,
@@ -66,23 +65,16 @@ class _PrivacyPolicyModalState extends State<PrivacyPolicyModal> {
       isDestructiveAction: true,
     );
     if (!mounted || confirmed != true) return;
-    setState(() {
-      _saving = true;
-      _saveFailed = false;
-    });
-    try {
-      await widget.consent.save(false);
-    } on Exception {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _saveFailed = true;
-        });
-      }
-      return;
-    }
-    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+    setState(() => _saving = true);
+    final saved = await widget.consent.save(false);
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (saved) {
       Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _saving = false;
+        _saveFailed = true;
+      });
     }
   }
 
@@ -108,7 +100,7 @@ class _PrivacyPolicyModalState extends State<PrivacyPolicyModal> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.privacyNotice_linkFailed),
+                Text(l10n.common_loadError_text),
                 PrivacyPolicyButton(
                   label: l10n.common_loadError_retryText,
                   onPressed: () => setState(() => _loadFailed = false),

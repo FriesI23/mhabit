@@ -2662,23 +2662,11 @@ abstract class L10n {
   /// **'The app will stop collecting diagnostic logs. You can still check in.'**
   String get privacyNotice_revokeHint;
 
-  /// No description provided for @privacyNotice_settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy policy and consent'**
-  String get privacyNotice_settings;
-
   /// No description provided for @privacyNotice_saveFailed.
   ///
   /// In en, this message translates to:
   /// **'Couldn’t save your choice. Try again.'**
   String get privacyNotice_saveFailed;
-
-  /// No description provided for @privacyNotice_linkFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn’t load the policy. Try again or copy the link below.'**
-  String get privacyNotice_linkFailed;
 
   /// No description provided for @appAbout_donateTile_titleText.
   ///

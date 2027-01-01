@@ -155,14 +155,21 @@ class AppInfo implements AsyncInitialization {
 
   bool shouldHideDonate() => false;
 
-  /// File logging may request a smaller report, even with consent.
   Future<String> generateAppDebugInfo({
-    required bool includeDetails,
+    bool includeDetails = true,
     AppDistribution? distribution,
-  }) => _AppDebugInfoBuilder().build(
-    includeDeviceInfo: includeDetails,
-    distribution: distribution ?? defaultAppDistribution,
-  );
+  }) async {
+    if (includeDetails) {
+      return _AppDebugInfoBuilder().build(
+        distribution ?? defaultAppDistribution,
+      );
+    }
+    final package = await PackageInfo.fromPlatform();
+    return 'Version: ${package.version}+${package.buildNumber}\n'
+        'OperatingSystem: ${Platform.operatingSystem}\n'
+        'Flavor: $appFlavor\n'
+        'DefaultAppDistribution: ${defaultAppDistribution.value}';
+  }
 }
 
 final class _AppDebugInfoBuilder {
@@ -224,27 +231,17 @@ final class _AppDebugInfoBuilder {
     );
   }
 
-  Future<String> build({
-    required bool includeDeviceInfo,
-    required AppDistribution distribution,
-  }) async {
+  Future<String> build(AppDistribution distribution) async {
     final StringBuffer buffer = StringBuffer();
     buffer.writeln();
     buffer.writeln("┌──────────────── Debug Info: Started ────────────────");
     buffer.writeln("│");
-    if (includeDeviceInfo) {
-      buffer.writeln("├─ Device Info: ──────────────────────────────────────");
-      await _buildDeviceInfo(buffer, intent: 4);
-      buffer.writeln("├─ Device Info Ended ─────────────────────────────────");
-    }
+    buffer.writeln("├─ Device Info: ──────────────────────────────────────");
+    await _buildDeviceInfo(buffer, intent: 4);
+    buffer.writeln("├─ Device Info Ended ─────────────────────────────────");
     buffer.writeln("│");
     buffer.writeln("├─ Package Info: ─────────────────────────────────────");
-    if (includeDeviceInfo) {
-      await _buildPackageInfo(buffer, intent: 4);
-    } else {
-      final package = await PackageInfo.fromPlatform();
-      buffer.writeln('    Version: ${package.version}+${package.buildNumber}');
-    }
+    await _buildPackageInfo(buffer, intent: 4);
     buffer.writeln(
       "    BuildMode: debug=$kDebugMode, profile=$kProfileMode, "
       "release=$kReleaseMode | isWeb=$kIsWeb",
@@ -261,11 +258,9 @@ final class _AppDebugInfoBuilder {
     }
     buffer.writeln("├─ Package Info Ended ────────────────────────────────");
     buffer.writeln("│");
-    if (includeDeviceInfo) {
-      buffer.writeln("├─ Path Info: ────────────────────────────────────────");
-      await _buildPathInfo(buffer, intent: 4);
-      buffer.writeln("├─ Path Info Ended ───────────────────────────────────");
-    }
+    buffer.writeln("├─ Path Info: ────────────────────────────────────────");
+    await _buildPathInfo(buffer, intent: 4);
+    buffer.writeln("├─ Path Info Ended ───────────────────────────────────");
     buffer.writeln("└────────────────── Debug Info: Ended ────────────────");
     return buffer.toString();
   }
