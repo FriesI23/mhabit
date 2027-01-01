@@ -169,6 +169,75 @@ void main() {
         '   ',
       ]);
     });
+
+    test('preserves notes on days that Loop did not mark as done', () {
+      final importer = LoopCsvImporter.fromZipBytes(
+        _buildLoopZip({
+          'Habits.csv':
+              '$header'
+              '001,Read,YES_NO,,,1,7,#FF8F00,,,,false\n',
+          '001 Read/Checkmarks.csv':
+              'Date,Value,Notes\n'
+              '2025-01-25,YES_MANUAL,done\n'
+              '2025-01-24,YES_AUTO,auto\n'
+              '2025-01-23,NO,too tired\n'
+              '2025-01-22,UNKNOWN,forgot\n'
+              '2025-01-21,YES_AUTO,\n'
+              '2025-01-20,NO,\n'
+              '2025-01-19,UNKNOWN,\n',
+        }),
+      );
+      final data = HabitExportData.fromJson(importer.toExportJson().single);
+      final records = data.getRecordDBCells().toList();
+
+      expect(records.map((record) => record.reason), [
+        'done',
+        'auto',
+        'too tired',
+        'forgot',
+      ]);
+      expect(records.map((record) => record.recordValue), [
+        defaultHabitDailyGoal,
+        0,
+        0,
+        0,
+      ]);
+      // WebDAV sync rejects records whose status is unknown.
+      expect(
+        records.map((record) => record.recordType),
+        everyElement(HabitRecordStatus.done.dbCode),
+      );
+    });
+
+    test('keeps a note on an unanswered "at least" day', () {
+      final importer = LoopCsvImporter.fromZipBytes(
+        _buildLoopZip({
+          'Habits.csv':
+              '$header'
+              '001,Run,NUMERICAL,,,1,1,#FF8F00,km,AT_LEAST,2,false\n',
+          '001 Run/Checkmarks.csv':
+              'Date,Value,Notes\n2025-01-25,UNKNOWN,rain\n',
+        }),
+      );
+      final data = HabitExportData.fromJson(importer.toExportJson().single);
+      final record = data.getRecordDBCells().single;
+      expect(record.reason, 'rain');
+      expect(record.recordValue, 0);
+    });
+
+    test('does not turn an unanswered "at most" day into a success', () {
+      final importer = LoopCsvImporter.fromZipBytes(
+        _buildLoopZip({
+          'Habits.csv':
+              '$header'
+              '001,Coffee,NUMERICAL,,,1,1,#FF8F00,cups,AT_MOST,2,false\n',
+          '001 Coffee/Checkmarks.csv':
+              'Date,Value,Notes\n2025-01-25,UNKNOWN,forgot to count\n',
+        }),
+      );
+      final data = HabitExportData.fromJson(importer.toExportJson().single);
+      expect(data.getRecordDBCells(), isEmpty);
+    });
   });
 
   group('LoopCsvImporter.fromZipBytes', () {
@@ -378,9 +447,12 @@ void main() {
           .toExportJson()
           .map(HabitExportData.fromJson)
           .toList();
-      expect(habits.map((habit) => habit.records.length), [0, 3, 2, 2, 1, 1]);
+      expect(habits.map((habit) => habit.records.length), [0, 3, 3, 2, 1, 1]);
       expect(habits[1].getRecordDBCells().last.reason, 'hi');
-      expect(habits[2].getRecordDBCells().last.reason, 'yes');
+      final boolRecords = habits[2].getRecordDBCells().toList();
+      expect(boolRecords[1].reason, 'yes');
+      expect(boolRecords[2].reason, 'no'); // NO day with a note
+      expect(boolRecords[2].recordValue, 0);
       expect(habits[5].name, 'Read639');
       final record = habits[5].getRecordDBCells().single;
       expect(record.recordDate, HabitDate(2026, 11, 10).epochDay);

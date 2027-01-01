@@ -436,7 +436,12 @@ class LoopCsvImporter implements ThirdPartyImporter {
 
     final result = <Map<String, dynamic>>[];
     for (final r in records) {
-      final entry = _mapRecordEntry(r.valueStr, isNumerical, dailyGoal);
+      final entry = _mapRecordEntry(
+        r.valueStr,
+        isNumerical,
+        dailyGoal,
+        hasNotes: r.notes.isNotEmpty,
+      );
       if (entry == null) continue;
 
       result.add({
@@ -453,11 +458,17 @@ class LoopCsvImporter implements ThirdPartyImporter {
   ///
   /// Returns `null` for entries that should be skipped
   /// (YES_AUTO, NO, UNKNOWN, empty).
+  ///
+  /// YES_AUTO, NO and UNKNOWN days with notes are kept as "done" records with a
+  /// zero value, i.e. not completed, because WebDAV sync rejects the unknown
+  /// status. This requires a positive [dailyGoal]: zero would count as a success
+  /// for AT_MOST habits, so their unanswered days are still skipped.
   static ({int recordType, num recordValue})? _mapRecordEntry(
     String valueStr,
     bool isNumerical,
-    num dailyGoal,
-  ) {
+    num dailyGoal, {
+    required bool hasNotes,
+  }) {
     if (isNumerical) {
       final numericValue = int.tryParse(valueStr);
       if (numericValue != null) {
@@ -468,7 +479,11 @@ class LoopCsvImporter implements ThirdPartyImporter {
     return switch (valueStr) {
       'YES_MANUAL' => (recordType: 1, recordValue: dailyGoal),
       'SKIP' => (recordType: 2, recordValue: 0),
-      _ => null, // YES_AUTO, NO, UNKNOWN — skip
+      'YES_AUTO' || 'NO' || 'UNKNOWN' when hasNotes && dailyGoal > 0 => (
+        recordType: 1,
+        recordValue: minHabitDailyGoal,
+      ),
+      _ => null, // YES_AUTO, NO, UNKNOWN without notes — skip
     };
   }
 
