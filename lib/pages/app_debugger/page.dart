@@ -95,7 +95,7 @@ class _PageState extends State<_Page> with XShare {
   void _onCollectLogsSwitcherChanged(bool newStatus) async {
     if (newStatus && !await requestDiagnosticConsent(context)) return;
     if (!mounted) return;
-    await context.read<AppDebuggerViewModel>().setCollectLogsSatus(newStatus);
+    await context.read<AppDebuggerViewModel>().setCollectLogsStatus(newStatus);
     if (!mounted) return;
     context.read<AppDebuggerViewModel>().processDebuggingNotification(
       L10n.of(context),

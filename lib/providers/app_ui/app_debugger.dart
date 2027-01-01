@@ -43,21 +43,27 @@ class AppDebuggerViewModel
   LoggingLevelProfileHandler? _loggingLevel;
   final NotificationService _notificationService;
 
-  final AppPrivacyViewModel _privacy;
+  AppPrivacyViewModel? _privacy;
   final AppLoggerMananger _logger;
 
   AppDebuggerViewModel({
     NotificationService? notificationService,
-    required this._privacy,
     AppLoggerMananger? logger,
   }) : _notificationService = notificationService ?? NotificationService(),
-       _logger = logger ?? appLog {
-    _privacy.addListener(_onPrivacyChanged);
+       _logger = logger ?? appLog;
+
+  void attachPrivacy(AppPrivacyViewModel privacy) {
+    if (identical(_privacy, privacy)) return;
+    _privacy?.removeListener(_onPrivacyChanged);
+    _privacy = privacy;
+    // Stop logging on withdrawal without waiting for the next frame.
+    privacy.addListener(_onPrivacyChanged);
+    _onPrivacyChanged();
   }
 
   @override
   void dispose() {
-    _privacy.removeListener(_onPrivacyChanged);
+    _privacy?.removeListener(_onPrivacyChanged);
     super.dispose();
   }
 
@@ -70,8 +76,9 @@ class AppDebuggerViewModel
   @override
   void updateProfile(ProfileViewModel newProfile) {
     super.updateProfile(newProfile);
-    _collectLogsSwitcher = newProfile
-        .getHandler<CollectLogswitcherProfileHandler>();
+    final switcher = newProfile.getHandler<CollectLogswitcherProfileHandler>();
+    if (identical(_collectLogsSwitcher, switcher)) return;
+    _collectLogsSwitcher = switcher;
     _loggingLevel = newProfile.getHandler<LoggingLevelProfileHandler>();
     isCollectLogs
         ? kAppLogLevel = _loggingLevel?.get() ?? kAppLogLevel
@@ -80,20 +87,22 @@ class AppDebuggerViewModel
   }
 
   bool get isCollectLogs =>
-      _privacy.allowsDiagnostics && (_collectLogsSwitcher?.get() ?? false);
+      _privacy?.allowsDiagnostics == true &&
+      _collectLogsSwitcher?.get() == true;
 
   Future<String> writeDebugInfo({required bool zip}) =>
-      generateDebugInfoFile(distribution: _privacy.distribution, zip: zip);
+      generateDebugInfoFile(distribution: _privacy!.distribution, zip: zip);
 
-  Future<void> setCollectLogsSatus(bool newStatus) async {
-    if (newStatus && !_privacy.allowsDiagnostics) return;
+  Future<void> setCollectLogsStatus(bool newStatus) async {
+    final privacy = _privacy;
+    if (privacy == null || (newStatus && !privacy.allowsDiagnostics)) return;
     if (newStatus != isCollectLogs) {
       Future<String>? appDebugInfo;
       // Avoid copying a device snapshot into a log that outlives consent.
       if (newStatus) {
         appDebugInfo = AppInfo().generateAppDebugInfo(
-          includeDetails: _privacy.policy == null,
-          distribution: _privacy.distribution,
+          includeDetails: privacy.policy == null,
+          distribution: privacy.distribution,
         );
       }
       await _collectLogsSwitcher?.set(newStatus);
@@ -124,7 +133,8 @@ class AppDebuggerViewModel
           ? AppLoggerHandlerType.debugging
           : AppLoggerHandlerType.normal,
     );
-    if (!_privacy.allowsDiagnostics && _collectLogsSwitcher?.get() == true) {
+    if (_privacy?.allowsDiagnostics != true &&
+        _collectLogsSwitcher?.get() == true) {
       unawaited(_collectLogsSwitcher?.set(false));
       processDebuggingNotification();
     }

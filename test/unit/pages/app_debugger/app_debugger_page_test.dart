@@ -46,7 +46,7 @@ Future<void> _pumpPage(
   addTearDown(tester.view.resetDevicePixelRatio);
   final privacy = AppPrivacyViewModel();
   addTearDown(privacy.dispose);
-  final viewModel = AppDebuggerViewModel(privacy: privacy);
+  final viewModel = AppDebuggerViewModel()..attachPrivacy(privacy);
   addTearDown(viewModel.dispose);
   final page = debugBundleBuilder == null
       ? const AppDebuggerPage()

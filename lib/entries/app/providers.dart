@@ -162,15 +162,16 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildAppSyncProviders() => [
-    ViewModelProxyProvider3<
+    ChangeNotifierProxyProvider4<
       ProfileViewModel,
       DBHelperViewModel,
       NotificationChannelData,
+      AppPrivacyViewModel,
       AppSyncOwner
     >(
-      create: (context) =>
-          AppSyncOwner(privacy: context.read<AppPrivacyViewModel>()),
-      update: (context, profile, helper, channel, previous) => previous
+      create: (_) => AppSyncOwner(),
+      update: (_, profile, helper, channel, privacy, previous) => previous!
+        ..attachPrivacy(privacy)
         ..updateProfile(profile)
         ..updateDBHelper(helper)
         ..setNotificationChannelData(channel),
@@ -197,17 +198,6 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildRootAdjacentSupportProviders() => [
-    ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
-      lazy: false,
-      create: (context) => AppSupportOwner(
-        onDistributionChanged: context
-            .read<AppPrivacyViewModel>()
-            .setDebugDistribution,
-      ),
-      update: (context, profile, previous) => previous
-        ..updateProfile(profile)
-        ..init(),
-    ),
     ViewModelProxyProvider<Global, AppDeveloperViewModel>(
       create: (context) =>
           AppDeveloperViewModel(global: context.read<Global>()),
@@ -233,19 +223,33 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildProfileBackedAppProviders() => [
-    ViewModelProxyProvider<ProfileViewModel, AppPrivacyViewModel>(
-      create: (_) => AppPrivacyViewModel(),
-      update: (_, profile, previous) => previous..updateProfile(profile),
+    ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
+      lazy: false,
+      create: (_) => AppSupportOwner(),
+      update: (_, profile, previous) => previous
+        ..updateProfile(profile)
+        ..init(),
     ),
     ViewModelProxyProvider2<
       ProfileViewModel,
+      AppSupportOwner,
+      AppPrivacyViewModel
+    >(
+      create: (_) => AppPrivacyViewModel(),
+      update: (_, profile, support, previous) => previous
+        ..updateProfile(profile)
+        ..setDebugDistribution(support.distribution),
+    ),
+    ViewModelProxyProvider3<
+      ProfileViewModel,
       NotificationChannelData,
+      AppPrivacyViewModel,
       AppDebuggerViewModel
     >(
       lazy: false,
-      create: (context) =>
-          AppDebuggerViewModel(privacy: context.read<AppPrivacyViewModel>()),
-      update: (context, profile, channel, previous) => previous
+      create: (_) => AppDebuggerViewModel(),
+      update: (_, profile, channel, privacy, previous) => previous
+        ..attachPrivacy(privacy)
         ..setNotificationChannelData(channel)
         ..updateProfile(profile),
     ),

@@ -157,10 +157,9 @@ class AppSyncOwner
     AppEventPageSource.appSync: {AppEventFunctionSource.syncApplied},
   };
 
-  final AppPrivacyViewModel? _privacy;
+  AppPrivacyViewModel? _privacy;
 
-  AppSyncOwner({this._privacy})
-    : _passwordStore = const _AppSyncPasswordStore() {
+  AppSyncOwner() : _passwordStore = const _AppSyncPasswordStore() {
     _appSyncTask = AppSyncTaskDispatcher(this);
     _appSyncTask.addListener(notifyListeners);
     _delayedSyncTrigger = CascadingAsyncDebouncer(
@@ -189,6 +188,13 @@ class AppSyncOwner
 
   @override
   bool get mounted => _mounted;
+
+  void attachPrivacy(AppPrivacyViewModel privacy) {
+    if (identical(_privacy, privacy)) return;
+    // An in-flight log belongs to the previous consent only.
+    _appSyncTask.task?.stopRecordSyncLog();
+    _privacy = privacy;
+  }
 
   @override
   void updateProfile(ProfileViewModel newProfile) {

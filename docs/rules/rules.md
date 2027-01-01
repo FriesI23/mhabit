@@ -267,6 +267,9 @@ not require Docker.
   Reuse `ProfileHandlerLoadedMixin` or `DBHelperLoadedMixin` when the owner
   actually uses those dependencies; do not add unused mixins or parallel
   lifecycle interfaces merely for structural similarity.
+- Keep existing mixin and interface method names such as `updateProfile` and
+  `updateAppEvent`. For new proxy bindings, prefer `attachX` for a dependency
+  the owner retains (e.g. `attachNotifyConfig`) and `setX` for a value.
 - App-scoped UI preferences are typically profile-backed view models under
   `lib/providers/app_ui/`.
 - Workflow-side mutable behavior belongs under `lib/providers/workflow/`.

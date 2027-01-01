@@ -16,7 +16,6 @@ import 'package:mhabit/pages/app_debugger/page.dart';
 import 'package:mhabit/pages/common/widgets.dart';
 import 'package:mhabit/providers/app_ui/app_debugger.dart';
 import 'package:mhabit/providers/app_ui/app_privacy.dart';
-import 'package:mhabit/providers/workflow/app_support.dart';
 import 'package:mhabit/storage/profile/handlers.dart';
 import 'package:mhabit/storage/profile_provider.dart';
 import 'package:mhabit/theme/color.dart';
@@ -92,24 +91,20 @@ void main() {
         isAndroid: true,
       );
       addTearDown(privacy.dispose);
-      final support = AppSupportOwner(
-        onDistributionChanged: privacy.setDebugDistribution,
-      )..setDistribution(privacy.distribution);
-      addTearDown(support.dispose);
       await AppEntry.requestPrivacyConsent(
         consent: privacy,
         showNotice: (_) => fail('unexpected launch prompt'),
       );
-      support.setDistribution(AppDistribution.vivo);
+      privacy.setDebugDistribution(AppDistribution.vivo);
       expect(privacy.policy, installed.policy);
       expect(privacy.choice, isNull);
       expect(privacy.allowsDiagnostics, isFalse);
       await privacy.save(true);
-      support.setDistribution(AppDistribution.googlePlay);
+      privacy.setDebugDistribution(AppDistribution.googlePlay);
       expect(privacy.policy, isNull);
       expect(privacy.choice, isNull);
       expect(privacy.allowsDiagnostics, isTrue);
-      support.setDistribution(AppDistribution.vivo);
+      privacy.setDebugDistribution(AppDistribution.vivo);
       expect(privacy.choice, isTrue);
       await privacy.resetForNextLaunch();
       expect(privacy.choice, isNull);
@@ -250,7 +245,7 @@ void main() {
     (tester) async {
       final consent = await _loadVivo();
       await consent.save(false);
-      final debugger = AppDebuggerViewModel(privacy: consent);
+      final debugger = AppDebuggerViewModel()..attachPrivacy(consent);
       addTearDown(debugger.dispose);
       final bundle = Completer<String>();
       var actions = 0;

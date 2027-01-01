@@ -113,11 +113,10 @@ void main() {
       await privacy.save(true);
       final service = _FakeNotificationService();
       final logger = _TestLogger();
-      final owner = AppDebuggerViewModel(
-        logger: logger,
-        notificationService: service,
-        privacy: privacy,
-      )..updateProfile(profile);
+      final owner =
+          AppDebuggerViewModel(logger: logger, notificationService: service)
+            ..attachPrivacy(privacy)
+            ..updateProfile(profile);
       addTearDown(owner.dispose);
       expect(owner.isCollectLogs, isTrue);
       expect(logger.active, AppLoggerHandlerType.debugging);
@@ -125,7 +124,7 @@ void main() {
       expect(owner.isCollectLogs, isFalse);
       expect(service.cancelledId, isNotNull);
       expect(logger.active, AppLoggerHandlerType.normal);
-      await owner.setCollectLogsSatus(true);
+      await owner.setCollectLogsStatus(true);
       expect(owner.isCollectLogs, isFalse);
       privacy.updateProfile(profile);
       await privacy.save(true);
@@ -133,17 +132,53 @@ void main() {
     },
   );
 
+  test('debugger listens only to the current privacy model', () async {
+    SharedPreferences.setMockInitialValues({'collectLogsSwitcher': true});
+    final profile = ProfileViewModel([CollectLogswitcherProfileHandler.new]);
+    addTearDown(profile.dispose);
+    await profile.init();
+    AppPrivacyViewModel newPrivacy() {
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.googlePlay,
+        isAndroid: true,
+      );
+      addTearDown(privacy.dispose);
+      return privacy;
+    }
+
+    final previous = newPrivacy();
+    final current = newPrivacy();
+    final logger = _TestLogger();
+    final owner =
+        AppDebuggerViewModel(
+            logger: logger,
+            notificationService: _FakeNotificationService(),
+          )
+          ..attachPrivacy(previous)
+          ..updateProfile(profile)
+          ..attachPrivacy(current)
+          ..attachPrivacy(current);
+    addTearDown(owner.dispose);
+    var updates = 0;
+    owner.addListener(() => updates++);
+    previous.setDebugDistribution(AppDistribution.vivo);
+    expect(updates, 0);
+    expect(owner.isCollectLogs, isTrue);
+    current.setDebugDistribution(AppDistribution.github);
+    expect(updates, 1);
+    current.setDebugDistribution(AppDistribution.vivo);
+    expect(updates, 2);
+    expect(logger.active, AppLoggerHandlerType.normal);
+    expect(owner.isCollectLogs, isFalse);
+  });
+
   group('AppDebuggerViewModel notification routing', () {
     test(
       'showDemoNotification routes through debug notification channel',
       () async {
         final service = _FakeNotificationService();
-        final privacy = AppPrivacyViewModel();
-        addTearDown(privacy.dispose);
-        final viewModel = AppDebuggerViewModel(
-          privacy: privacy,
-          notificationService: service,
-        )..setNotificationChannelData(NotificationChannelData());
+        final viewModel = AppDebuggerViewModel(notificationService: service)
+          ..setNotificationChannelData(NotificationChannelData());
 
         await viewModel.showDemoNotification(
           at: DateTime.utc(2026, 5, 26, 12, 34, 56),
@@ -167,12 +202,7 @@ void main() {
           ..pendingRequests = const [
             PendingNotificationRequest(1, 'title', 'body', 'payload'),
           ];
-        final privacy = AppPrivacyViewModel();
-        addTearDown(privacy.dispose);
-        final viewModel = AppDebuggerViewModel(
-          privacy: privacy,
-          notificationService: service,
-        );
+        final viewModel = AppDebuggerViewModel(notificationService: service);
 
         final result = await viewModel.loadPendingNotificationRequests();
 
