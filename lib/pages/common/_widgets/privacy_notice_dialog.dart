@@ -4,32 +4,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 
+import '../../../extensions/context_extensions.dart';
 import '../../../l10n/localizations.dart';
-import '../../../storage/privacy_consent.dart';
+import '../../../providers/app_ui/app_privacy.dart';
 import 'privacy_policy_modal.dart';
 
-/// Do not replay extra taps while the original action is awaiting consent.
-Future<bool> requestDiagnosticConsent(
-  BuildContext context, {
-  PrivacyConsent? consent,
-}) async {
-  final privacy = consent ?? appPrivacy;
-  if (privacy.allowsDiagnostics) return true;
-  if (_requestPending) return false;
-  _requestPending = true;
-  try {
-    final granted = await showAdaptiveModalDialog<bool>(
+Future<bool> requestDiagnosticConsent(BuildContext context) async {
+  final privacy = context.maybeRead<AppPrivacyViewModel>();
+  if (privacy == null) return AppPrivacyViewModel.buildPolicy == null;
+  final granted = await privacy.requestDiagnostics(
+    () => showAdaptiveModalDialog<bool>(
       context: context,
       barrierDismissible: true,
       builder: (_) => PrivacyNoticeDialog(consent: privacy),
-    );
-    return granted == true && privacy.allowsDiagnostics && context.mounted;
-  } finally {
-    _requestPending = false;
-  }
+    ),
+  );
+  return granted && context.mounted;
 }
-
-bool _requestPending = false;
 
 /// Startup waits for an explicit choice. A later request can be cancelled.
 class PrivacyNoticeDialog extends StatefulWidget {
@@ -40,7 +31,7 @@ class PrivacyNoticeDialog extends StatefulWidget {
     this.policyViewBuilder,
   });
 
-  final PrivacyConsent consent;
+  final AppPrivacyViewModel consent;
   final VoidCallback? onFirstChoice;
   final PrivacyPolicyViewBuilder? policyViewBuilder;
 

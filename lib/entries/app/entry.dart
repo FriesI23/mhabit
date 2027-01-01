@@ -57,6 +57,7 @@ import '../../providers/app_ui/app_debugger.dart';
 import '../../providers/app_ui/app_developer.dart';
 import '../../providers/app_ui/app_language.dart';
 import '../../providers/app_ui/app_launch_entry.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/support/animation_scale_sync.dart';
 import '../../providers/workflow/app_reminder.dart';
@@ -75,7 +76,6 @@ import '../../routes/helpers/habit_edit_helper.dart';
 import '../../routes/helpers/habits_status_changer_helper.dart';
 import '../../routes/navigator_helpers.dart' show GoRouterNavigationState;
 import '../../storage/db_helper_builder.dart';
-import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_builder.dart';
 import '../../storage/profile_provider.dart';
@@ -91,12 +91,22 @@ import 'navigation_destination.dart';
 import 'providers.dart';
 import 'shell.dart';
 
+typedef _StartupAppearance = ({
+  ThemeMode themeMode,
+  AdaptiveStyle? adaptiveStyleOverride,
+  Locale? language,
+  AppThemeColor themeColor,
+  Color mainColor,
+});
+
 /// Note: [AppProviders] are use to build providers that need to be initialized
 /// in [MaterialApp]. An important to note that, e.g., [Localizations] are
 /// initialized within MaterialApp. Some feature that depend on these inherited
 /// widgets can be initialized in [AppPostInit].
 class AppEntry extends StatelessWidget {
-  static const _appearanceHandlers = <ProfileHandlerBuilder>[
+  // Only these preferences are needed before the full app starts.
+  static const _startupHandlers = <ProfileHandlerBuilder>[
+    PrivacyConsentProfileHandler.new,
     AdaptiveStyleOverrideProfileHandler.new,
     AppLanguageProfileHanlder.new,
     AppThemeTypeProfileHandler.new,
@@ -105,7 +115,7 @@ class AppEntry extends StatelessWidget {
   ];
 
   static const _profileHandlers = <ProfileHandlerBuilder>[
-    ..._appearanceHandlers,
+    ..._startupHandlers,
     AppReminderProfileHandler.new,
     CompactUISwitcherProfileHandler.new,
     DisplaySortModeProfileHandler.new,
@@ -138,12 +148,60 @@ class AppEntry extends StatelessWidget {
 
   const AppEntry({super.key});
 
-  /// Read only the display settings needed by the notice and its policy route.
-  /// The full app, including device services, starts after an explicit choice.
-  static Future<Widget> buildPrivacyNotice({
-    required PrivacyConsent consent,
-    required VoidCallback onFirstChoice,
+  /// The startup profile lives only until the first choice. The full app
+  /// reads the same handlers through its regular provider tree.
+  static Future<bool> requestPrivacyConsent({
+    required void Function(Widget) showNotice,
+    required AppPrivacyViewModel consent,
   }) async {
+    if (consent.policy == null) return true;
+    final profile = ProfileViewModel(_startupHandlers);
+    try {
+      // The user can still decline if preferences are unavailable.
+      final loaded = await profile.init().onError<Object>((_, _) => false);
+      if (loaded) consent.updateProfile(profile);
+      if (consent.needsChoice) {
+        final choice = Completer<void>();
+        showNotice(
+          _buildPrivacyNotice(
+            consent: consent,
+            appearance: _loadAppearance(profile),
+            onFirstChoice: choice.complete,
+          ),
+        );
+        await choice.future;
+      }
+      return consent.allowsDiagnostics;
+    } finally {
+      profile.dispose();
+    }
+  }
+
+  static _StartupAppearance? _loadAppearance(ProfileViewModel profile) {
+    if (!profile.inited) return null;
+    final theme = AppThemeViewModel();
+    try {
+      theme.updateProfile(profile);
+      return (
+        themeMode: transToMaterialThemeType(theme.themeType),
+        adaptiveStyleOverride: theme.adaptiveStyleOverride,
+        language: profile.getHandler<AppLanguageProfileHanlder>()?.get(),
+        themeColor: theme.themeColor,
+        mainColor: theme.mainColor,
+      );
+    } catch (_) {
+      // Invalid display settings must not prevent the user from choosing.
+      return null;
+    } finally {
+      theme.dispose();
+    }
+  }
+
+  static Widget _buildPrivacyNotice({
+    required AppPrivacyViewModel consent,
+    required _StartupAppearance? appearance,
+    required VoidCallback onFirstChoice,
+  }) {
     final notice = Scaffold(
       body: SafeArea(
         child: PrivacyNoticeDialog(
@@ -152,37 +210,26 @@ class AppEntry extends StatelessWidget {
         ),
       ),
     );
-    final profile = ProfileViewModel(_appearanceHandlers);
-    final theme = AppThemeViewModel();
-    try {
-      await profile.init();
-      theme.updateProfile(profile);
-      final color = theme.themeColor;
-      final mainColor = theme.mainColor;
-      return AppRootView(
-        themeMode: transToMaterialThemeType(theme.themeType),
-        adaptiveStyleOverride: theme.adaptiveStyleOverride,
-        language: profile.getHandler<AppLanguageProfileHanlder>()?.get(),
-        lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
-          themeColor: color,
-          themeMainColor: mainColor,
-        ),
-        darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
-          themeColor: color,
-          themeMainColor: mainColor,
-        ),
-        child: notice,
-      );
-    } catch (_) {
-      // Invalid display settings must not prevent the user from choosing.
+    if (appearance == null) {
       return AppRootView.withDefault(
         darkThemeBuilder: (_) => ThemeData.dark(),
         child: notice,
       );
-    } finally {
-      theme.dispose();
-      profile.dispose();
     }
+    return AppRootView(
+      themeMode: appearance.themeMode,
+      adaptiveStyleOverride: appearance.adaptiveStyleOverride,
+      language: appearance.language,
+      lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
+        themeColor: appearance.themeColor,
+        themeMainColor: appearance.mainColor,
+      ),
+      darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
+        themeColor: appearance.themeColor,
+        themeMainColor: appearance.mainColor,
+      ),
+      child: notice,
+    );
   }
 
   @override

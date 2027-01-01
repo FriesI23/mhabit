@@ -20,15 +20,13 @@ import 'package:mhabit/models/app_event.dart';
 import 'package:mhabit/models/app_sync_options.dart';
 import 'package:mhabit/models/app_sync_server.dart';
 import 'package:mhabit/models/app_sync_tasks.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/providers/workflow/app_event.dart';
 import 'package:mhabit/providers/workflow/app_sync.dart';
 import 'package:mhabit/reminders/providers/noti_app_sync_provider.dart';
-import 'package:mhabit/storage/privacy_consent.dart';
-import 'package:mhabit/storage/profile/handlers/app_sync.dart';
+import 'package:mhabit/storage/profile/handlers.dart';
 import 'package:mhabit/storage/profile_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _TestAppSyncOwner extends AppSyncOwner {
   @override
@@ -322,8 +320,8 @@ void main() {
     });
 
     test('switching into vivo stops a running non-vivo log buffer', () async {
-      final privacy = PrivacyConsent(
-        AppDistribution.googlePlay,
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.googlePlay,
         isAndroid: true,
       );
       addTearDown(privacy.dispose);
@@ -347,12 +345,16 @@ void main() {
       test(
         'sync keeps the failure result but discards detailed logs after refusal or withdrawal (initial consent: $grantedAtStart)',
         () async {
-          final original = SharedPreferencesAsyncPlatform.instance;
-          SharedPreferencesAsyncPlatform.instance =
-              InMemorySharedPreferencesAsync.empty();
-          addTearDown(() => SharedPreferencesAsyncPlatform.instance = original);
-          final privacy = PrivacyConsent(AppDistribution.vivo, isAndroid: true);
+          final privacy = AppPrivacyViewModel(
+            distribution: AppDistribution.vivo,
+            isAndroid: true,
+          );
           addTearDown(privacy.dispose);
+          SharedPreferences.setMockInitialValues({});
+          final profile = ProfileViewModel([PrivacyConsentProfileHandler.new]);
+          addTearDown(profile.dispose);
+          await profile.init();
+          privacy.updateProfile(profile);
           await privacy.save(grantedAtStart);
           final task = BasicAppSyncTask(
             config: AppSyncServer.newServer(AppSyncServerType.fake)!,

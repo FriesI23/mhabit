@@ -22,14 +22,10 @@ flutter build appbundle --flavor f_generic --dart-define=APP_DISTRIBUTION=google
 Supported values are `github`, `google_play`, `vivo`, `app_store`, `microsoft_store`,
 `fdroid`, `flathub`, and `custom`.
 
-In debug builds, use **Settings → Developer → App distribution** to switch
-channels for the current process. On Android, selecting vivo also updates
-the filing number, privacy screen and diagnostic consent checks. Restarting
-restores the build channel. To test the first-launch notice, start the Android
-app with `--dart-define=APP_DISTRIBUTION=vivo`.
-
-In profile and release builds, **Support channel** previews only the support
-cards and dialog.
+In debug builds, **Settings → Developer → App distribution** switches channels
+until restart. In profile and release builds, **Support channel** only previews
+support prompts. To test the first-launch notice on Android, use a channel
+that requires it, for example `flutter run --dart-define=APP_DISTRIBUTION=vivo`.
 
 ### Formatting Swift
 

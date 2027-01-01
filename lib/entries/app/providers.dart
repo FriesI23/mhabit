@@ -27,6 +27,7 @@ import '../../providers/app_ui/app_experimental_feature.dart';
 import '../../providers/app_ui/app_first_day.dart';
 import '../../providers/app_ui/app_language.dart';
 import '../../providers/app_ui/app_launch_entry.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/app_ui/custom_color_history.dart';
 import '../../providers/app_ui/group_expand_timer_config.dart';
@@ -49,7 +50,6 @@ import '../../reminders/notification_channel.dart';
 import '../../routes/app_navigation_coordinator.dart';
 import '../../routes/app_navigation_scroll_controller.dart';
 import '../../storage/db_helper_provider.dart';
-import '../../storage/privacy_consent.dart';
 import '../../storage/profile_provider.dart';
 import '../../widgets/provider.dart';
 
@@ -168,7 +168,8 @@ class AppProviders extends SingleChildStatelessWidget {
       NotificationChannelData,
       AppSyncOwner
     >(
-      create: (context) => AppSyncOwner(),
+      create: (context) =>
+          AppSyncOwner(privacy: context.read<AppPrivacyViewModel>()),
       update: (context, profile, helper, channel, previous) => previous
         ..updateProfile(profile)
         ..updateDBHelper(helper)
@@ -198,9 +199,10 @@ class AppProviders extends SingleChildStatelessWidget {
   Iterable<SingleChildWidget> _buildRootAdjacentSupportProviders() => [
     ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
       lazy: false,
-      create: (_) => AppSupportOwner(
-        initialDistribution: appPrivacy.distribution,
-        onDistributionChanged: appPrivacy.setDebugDistribution,
+      create: (context) => AppSupportOwner(
+        onDistributionChanged: context
+            .read<AppPrivacyViewModel>()
+            .setDebugDistribution,
       ),
       update: (context, profile, previous) => previous
         ..updateProfile(profile)
@@ -231,13 +233,18 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildProfileBackedAppProviders() => [
+    ViewModelProxyProvider<ProfileViewModel, AppPrivacyViewModel>(
+      create: (_) => AppPrivacyViewModel(),
+      update: (_, profile, previous) => previous..updateProfile(profile),
+    ),
     ViewModelProxyProvider2<
       ProfileViewModel,
       NotificationChannelData,
       AppDebuggerViewModel
     >(
       lazy: false,
-      create: (context) => AppDebuggerViewModel(),
+      create: (context) =>
+          AppDebuggerViewModel(privacy: context.read<AppPrivacyViewModel>()),
       update: (context, profile, channel, previous) => previous
         ..setNotificationChannelData(channel)
         ..updateProfile(profile),

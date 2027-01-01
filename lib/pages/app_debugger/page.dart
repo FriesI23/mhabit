@@ -23,7 +23,6 @@ import 'package:open_file/open_file.dart' show OpenFile;
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../common/app_info.dart';
 import '../../common/consts.dart';
 import '../../common/global.dart' show navigatorKey;
 import '../../l10n/localizations.dart';
@@ -34,7 +33,6 @@ import '../../providers/app_ui/app_debugger.dart';
 import '../../routes/app_router.dart';
 import '../../routes/navigator_helpers.dart';
 import '../../utils/app_path_provider.dart';
-import '../../utils/debug_info.dart';
 import '../../utils/xshare.dart';
 import '../../widgets/helpers.dart';
 import '../../widgets/widgets.dart';
@@ -63,8 +61,7 @@ Future<void> onDebuggerNotificationTapped() async {
 class AppDebuggerPage extends StatelessWidget {
   static const routerName = "/app_debugger";
 
-  const AppDebuggerPage({super.key})
-    : _debugBundleBuilder = generateZippedDebugInfo;
+  const AppDebuggerPage({super.key}) : _debugBundleBuilder = null;
 
   @visibleForTesting
   const AppDebuggerPage.testOnly({
@@ -72,7 +69,7 @@ class AppDebuggerPage extends StatelessWidget {
     required this._debugBundleBuilder,
   });
 
-  final AsyncValueGetter<String> _debugBundleBuilder;
+  final AsyncValueGetter<String>? _debugBundleBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +80,7 @@ class AppDebuggerPage extends StatelessWidget {
 class _Page extends StatefulWidget {
   const _Page({required this.debugBundleBuilder});
 
-  final AsyncValueGetter<String> debugBundleBuilder;
+  final AsyncValueGetter<String>? debugBundleBuilder;
 
   @override
   State<StatefulWidget> createState() => _PageState();
@@ -140,20 +137,26 @@ class _PageState extends State<_Page> with XShare {
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 
+  Future<String> _writeDebugInfo(BuildContext context) async {
+    final debugger = context.read<AppDebuggerViewModel>();
+    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
+    final debugInfo = await debugger.buildDebugInfo();
+    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
+    return filePath;
+  }
+
   void _onOpenDebugButtonPressed(BuildContext context) async {
     if (!await requestDiagnosticConsent(context)) return;
-    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
-    final debugInfo = await AppInfo().generateAppDebugInfo();
-    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
+    if (!context.mounted) return;
+    final filePath = await _writeDebugInfo(context);
     if (!mounted) return;
     OpenFile.open(filePath, type: "text/plain");
   }
 
   void _onSaveDebugButtonPressed(BuildContext context) async {
     if (!await requestDiagnosticConsent(context)) return;
-    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
-    final debugInfo = await AppInfo().generateAppDebugInfo();
-    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
+    if (!context.mounted) return;
+    final filePath = await _writeDebugInfo(context);
     if (!context.mounted) return;
     final subject = L10n.of(context)?.debug_downladDebugInfo_subject;
     saveSingleFile(filePath, subject: subject);
@@ -161,7 +164,11 @@ class _PageState extends State<_Page> with XShare {
 
   void _onShareDebugZip(BuildContext context) async {
     if (!await requestDiagnosticConsent(context)) return;
-    final zipFilePath = await widget.debugBundleBuilder();
+    if (!context.mounted) return;
+    final buildBundle =
+        widget.debugBundleBuilder ??
+        context.read<AppDebuggerViewModel>().buildDebugBundle;
+    final zipFilePath = await buildBundle();
     if (!context.mounted) return;
     final subject = L10n.of(context)
         ?.debug_downladDebugZip_subject(debuggerZipFile);

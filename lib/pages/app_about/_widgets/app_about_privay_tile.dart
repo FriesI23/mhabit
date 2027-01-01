@@ -17,9 +17,11 @@ import 'package:flutter_material_design_icons/flutter_material_design_icons.dart
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../../extensions/context_extensions.dart';
 import '../../../l10n/localizations.dart';
-import '../../../storage/privacy_consent.dart';
+import '../../../providers/app_ui/app_privacy.dart';
 import '../../../widgets/widgets.dart';
 import '../../common/widgets.dart'
     show PrivacyPolicyModal, requestDiagnosticConsent;
@@ -58,9 +60,10 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
   );
 
   void _onPressed() async {
-    if (appPrivacy.policy != null) {
-      if (appPrivacy.allowsDiagnostics) {
-        await PrivacyPolicyModal.show(context, consent: appPrivacy);
+    final privacy = context.maybeRead<AppPrivacyViewModel>();
+    if (privacy != null && privacy.policy != null) {
+      if (privacy.allowsDiagnostics) {
+        await PrivacyPolicyModal.show(context, consent: privacy);
       } else {
         await requestDiagnosticConsent(context);
       }
@@ -87,19 +90,19 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
+    final hasPolicy = context.select<AppPrivacyViewModel?, bool>(
+      (privacy) => privacy?.policy != null,
+    );
     return AdaptiveListTile.navigation(
       leading: const Icon(MdiIcons.shieldLockOutline),
       title: l10n != null
           ? Text(l10n.appAbout_privacyTile_titleText)
           : const Text("Privacy"),
-      subtitle: ListenableBuilder(
-        listenable: appPrivacy,
-        builder: (_, _) => Text(
-          (appPrivacy.policy == null
-                  ? l10n?.appAbout_privacyTile_subTitleText
-                  : l10n?.privacyNotice_settings) ??
-              "Unknown",
-        ),
+      subtitle: Text(
+        (hasPolicy
+                ? l10n?.privacyNotice_settings
+                : l10n?.appAbout_privacyTile_subTitleText) ??
+            "Unknown",
       ),
       onTap: _onPressed,
     );

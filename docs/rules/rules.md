@@ -134,7 +134,7 @@ existing architecture and tooling contracts.
 - Resolve `APP_DISTRIBUTION` in `lib/common/distribution.dart`, using GitHub for
   missing, empty, or unknown values. Keep channels independent of platform and
   flavor. `AppSupportOwner` owns runtime channel changes in memory. In debug,
-  the selection also drives Android filing and the shared `appPrivacy` instance.
+  the selection also drives Android filing and `AppPrivacyViewModel`.
   Keep preview choices separate from the build channel's saved consent. Startup
   always uses the build channel. Profile and release previews affect support only.
   Keep support channel routing and store links in `lib/models/app_support.dart`.

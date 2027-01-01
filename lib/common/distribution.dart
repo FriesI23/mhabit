@@ -20,11 +20,14 @@ enum AppDistribution {
 
   /// A hosted policy opts this Android channel into the first-run notice.
   Uri? privacyPolicy({required bool isAndroid}) {
-    if (!isAndroid || this != vivo) return null;
-    return Uri.parse(
-      'https://swsdl.vivo.com.cn/appstore/developer/privacy-policy/'
-      '29251e4aad274aa182d5691167ff43d0.html',
-    );
+    if (!isAndroid) return null;
+    return switch (this) {
+      AppDistribution.vivo => Uri.parse(
+        'https://swsdl.vivo.com.cn/appstore/developer/privacy-policy/'
+        '29251e4aad274aa182d5691167ff43d0.html',
+      ),
+      _ => null,
+    };
   }
 
   static AppDistribution parse(String value) {

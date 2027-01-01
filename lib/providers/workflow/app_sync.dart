@@ -40,12 +40,12 @@ import '../../models/app_sync_tasks.dart';
 import '../../models/app_sync_timer.dart';
 import '../../reminders/providers/noti_app_sync_provider.dart';
 import '../../storage/db_helper_provider.dart';
-import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_clock.dart';
 import '../../utils/app_path_provider.dart';
 import '../../utils/async_debouncer.dart';
+import '../app_ui/app_privacy.dart';
 import '../support/commons.dart';
 import 'app_event.dart';
 
@@ -157,7 +157,10 @@ class AppSyncOwner
     AppEventPageSource.appSync: {AppEventFunctionSource.syncApplied},
   };
 
-  AppSyncOwner() : _passwordStore = const _AppSyncPasswordStore() {
+  final AppPrivacyViewModel? _privacy;
+
+  AppSyncOwner({this._privacy})
+    : _passwordStore = const _AppSyncPasswordStore() {
     _appSyncTask = AppSyncTaskDispatcher(this);
     _appSyncTask.addListener(notifyListeners);
     _delayedSyncTrigger = CascadingAsyncDebouncer(
@@ -690,33 +693,33 @@ class AppSyncContainer<T extends AppSyncTask<R>, R extends AppSyncTaskResult> {
     logEventCallback = loggerReplay.add;
   }
 
-  void startRecordSyncLog({PrivacyConsent? consent}) {
+  void startRecordSyncLog({AppPrivacyViewModel? consent}) {
     final loggerReplay = this.loggerReplay;
     if (loggerReplay == null || loggerReplay.isClosed) return;
-    final privacy = consent ?? appPrivacy;
-    if (!privacy.allowsDiagnostics) {
+    if (!(consent?.allowsDiagnostics ??
+        AppPrivacyViewModel.buildPolicy == null)) {
       loggerReplay.close();
       return;
     }
     // Debug can switch into a restricted channel while this task is running.
-    if (kDebugMode || privacy.policy != null) {
+    if (consent != null && (kDebugMode || consent.policy != null)) {
       // A task and its completed copy share this replay buffer. Revocation
       // must invalidate the whole buffer even if the user later opts back in.
       void onPrivacyChanged() {
-        if (!privacy.allowsDiagnostics) stopRecordSyncLog();
+        if (!consent.allowsDiagnostics) stopRecordSyncLog();
       }
 
-      privacy.addListener(onPrivacyChanged);
+      consent.addListener(onPrivacyChanged);
       loggerReplay.done.whenComplete(
-        () => privacy.removeListener(onPrivacyChanged),
+        () => consent.removeListener(onPrivacyChanged),
       );
     }
     l.Logger.addLogListener(logEventCallback);
   }
 
-  void startRuntimeLifecycle() {
+  void startRuntimeLifecycle({required AppPrivacyViewModel? consent}) {
     notification?.readyToSync();
-    startRecordSyncLog();
+    startRecordSyncLog(consent: consent);
   }
 
   void completeRuntimeLifecycle() {
@@ -1014,7 +1017,7 @@ final class AppSyncTaskDispatcher with ChangeNotifier {
       return;
     }
 
-    newTask.startRuntimeLifecycle();
+    newTask.startRuntimeLifecycle(consent: _root._privacy);
     newTask.task.run().whenComplete(() async {
       if (newTask.task case final WebDavAppSyncTask task) {
         _root.publishAppliedChanges(

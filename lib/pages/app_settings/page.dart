@@ -43,6 +43,7 @@ import '../../providers/app_ui/app_custom_date_format.dart';
 import '../../providers/app_ui/app_developer.dart';
 import '../../providers/app_ui/app_first_day.dart';
 import '../../providers/app_ui/app_language.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/app_ui/group_expand_timer_config.dart';
 import '../../providers/app_ui/habit_op_config.dart';
@@ -59,7 +60,6 @@ import '../../providers/workflow/habits_manager.dart';
 import '../../providers/workflow/thirdparty_file_importer.dart';
 import '../../routes/navigator_helpers.dart';
 import '../../storage/db_helper_provider.dart';
-import '../../storage/privacy_consent.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_path_provider.dart';
 import '../../utils/xshare.dart';
@@ -454,9 +454,10 @@ class _PageState extends State<_Page> with XShare {
     if (!mounted || !context.read<AppDeveloperViewModel>().isInDevelopMode) {
       return;
     }
-    final preview = appPrivacy.distribution != defaultAppDistribution;
+    final privacy = context.read<AppPrivacyViewModel>();
+    final preview = privacy.distribution != defaultAppDistribution;
     try {
-      await appPrivacy.resetForNextLaunch();
+      await privacy.resetForNextLaunch();
     } on Exception {
       if (mounted) _showDeveloperMessage('Could not reset privacy consent.');
       return;
@@ -1013,16 +1014,18 @@ class _PageState extends State<_Page> with XShare {
     );
 
     Widget buildDevelopSubGroup(BuildContext context) =>
-        Selector2<
+        Selector3<
           AppDeveloperViewModel,
           AppSupportOwner,
-          (bool, bool, TextDirection?, AppDistribution)
+          AppPrivacyViewModel?,
+          (bool, bool, TextDirection?, AppDistribution, bool)
         >(
-          selector: (context, vm, support) => (
+          selector: (context, vm, support, privacy) => (
             vm.isInDevelopMode,
             vm.displayDebugMenu,
             vm.textDirectionOverride,
             support.distribution,
+            privacy?.policy != null,
           ),
           shouldRebuild: (previous, next) => previous != next,
           builder: (context, value, child) {
@@ -1031,6 +1034,7 @@ class _PageState extends State<_Page> with XShare {
               displayDebugMenu,
               textDirectionOverride,
               appSupportDistribution,
+              hasPrivacyPolicy,
             ) = value;
             return AppSettingDevelopSubGroup(
               isInDevelopMode: isInDevelopMode,
@@ -1044,9 +1048,9 @@ class _PageState extends State<_Page> with XShare {
               onAppSupportDistributionChanged: _onAppSupportDistributionChanged,
               onResetSupportReminderPressed: _resetSupportReminder,
               onPreviewAppSupportPressed: _previewSupportDialog,
-              onResetPrivacyConsentPressed: appPrivacy.policy == null
-                  ? null
-                  : _resetPrivacyConsent,
+              onResetPrivacyConsentPressed: hasPrivacyPolicy
+                  ? _resetPrivacyConsent
+                  : null,
             );
           },
         );

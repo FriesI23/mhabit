@@ -12,15 +12,15 @@ import 'package:mhabit/l10n/localizations.dart';
 import 'package:mhabit/models/app_adaptive_style_mode.dart';
 import 'package:mhabit/pages/app_about/widgets.dart';
 import 'package:mhabit/pages/common/widgets.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/providers/workflow/app_support.dart';
-import 'package:mhabit/storage/privacy_consent.dart';
 import 'package:mhabit/storage/profile/handlers.dart';
+import 'package:mhabit/storage/profile_provider.dart';
 import 'package:mhabit/theme/color.dart';
 import 'package:mhabit/widgets/widgets.dart' show ThematicMarkdownBlock;
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../../../support/stub/shared_preferences.dart';
 
@@ -31,7 +31,21 @@ final class _UnavailablePreferences extends InMemoryPreferencesStore {
   Future<Map<String, Object>> getAll() async => throw StateError('unavailable');
 }
 
-PrivacyConsent _vivo() => PrivacyConsent(AppDistribution.vivo, isAndroid: true);
+AppPrivacyViewModel _vivo() {
+  final privacy = AppPrivacyViewModel(
+    distribution: AppDistribution.vivo,
+    isAndroid: true,
+  );
+  addTearDown(privacy.dispose);
+  return privacy;
+}
+
+Future<AppPrivacyViewModel> _loadVivo() async {
+  final profile = ProfileViewModel([PrivacyConsentProfileHandler.new]);
+  addTearDown(profile.dispose);
+  await profile.init();
+  return _vivo()..updateProfile(profile);
+}
 
 Widget _host(
   Widget dialog, {
@@ -46,23 +60,18 @@ Widget _host(
 );
 
 void main() {
-  setUp(() {
-    final original = SharedPreferencesAsyncPlatform.instance;
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
-    addTearDown(() => SharedPreferencesAsyncPlatform.instance = original);
-  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('only the Android vivo build prompts at startup', () async {
     for (final distribution in AppDistribution.values) {
       for (final android in [true, false]) {
-        final consent = PrivacyConsent(distribution, isAndroid: android);
+        final consent = AppPrivacyViewModel(
+          distribution: distribution,
+          isAndroid: android,
+        );
         final expected = android && distribution == AppDistribution.vivo;
-        var prompted = false;
-        await consent.initialize(() async {
-          prompted = true;
-        });
-        expect(prompted, expected);
+        addTearDown(consent.dispose);
+        expect(consent.needsChoice, expected);
         expect(consent.policy != null, expected);
         expect(consent.allowsDiagnostics, !expected);
       }
@@ -72,10 +81,10 @@ void main() {
   test(
     'Debug switches keep preview consent local to the selected channel',
     () async {
-      final installed = _vivo();
+      final installed = await _loadVivo();
       await installed.save(false);
-      final privacy = PrivacyConsent(
-        AppDistribution.googlePlay,
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.googlePlay,
         isAndroid: true,
       );
       addTearDown(privacy.dispose);
@@ -84,7 +93,10 @@ void main() {
         onDistributionChanged: privacy.setDebugDistribution,
       );
       addTearDown(support.dispose);
-      await privacy.initialize(() => fail('unexpected launch prompt'));
+      await AppEntry.requestPrivacyConsent(
+        consent: privacy,
+        showNotice: (_) => fail('unexpected launch prompt'),
+      );
       support.setDistribution(AppDistribution.vivo);
       expect(privacy.policy, installed.policy);
       expect(privacy.choice, isNull);
@@ -100,41 +112,52 @@ void main() {
       expect(privacy.choice, isNull);
       expect(privacy.allowsDiagnostics, isFalse);
       final next = _vivo();
-      await next.initialize(() => fail('preview cleared the build choice'));
+      await AppEntry.requestPrivacyConsent(
+        consent: next,
+        showNotice: (_) => fail('preview cleared the build choice'),
+      );
       expect(next.choice, isFalse);
     },
   );
 
-  testWidgets('startup uses the saved style, brightness and language', (
-    tester,
-  ) async {
+  testWidgets('startup uses the saved appearance and language', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await AdaptiveStyleOverrideProfileHandler(prefs)
         .set(AppAdaptiveStyleMode.apple);
     await AppThemeTypeProfileHandler(prefs).set(AppThemeType.dark);
+    const mainColor = Color(0xFFB7410E);
+    await AppThemeMainColorProfileHandler(prefs).set(mainColor);
     await AppLanguageProfileHanlder(prefs).set(const Locale('zh'));
     final saved = prefs.getAll();
     final consent = _vivo();
-    addTearDown(consent.dispose);
-    final choice = Completer<void>();
-    await tester.pumpWidget(
-      await AppEntry.buildPrivacyNotice(
-        consent: consent,
-        onFirstChoice: choice.complete,
-      ),
+    final notice = Completer<Widget>();
+    final startup = AppEntry.requestPrivacyConsent(
+      consent: consent,
+      showNotice: notice.complete,
     );
+    await tester.pumpWidget(await notice.future);
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(PrivacyNoticeDialog));
     expect(AdaptiveStyle.of(context), AdaptiveStyle.apple);
     expect(Theme.brightnessOf(context), Brightness.dark);
+    expect(
+      Theme.of(context).colorScheme.primary,
+      ColorScheme.fromSeed(
+        seedColor: mainColor,
+        brightness: Brightness.dark,
+      ).primary,
+    );
     expect(Localizations.localeOf(context).languageCode, 'zh');
     expect(consent.choice, isNull);
     await tester.tap(find.text(L10n.of(context)!.privacyNotice_decline));
     await tester.pumpAndSettle();
-    expect(choice.isCompleted, isTrue);
+    expect(await startup, isFalse);
     expect(consent.choice, isFalse);
-    expect(prefs.getAll(), saved);
+    expect(prefs.getAll(), {
+      ...saved,
+      PrivacyConsentProfileHandler(prefs).key: false,
+    });
   });
 
   for (final unavailable in [false, true]) {
@@ -147,13 +170,12 @@ void main() {
             ? _UnavailablePreferences()
             : InMemoryPreferencesStore.withData({'appLocale': '{'});
         final consent = _vivo();
-        addTearDown(consent.dispose);
-        await tester.pumpWidget(
-          await AppEntry.buildPrivacyNotice(
-            consent: consent,
-            onFirstChoice: () {},
-          ),
+        final notice = Completer<Widget>();
+        final startup = AppEntry.requestPrivacyConsent(
+          consent: consent,
+          showNotice: notice.complete,
         );
+        await tester.pumpWidget(await notice.future);
         await tester.pumpAndSettle();
         final context = tester.element(find.byType(PrivacyNoticeDialog));
         expect(AdaptiveStyle.of(context), AdaptiveStyle.material);
@@ -162,12 +184,56 @@ void main() {
           findsOneWidget,
         );
         expect(consent.choice, isNull);
+        await tester.tap(find.text(L10n.of(context)!.privacyNotice_decline));
+        await tester.pumpAndSettle();
+        expect(await startup, isFalse);
       },
     );
   }
 
+  test('pending requests are scoped to one owner and clear on error', () async {
+    final first = await _loadVivo();
+    final second = await _loadVivo();
+    final pending = Completer<bool>();
+    final request = first.requestDiagnostics(() => pending.future);
+    expect(await first.requestDiagnostics(() => fail('duplicate')), isFalse);
+    var prompts = 0;
+    await second.requestDiagnostics(() async {
+      prompts++;
+      return false;
+    });
+    expect(prompts, 1);
+    pending.complete(false);
+    expect(await request, isFalse);
+    await expectLater(
+      first.requestDiagnostics(() => throw StateError('failed')),
+      throwsStateError,
+    );
+    await first.requestDiagnostics(() async {
+      prompts++;
+      return false;
+    });
+    expect(prompts, 2);
+  });
+
+  test(
+    'malformed consent prompts again and a profile reload updates the choice',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      final handler = PrivacyConsentProfileHandler(prefs);
+      await prefs.setString(handler.key, 'true');
+      final privacy = await _loadVivo();
+      expect(privacy.needsChoice, isTrue);
+      expect(privacy.allowsDiagnostics, isFalse);
+      await handler.set(true);
+      await privacy.profile.reload();
+      privacy.updateProfile(privacy.profile);
+      expect(privacy.allowsDiagnostics, isTrue);
+    },
+  );
+
   test('returning to a vivo build restores its original consent', () async {
-    final privacy = _vivo();
+    final privacy = await _loadVivo();
     await privacy.save(true);
     privacy.setDebugDistribution(AppDistribution.github);
     expect(privacy.policy, isNull);
@@ -180,7 +246,7 @@ void main() {
   testWidgets(
     'a cancelled request has no effect, approval resumes only the initial action',
     (tester) async {
-      final consent = _vivo();
+      final consent = await _loadVivo();
       await consent.save(false);
       var actions = 0;
       await tester.pumpWidget(
@@ -188,14 +254,12 @@ void main() {
           theme: ThemeData.dark(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: appSupportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
+          home: ChangeNotifierProvider.value(
+            value: consent,
+            builder: (context, _) => Scaffold(
               body: TextButton(
                 onPressed: () async {
-                  if (await requestDiagnosticConsent(
-                    context,
-                    consent: consent,
-                  )) {
+                  if (await requestDiagnosticConsent(context)) {
                     actions++;
                   }
                 },
@@ -237,9 +301,9 @@ void main() {
     test(
       'reset clears only the saved choice ($accept) and prompts on restart',
       () async {
-        final preferences = SharedPreferencesAsync();
+        final preferences = await SharedPreferences.getInstance();
         await preferences.setBool('unrelated', true);
-        final consent = _vivo();
+        final consent = await _loadVivo();
         await consent.save(accept);
         var notified = false;
         consent.addListener(() => notified = true);
@@ -247,29 +311,27 @@ void main() {
         expect(notified, isTrue);
         expect(consent.choice, isNull);
         expect(consent.allowsDiagnostics, isFalse);
-        expect(await preferences.getBool('unrelated'), isTrue);
+        expect(preferences.getBool('unrelated'), isTrue);
 
-        var prompts = 0;
-        final restarted = _vivo();
-        await restarted.initialize(() async {
-          prompts++;
-          await restarted.save(!accept);
-        });
-        await _vivo().initialize(() async => prompts++);
-        expect(prompts, 1);
+        final restarted = await _loadVivo();
+        expect(restarted.needsChoice, isTrue);
+        await restarted.save(!accept);
+        final allowed = await AppEntry.requestPrivacyConsent(
+          consent: _vivo(),
+          showNotice: (_) => fail('unexpected second prompt'),
+        );
+        expect(allowed, !accept);
       },
     );
 
     testWidgets('startup waits for an explicit choice and remembers $accept', (
       tester,
     ) async {
-      final consent = _vivo();
+      final consent = await _loadVivo();
       final prompt = Completer<void>();
       var started = false;
       Uri? opened;
-      final startup = consent
-          .initialize(() => prompt.future)
-          .then((_) => started = true);
+      final startup = prompt.future.then((_) => started = true);
       await tester.pumpWidget(
         _host(
           PrivacyNoticeDialog(
@@ -330,7 +392,10 @@ void main() {
       expect(started, isTrue);
       expect(consent.allowsDiagnostics, accept);
       final next = _vivo();
-      await next.initialize(() => fail('repeat prompt'));
+      await AppEntry.requestPrivacyConsent(
+        consent: next,
+        showNotice: (_) => fail('repeat prompt'),
+      );
       expect(next.choice, accept);
     });
   }
@@ -342,7 +407,7 @@ void main() {
         tester.view.physicalSize = const Size(840, 700);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final consent = _vivo();
+        final consent = await _loadVivo();
         await consent.save(true);
         await tester.pumpWidget(
           _host(
@@ -390,7 +455,10 @@ void main() {
         expect(open.hitTestable(), findsOneWidget);
         expect(consent.choice, isFalse);
         final next = _vivo();
-        await next.initialize(() => fail('repeat prompt'));
+        await AppEntry.requestPrivacyConsent(
+          consent: next,
+          showNotice: (_) => fail('repeat prompt'),
+        );
         expect(next.choice, isFalse);
       },
     );
@@ -404,7 +472,7 @@ void main() {
     addTearDown(tester.view.reset);
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final consent = _vivo();
+    final consent = await _loadVivo();
     await consent.save(true);
     await tester.pumpWidget(
       _host(
@@ -480,6 +548,36 @@ void main() {
         find.text(l10n.privacyNotice_decline).hitTestable(),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'About follows the scoped channel without changing the saved choice',
+    (tester) async {
+      final privacy = await _loadVivo();
+      await privacy.save(false);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: privacy,
+          child: _host(const AppAboutPrivacyTile()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tile = find.byType(AppAboutPrivacyTile);
+      final l10n = L10n.of(tester.element(tile))!;
+      expect(find.text(l10n.privacyNotice_settings), findsOneWidget);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(PrivacyNoticeDialog), findsOneWidget);
+      await tester.tap(find.text(l10n.confirmDialog_cancel_text));
+      await tester.pumpAndSettle();
+      privacy.setDebugDistribution(AppDistribution.googlePlay);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.appAbout_privacyTile_subTitleText), findsOneWidget);
+      privacy.setDebugDistribution(AppDistribution.vivo);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.privacyNotice_settings), findsOneWidget);
+      expect(privacy.choice, isFalse);
     },
   );
 

@@ -20,8 +20,9 @@ import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 import '../../common/app_info.dart';
+import '../../extensions/context_extensions.dart';
 import '../../extensions/navigator_extensions.dart';
-import '../../storage/privacy_consent.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../utils/app_clock.dart';
 import '../../utils/app_path_provider.dart';
 import '../../widgets/helpers.dart';
@@ -52,10 +53,19 @@ class AppErrorPage extends StatelessWidget {
       sb.writeln('─' * 53);
     }
 
-    sb.writeln(await AppInfo().generateAppDebugInfo());
+    // Profile and database errors can occur before the app providers exist.
+    final privacy = context.maybeRead<AppPrivacyViewModel>();
+    final includeDetails =
+        privacy?.allowsDiagnostics ?? AppPrivacyViewModel.buildPolicy == null;
+    sb.writeln(
+      await AppInfo().generateAppDebugInfo(
+        includeDetails: includeDetails,
+        distribution: privacy?.distribution,
+      ),
+    );
     writeDivider(flag: 1);
     sb.writeln(
-      appPrivacy.allowsDiagnostics
+      includeDetails
           ? details.exception.toString()
           : details.exception.runtimeType,
     );
@@ -66,7 +76,7 @@ class AppErrorPage extends StatelessWidget {
 
     sb.writeln();
 
-    if (appPrivacy.allowsDiagnostics) {
+    if (includeDetails) {
       writeDivider(flag: 1);
       sb.writeln("Last $lastLogLines logs");
       writeDivider();

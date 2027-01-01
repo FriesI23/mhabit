@@ -21,7 +21,6 @@ import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart'
     show AppleSystemVersion;
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../storage/privacy_consent.dart';
 import '../utils/app_path_provider.dart';
 import 'async.dart';
 import 'distribution.dart';
@@ -103,11 +102,11 @@ class AppInfo implements AsyncInitialization {
   bool get isIPhoneDuo => _iosMachineIdentifier == 'iPhone19,4';
 
   @override
-  Future<void> init() async {
+  Future<void> init({bool includeDeviceInfo = true}) async {
     _appleSystemVersion = null;
     final deviceInfo = DeviceInfoPlugin();
     if (Platform.isAndroid) {
-      _androidBuildVersion = appPrivacy.allowsDiagnostics
+      _androidBuildVersion = includeDeviceInfo
           ? (await deviceInfo.androidInfo).version
           : null;
     } else if (Platform.isIOS) {
@@ -157,10 +156,13 @@ class AppInfo implements AsyncInitialization {
   bool shouldHideDonate() => false;
 
   /// File logging may request a smaller report, even with consent.
-  Future<String> generateAppDebugInfo({bool includeDetails = true}) =>
-      _AppDebugInfoBuilder().build(
-        includeDeviceInfo: includeDetails && appPrivacy.allowsDiagnostics,
-      );
+  Future<String> generateAppDebugInfo({
+    required bool includeDetails,
+    AppDistribution? distribution,
+  }) => _AppDebugInfoBuilder().build(
+    includeDeviceInfo: includeDetails,
+    distribution: distribution ?? defaultAppDistribution,
+  );
 }
 
 final class _AppDebugInfoBuilder {
@@ -222,7 +224,10 @@ final class _AppDebugInfoBuilder {
     );
   }
 
-  Future<String> build({required bool includeDeviceInfo}) async {
+  Future<String> build({
+    required bool includeDeviceInfo,
+    required AppDistribution distribution,
+  }) async {
     final StringBuffer buffer = StringBuffer();
     buffer.writeln();
     buffer.writeln("┌──────────────── Debug Info: Started ────────────────");
@@ -252,9 +257,7 @@ final class _AppDebugInfoBuilder {
       "    DefaultAppDistribution: ${defaultAppDistribution.value}",
     );
     if (kDebugMode) {
-      buffer.writeln(
-        "    ActiveAppDistribution: ${appPrivacy.distribution.value}",
-      );
+      buffer.writeln("    ActiveAppDistribution: ${distribution.value}");
     }
     buffer.writeln("├─ Package Info Ended ────────────────────────────────");
     buffer.writeln("│");

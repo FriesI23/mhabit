@@ -27,11 +27,12 @@ import '../../reminders/notification_channel.dart';
 import '../../reminders/notification_data.dart';
 import '../../reminders/notification_id_range.dart';
 import '../../reminders/notification_service.dart';
-import '../../storage/privacy_consent.dart';
 import '../../storage/profile/handlers.dart';
 import '../../storage/profile_provider.dart';
 import '../../utils/app_clock.dart';
+import '../../utils/debug_info.dart';
 import '../support/commons.dart';
+import 'app_privacy.dart';
 
 class AppDebuggerViewModel
     with
@@ -42,16 +43,15 @@ class AppDebuggerViewModel
   LoggingLevelProfileHandler? _loggingLevel;
   final NotificationService _notificationService;
 
-  final PrivacyConsent _privacy;
+  final AppPrivacyViewModel _privacy;
   final AppLoggerMananger _logger;
 
   AppDebuggerViewModel({
     NotificationService? notificationService,
-    PrivacyConsent? privacy,
+    required this._privacy,
     AppLoggerMananger? logger,
   }) : _notificationService = notificationService ?? NotificationService(),
-       _logger = logger ?? appLog,
-       _privacy = privacy ?? appPrivacy {
+       _logger = logger ?? appLog {
     _privacy.addListener(_onPrivacyChanged);
   }
 
@@ -90,6 +90,16 @@ class AppDebuggerViewModel
   bool get isCollectLogs =>
       _privacy.allowsDiagnostics && (_collectLogsSwitcher?.get() ?? false);
 
+  Future<String> buildDebugInfo() => AppInfo().generateAppDebugInfo(
+    includeDetails: _privacy.allowsDiagnostics,
+    distribution: _privacy.distribution,
+  );
+
+  Future<String> buildDebugBundle() => generateZippedDebugInfo(
+    includeDetails: _privacy.allowsDiagnostics,
+    distribution: _privacy.distribution,
+  );
+
   Future<void> setCollectLogsSatus(bool newStatus) async {
     if (newStatus && !_privacy.allowsDiagnostics) return;
     if (newStatus != isCollectLogs) {
@@ -98,6 +108,7 @@ class AppDebuggerViewModel
       if (newStatus) {
         appDebugInfo = AppInfo().generateAppDebugInfo(
           includeDetails: _privacy.policy == null,
+          distribution: _privacy.distribution,
         );
       }
       await _collectLogsSwitcher?.set(newStatus);

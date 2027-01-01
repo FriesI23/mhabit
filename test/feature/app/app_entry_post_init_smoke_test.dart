@@ -27,6 +27,7 @@ import 'package:mhabit/models/habit_reminder.dart';
 import 'package:mhabit/models/habit_summary.dart';
 import 'package:mhabit/pages/common/widgets.dart';
 import 'package:mhabit/providers/app_ui/app_debugger.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/providers/workflow/app_reminder.dart';
 import 'package:mhabit/providers/workflow/app_support.dart';
 import 'package:mhabit/providers/workflow/app_sync.dart';
@@ -89,6 +90,8 @@ final class _FakeNotificationChannelData extends NotificationChannelData {
 }
 
 final class _TrackingAppDebuggerViewModel extends AppDebuggerViewModel {
+  _TrackingAppDebuggerViewModel({required super.privacy});
+
   int processCallCount = 0;
   L10n? lastL10n;
 
@@ -671,7 +674,9 @@ void main() {
         dateTime: HabitDate.dateTime(DateTime(2026, 1, 1)),
         timezoneName: 'UTC',
       );
-      final debugger = _TrackingAppDebuggerViewModel();
+      final privacy = AppPrivacyViewModel();
+      addTearDown(privacy.dispose);
+      final debugger = _TrackingAppDebuggerViewModel(privacy: privacy);
       final notificationService = _FakeNotificationService();
       final reminder = _TrackingAppReminderAccess();
       final channelData = _FakeNotificationChannelData();

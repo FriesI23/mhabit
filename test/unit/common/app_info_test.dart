@@ -98,7 +98,7 @@ void main() {
         buildSignature: '',
       );
 
-      final info = await AppInfo().generateAppDebugInfo();
+      final info = await AppInfo().generateAppDebugInfo(includeDetails: true);
       expect(info, contains('OperatingSystem: ${Platform.operatingSystem}'));
       expect(info, contains('Flavor: '));
       expect(info, contains('SystemAppDistribution: $systemAppDistribution'));

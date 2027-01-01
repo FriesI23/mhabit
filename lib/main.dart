@@ -28,9 +28,9 @@ import 'common/consts.dart';
 import 'entries/app/entry.dart';
 import 'entries/habit_widget/entry.dart';
 import 'logging/logger_manager.dart';
+import 'providers/app_ui/app_privacy.dart';
 import 'reminders/notification_service.dart';
 import 'storage/desktop_window_persistence.dart';
-import 'storage/privacy_consent.dart';
 import 'theme/linux_bundled_font.dart';
 import 'utils/local_timezone.dart';
 import 'widgets/bingding.dart';
@@ -51,15 +51,14 @@ Future<void> main() async {
 
   // Load standard date data before eo to support DateFormat without a locale.
   await initializeDateFormatting();
-  await appPrivacy.initialize(_requestPrivacyConsent);
+  final hasPolicy = AppPrivacyViewModel.buildPolicy != null;
+  final allowsDiagnostics = !hasPolicy || await _requestPrivacyConsent();
   await loadLinuxBundledFont();
   await AppLoggerMananger(
     // For channels with a policy, wait for the explicit log switch in the profile.
-    t: appPrivacy.policy == null
-        ? AppLoggerHandlerType.debugging
-        : AppLoggerHandlerType.normal,
+    t: hasPolicy ? AppLoggerHandlerType.normal : AppLoggerHandlerType.debugging,
   ).init();
-  await AppInfo().init();
+  await AppInfo().init(includeDeviceInfo: allowsDiagnostics);
   await NotificationService().init();
   await LocalTimeZoneManager().init();
   await DesktopWindowPersistence().init();
@@ -79,16 +78,16 @@ Future<void> main() async {
   }
 }
 
-/// Only the notice is mounted until the user makes an explicit choice.
-Future<void> _requestPrivacyConsent() async {
-  final choice = Completer<void>();
-  runApp(
-    await AppEntry.buildPrivacyNotice(
-      consent: appPrivacy,
-      onFirstChoice: choice.complete,
-    ),
-  );
-  return choice.future;
+Future<bool> _requestPrivacyConsent() async {
+  final privacy = AppPrivacyViewModel();
+  try {
+    return await AppEntry.requestPrivacyConsent(
+      consent: privacy,
+      showNotice: runApp,
+    );
+  } finally {
+    privacy.dispose();
+  }
 }
 
 Future<void> _runMacOSApp() async {

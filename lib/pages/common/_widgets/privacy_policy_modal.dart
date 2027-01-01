@@ -11,7 +11,7 @@ import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../l10n/localizations.dart';
-import '../../../storage/privacy_consent.dart';
+import '../../../providers/app_ui/app_privacy.dart';
 import '../../../widgets/widgets.dart' show showAdaptiveConfirmDialog;
 
 typedef PrivacyPolicyViewBuilder = Widget Function(
@@ -27,12 +27,12 @@ class PrivacyPolicyModal extends StatefulWidget {
     this.viewBuilder,
   });
 
-  final PrivacyConsent consent;
+  final AppPrivacyViewModel consent;
   final PrivacyPolicyViewBuilder? viewBuilder;
 
   static Future<void> show(
     BuildContext context, {
-    required PrivacyConsent consent,
+    required AppPrivacyViewModel consent,
     PrivacyPolicyViewBuilder? viewBuilder,
   }) => showAdaptiveSheet<void>(
     context: context,

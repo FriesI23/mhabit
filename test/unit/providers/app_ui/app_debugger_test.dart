@@ -18,16 +18,14 @@ import 'package:mhabit/common/app_info.dart';
 import 'package:mhabit/common/distribution.dart';
 import 'package:mhabit/logging/logger_manager.dart';
 import 'package:mhabit/providers/app_ui/app_debugger.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/reminders/notification_channel.dart';
 import 'package:mhabit/reminders/notification_data.dart';
 import 'package:mhabit/reminders/notification_service.dart';
-import 'package:mhabit/storage/privacy_consent.dart';
 import 'package:mhabit/storage/profile/handlers.dart';
 import 'package:mhabit/storage/profile_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 final class _TestLogger extends Fake implements AppLoggerMananger {
   AppLoggerHandlerType? active;
@@ -99,16 +97,19 @@ void main() {
   test(
     'withdrawal stops optional logging and re-grant does not turn it back on',
     () async {
-      final original = SharedPreferencesAsyncPlatform.instance;
-      SharedPreferencesAsyncPlatform.instance =
-          InMemorySharedPreferencesAsync.empty();
-      addTearDown(() => SharedPreferencesAsyncPlatform.instance = original);
       SharedPreferences.setMockInitialValues({'collectLogsSwitcher': true});
-      final profile = ProfileViewModel([CollectLogswitcherProfileHandler.new]);
+      final profile = ProfileViewModel([
+        CollectLogswitcherProfileHandler.new,
+        PrivacyConsentProfileHandler.new,
+      ]);
       addTearDown(profile.dispose);
       await profile.init();
-      final privacy = PrivacyConsent(AppDistribution.vivo, isAndroid: true);
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.vivo,
+        isAndroid: true,
+      );
       addTearDown(privacy.dispose);
+      privacy.updateProfile(profile);
       await privacy.save(true);
       final service = _FakeNotificationService();
       final logger = _TestLogger();
@@ -126,6 +127,7 @@ void main() {
       expect(logger.active, AppLoggerHandlerType.normal);
       await owner.setCollectLogsSatus(true);
       expect(owner.isCollectLogs, isFalse);
+      privacy.updateProfile(profile);
       await privacy.save(true);
       expect(owner.isCollectLogs, isFalse);
     },
@@ -136,8 +138,12 @@ void main() {
       'showDemoNotification routes through debug notification channel',
       () async {
         final service = _FakeNotificationService();
-        final viewModel = AppDebuggerViewModel(notificationService: service)
-          ..setNotificationChannelData(NotificationChannelData());
+        final privacy = AppPrivacyViewModel();
+        addTearDown(privacy.dispose);
+        final viewModel = AppDebuggerViewModel(
+          privacy: privacy,
+          notificationService: service,
+        )..setNotificationChannelData(NotificationChannelData());
 
         await viewModel.showDemoNotification(
           at: DateTime.utc(2026, 5, 26, 12, 34, 56),
@@ -161,7 +167,12 @@ void main() {
           ..pendingRequests = const [
             PendingNotificationRequest(1, 'title', 'body', 'payload'),
           ];
-        final viewModel = AppDebuggerViewModel(notificationService: service);
+        final privacy = AppPrivacyViewModel();
+        addTearDown(privacy.dispose);
+        final viewModel = AppDebuggerViewModel(
+          privacy: privacy,
+          notificationService: service,
+        );
 
         final result = await viewModel.loadPendingNotificationRequests();
 
