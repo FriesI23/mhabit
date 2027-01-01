@@ -789,5 +789,12 @@
     "@habitDisplay_groupType_manual": {
         "description": "Group sort type: manual ordering via drag-and-drop"
     },
-    "appSetting_uiStyle_automatic": "Automatisch"
+    "appSetting_uiStyle_automatic": "Automatisch",
+    "common_listSeparator": ", ",
+    "@common_listSeparator": {
+        "description": "Separator used between items in compact localized lists."
+    },
+    "habitEdit_colorPicker_historySectionLabel": "Zuletzt verwendet",
+    "appSetting_appThemeModeTile_titleText": "Designmodus",
+    "appSync_serverEditor_saveDialog_titleText": "Änderungen speichern bestätigen"
 }
