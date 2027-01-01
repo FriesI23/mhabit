@@ -22,9 +22,10 @@ flutter build appbundle --flavor f_generic --dart-define=APP_DISTRIBUTION=google
 Supported values are `github`, `google_play`, `vivo`, `app_store`, `microsoft_store`,
 `fdroid`, `flathub`, and `custom`.
 
-Use **Settings → Developer → Support channel** to change the channel for the
-current process, then **Show support prompt now** to preview it. Restarting
-restores the build default.
+In debug builds, **Settings → Developer → App distribution** switches channels
+until restart. In profile and release builds, **Support channel** only previews
+support prompts. To test the first-launch notice on Android, use a channel
+that requires it, for example `flutter run --dart-define=APP_DISTRIBUTION=vivo`.
 
 ### Formatting Swift
 
@@ -177,7 +178,7 @@ Build outputs located at:
 
 > To build `flatpak` package, refer to `scripts/build_flatpak_pre.sh`, `scripts/build_flatpak.sh`
 > and `.github/workflows/app-release.yml#jobs.build-linux||build-linux-flatpak`.
-
+>
 > To build an AppImage, install [mise](https://mise.jdx.dev/getting-started.html),
 > `desktop-file-utils`, `appstream` and `xmlstarlet`. Review and trust the configuration with
 > `mise trust configs/appimage/mise.toml`, then run `make build-appimage`.

@@ -19,6 +19,7 @@ import 'package:path/path.dart' as path;
 
 import '../common/app_info.dart';
 import '../common/consts.dart';
+import '../common/distribution.dart';
 import 'app_path_provider.dart';
 
 String buildDebugLogFilePath(String dirPath) =>
@@ -27,14 +28,19 @@ String buildDebugLogFilePath(String dirPath) =>
 String buildDebugInfoFilePath(String dirPath) =>
     path.join(dirPath, debuggerInfoFileName);
 
-Future<String> generateZippedDebugInfo() async {
+Future<String> generateDebugInfoFile({
+  required AppDistribution distribution,
+  required bool zip,
+}) async {
   final pathProvider = AppPathProvider();
-  final debugLogFile = File(await pathProvider.getAppDebugLogFilePath());
   final debugInfoFile = await File(await pathProvider.getAppDebugInfoFilePath())
       .writeAsString(
-        await AppInfo().generateAppDebugInfo(),
+        await AppInfo().generateAppDebugInfo(distribution: distribution),
         mode: FileMode.writeOnly,
       );
+  if (!zip) return debugInfoFile.path;
+
+  final debugLogFile = File(await pathProvider.getAppDebugLogFilePath());
   final zipPath = path.join(path.dirname(debugInfoFile.path), debuggerZipFile);
   final encoder = ZipFileEncoder()..create(zipPath);
   await Future.wait([

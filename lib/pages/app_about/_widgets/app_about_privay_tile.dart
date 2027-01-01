@@ -18,8 +18,12 @@ import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 
+import '../../../extensions/context_extensions.dart';
 import '../../../l10n/localizations.dart';
+import '../../../providers/app_ui/app_privacy.dart';
 import '../../../widgets/widgets.dart';
+import '../../common/widgets.dart'
+    show PrivacyPolicyModal, requestDiagnosticConsent;
 
 class AppAboutPrivacyTile extends StatefulWidget {
   final String privacyPath;
@@ -55,6 +59,15 @@ class _AppAboutPrivacyTile extends State<AppAboutPrivacyTile> {
   );
 
   void _onPressed() async {
+    final privacy = context.maybeRead<AppPrivacyViewModel>();
+    if (privacy != null && privacy.policy != null) {
+      if (privacy.allowsDiagnostics) {
+        await PrivacyPolicyModal.show(context, consent: privacy);
+      } else {
+        await requestDiagnosticConsent(context);
+      }
+      return;
+    }
     final text = await rootBundle.loadString(widget.privacyPath);
     if (!mounted) return;
     final l10n = L10n.of(context);

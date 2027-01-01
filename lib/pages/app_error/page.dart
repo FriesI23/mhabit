@@ -20,7 +20,9 @@ import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 import '../../common/app_info.dart';
+import '../../extensions/context_extensions.dart';
 import '../../extensions/navigator_extensions.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../utils/app_clock.dart';
 import '../../utils/app_path_provider.dart';
 import '../../widgets/helpers.dart';
@@ -38,7 +40,14 @@ class AppErrorPage extends StatelessWidget {
     this.showCloseBtn = true,
   });
 
-  void onPressFAB(BuildContext context) async {
+  Future<String> _buildReport(AppPrivacyViewModel? privacy) async {
+    // Startup errors can occur before the profile is available.
+    if (!(privacy?.allowsDiagnostics ??
+        AppPrivacyViewModel.buildPolicy == null)) {
+      final info = await AppInfo().generateAppDebugInfo(includeDetails: false);
+      return '$info\n${details.exception.runtimeType}\n'
+          'Crash date: ${AppClock().now()}\n${details.stack}';
+    }
     final sb = StringBuffer();
 
     void writeDivider({int flag = 0}) {
@@ -51,7 +60,9 @@ class AppErrorPage extends StatelessWidget {
       sb.writeln('─' * 53);
     }
 
-    sb.writeln(await AppInfo().generateAppDebugInfo());
+    sb.writeln(
+      await AppInfo().generateAppDebugInfo(distribution: privacy?.distribution),
+    );
     writeDivider(flag: 1);
     sb.writeln(details.exception.toString());
     sb.writeln("Crash date: ${AppClock().now()}");
@@ -82,7 +93,12 @@ class AppErrorPage extends StatelessWidget {
     sb.writeln();
     writeDivider(flag: 2);
 
-    Clipboard.setData(ClipboardData(text: sb.toString())).then((value) {
+    return sb.toString();
+  }
+
+  void onPressFAB(BuildContext context) async {
+    final report = await _buildReport(context.maybeRead<AppPrivacyViewModel>());
+    Clipboard.setData(ClipboardData(text: report)).then((value) {
       if (!context.mounted) return;
       final snackBar = buildSnackBarWithDismiss(
         context,

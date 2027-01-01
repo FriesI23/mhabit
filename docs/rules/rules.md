@@ -133,7 +133,10 @@ existing architecture and tooling contracts.
   `make verify-generated` instead of editing generated outputs directly.
 - Resolve `APP_DISTRIBUTION` in `lib/common/distribution.dart`, using GitHub for
   missing, empty, or unknown values. Keep channels independent of platform and
-  flavor. `AppSupportOwner` owns runtime channel changes in memory.
+  flavor. `AppSupportOwner` owns runtime channel changes in memory. In debug,
+  the selection also drives Android filing and `AppPrivacyViewModel`.
+  Keep preview choices separate from the build channel's saved consent. Startup
+  always uses the build channel. Profile and release previews affect support only.
   Keep support channel routing and store links in `lib/models/app_support.dart`.
   Shared cards retain GitHub and add a channel action only for stores with user
   reviews or public favorites, independently of the host platform. Download
@@ -166,8 +169,10 @@ not require Docker.
 
 ## Project Structure
 
-- `lib/main.dart` owns startup ordering. Keep binding, logging, app info,
-  notification, and timezone initialization there before `runApp`.
+- `lib/main.dart` owns startup ordering. Finish binding, logging, app info,
+  notification, and timezone initialization before mounting `AppEntry`.
+  When the build channel requires a first choice, mount `PrivacyNoticeEntry`
+  first. Its providers own the temporary state until the main root replaces it.
 - Configure the macOS app category through Runner's Application Category setting
   in Xcode. Runner configurations enable `GENERATE_INFOPLIST_FILE` to merge
   Xcode's Info.plist values with each flavor's source plist. Keep Runner's
@@ -264,6 +269,9 @@ not require Docker.
   Reuse `ProfileHandlerLoadedMixin` or `DBHelperLoadedMixin` when the owner
   actually uses those dependencies; do not add unused mixins or parallel
   lifecycle interfaces merely for structural similarity.
+- Keep existing mixin and interface method names such as `updateProfile` and
+  `updateAppEvent`. For new proxy bindings, prefer `attachX` for a dependency
+  the owner retains (e.g. `attachNotifyConfig`) and `setX` for a value.
 - App-scoped UI preferences are typically profile-backed view models under
   `lib/providers/app_ui/`.
 - Workflow-side mutable behavior belongs under `lib/providers/workflow/`.
@@ -438,6 +446,10 @@ them; keep rows with independent actions separate from single-action controls.
 - Use a representative locale when testing localized UI behavior. Add locale
   cases when they exercise distinct behavior, such as script resolution or
   fallback. Keep exact translations out of multilingual test expectations.
+- When a new ARB key can reuse an existing translation, declare the key in
+  `assets/l10n/en.arb` and map the new key to the source key in
+  `configs/l10n_refs.json`. Match meaning and placeholders. Normalization
+  fills only missing translations from the same locale's ARB file.
 - Use the existing normalization and generation workflow when changing l10n:
   `make normalize-l10n`, then `make gen` or the narrower needed step.
 - Esperanto uses `l10n_esperanto` delegates in `lib/common/consts.dart`.

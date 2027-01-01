@@ -63,7 +63,6 @@ class ProfileViewModel extends ChangeNotifier
                 }
               }))
         .timeout(timeout)
-        .onError(Future.error)
         .then((_) {
           if (completer.isCanceled == true) return;
           final handlerKeyColl = <String, Type>{};
@@ -97,13 +96,9 @@ class ProfileViewModel extends ChangeNotifier
             );
           completer.complete(true);
         })
-        .onError((e, s) {
-          if (!completer.isCompleted) {
-            e != null
-                ? completer.completeError(e, s)
-                : completer.complete(false);
-          }
-          if (e != null) return Future.error(e, s);
+        .onError<Object>((error, stack) {
+          // init() and reload() await the completer, not this internal future.
+          if (!completer.isCompleted) completer.completeError(error, stack);
         });
     return completer;
   }

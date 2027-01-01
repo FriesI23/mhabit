@@ -102,12 +102,13 @@ class AppInfo implements AsyncInitialization {
   bool get isIPhoneDuo => _iosMachineIdentifier == 'iPhone19,4';
 
   @override
-  Future<void> init() async {
+  Future<void> init({bool includeDeviceInfo = true}) async {
     _appleSystemVersion = null;
     final deviceInfo = DeviceInfoPlugin();
     if (Platform.isAndroid) {
-      final androidInfo = await deviceInfo.androidInfo;
-      _androidBuildVersion = androidInfo.version;
+      _androidBuildVersion = includeDeviceInfo
+          ? (await deviceInfo.androidInfo).version
+          : null;
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;
       _iosMachineIdentifier = iosInfo.utsname.machine;
@@ -144,17 +145,31 @@ class AppInfo implements AsyncInitialization {
   }
 
   bool isAndroidAndAdaptToFullScreen() {
-    return Platform.isAndroid && _androidBuildVersion!.sdkInt >= 29;
+    return Platform.isAndroid && (_androidBuildVersion?.sdkInt ?? 0) >= 29;
   }
 
   /// [Flutter / Supporting predictive back](https://docs.flutter.dev/release/breaking-changes/android-predictive-back#supporting-predictive-back)
   bool shouldEnablePredictBackPage() {
-    return Platform.isAndroid && _androidBuildVersion!.sdkInt >= 34;
+    return Platform.isAndroid && (_androidBuildVersion?.sdkInt ?? 0) >= 34;
   }
 
   bool shouldHideDonate() => false;
 
-  Future<String> generateAppDebugInfo() => _AppDebugInfoBuilder().build();
+  Future<String> generateAppDebugInfo({
+    bool includeDetails = true,
+    AppDistribution? distribution,
+  }) async {
+    if (includeDetails) {
+      return _AppDebugInfoBuilder().build(
+        distribution ?? defaultAppDistribution,
+      );
+    }
+    final package = await PackageInfo.fromPlatform();
+    return 'Version: ${package.version}+${package.buildNumber}\n'
+        'OperatingSystem: ${Platform.operatingSystem}\n'
+        'Flavor: $appFlavor\n'
+        'DefaultAppDistribution: ${defaultAppDistribution.value}';
+  }
 }
 
 final class _AppDebugInfoBuilder {
@@ -216,7 +231,7 @@ final class _AppDebugInfoBuilder {
     );
   }
 
-  Future<String> build() async {
+  Future<String> build(AppDistribution distribution) async {
     final StringBuffer buffer = StringBuffer();
     buffer.writeln();
     buffer.writeln("┌──────────────── Debug Info: Started ────────────────");
@@ -238,6 +253,9 @@ final class _AppDebugInfoBuilder {
     buffer.writeln(
       "    DefaultAppDistribution: ${defaultAppDistribution.value}",
     );
+    if (kDebugMode) {
+      buffer.writeln("    ActiveAppDistribution: ${distribution.value}");
+    }
     buffer.writeln("├─ Package Info Ended ────────────────────────────────");
     buffer.writeln("│");
     buffer.writeln("├─ Path Info: ────────────────────────────────────────");

@@ -100,6 +100,61 @@ void main() {
   );
 
   testWidgets(
+    'ViewModelProxyProvider4 reuses its notifier when the fourth input changes',
+    (tester) async {
+      final fourth = ValueNotifier(4);
+      addTearDown(fourth.dispose);
+      final posts = <(int, int, int, int)>[];
+      late _TrackingNotifier notifier;
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider.value(value: const _Value1(1)),
+            Provider.value(value: const _Value2(2)),
+            Provider.value(value: 3),
+            ChangeNotifierProvider.value(value: fourth),
+            ViewModelProxyProvider4<
+              _Value1,
+              _Value2,
+              int,
+              ValueNotifier<int>,
+              _TrackingNotifier
+            >(
+              lazy: false,
+              create: (_) => notifier = _TrackingNotifier(),
+              update: (_, first, second, third, last, previous) =>
+                  previous
+                    ..update(first.value + second.value + third, last.value),
+              shouldPost: (_, _, _, _, last, previous) =>
+                  previous.secondValue != null &&
+                  previous.secondValue != last.value,
+              post: (_, first, second, third, last, vm) {
+                expect(vm, same(notifier));
+                posts.add((first.value, second.value, third, last.value));
+              },
+            ),
+          ],
+          child: const SizedBox.shrink(),
+        ),
+      );
+
+      final initial = notifier;
+      expect(initial.firstValue, 6);
+      expect(initial.secondValue, 4);
+      expect(posts, isEmpty);
+      fourth.value = 5;
+      await tester.pump();
+      expect(notifier, same(initial));
+      expect(initial.secondValue, 5);
+      expect(posts, [(1, 2, 3, 5)]);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(initial.disposeCount, 1);
+    },
+  );
+
+  testWidgets(
     'ViewModelProxyProvider shouldPost checks before update mutation',
     (tester) async {
       final notifier = _ValueTrackingNotifier(1);

@@ -26,6 +26,7 @@ import 'package:mhabit/l10n/localizations.dart';
 import 'package:mhabit/pages/app_debugger/page.dart';
 import 'package:mhabit/pages/app_debugger/widgets.dart';
 import 'package:mhabit/providers/app_ui/app_debugger.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/widgets/widgets.dart';
 import 'package:mhabit_adaptive_ui/mhabit_adaptive_ui.dart';
 import 'package:provider/provider.dart';
@@ -43,14 +44,19 @@ Future<void> _pumpPage(
   tester.view.physicalSize = size;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final viewModel = AppDebuggerViewModel();
+  final privacy = AppPrivacyViewModel();
+  addTearDown(privacy.dispose);
+  final viewModel = AppDebuggerViewModel()..attachPrivacy(privacy);
   addTearDown(viewModel.dispose);
   final page = debugBundleBuilder == null
       ? const AppDebuggerPage()
       : AppDebuggerPage.testOnly(debugBundleBuilder: debugBundleBuilder);
   await tester.pumpWidget(
-    ChangeNotifierProvider<AppDebuggerViewModel>.value(
-      value: viewModel,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: privacy),
+        ChangeNotifierProvider.value(value: viewModel),
+      ],
       child: MaterialApp(
         theme: ThemeData(platform: platform),
         localizationsDelegates: appLocalizationsDelegates,

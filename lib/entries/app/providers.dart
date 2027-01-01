@@ -27,6 +27,7 @@ import '../../providers/app_ui/app_experimental_feature.dart';
 import '../../providers/app_ui/app_first_day.dart';
 import '../../providers/app_ui/app_language.dart';
 import '../../providers/app_ui/app_launch_entry.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/app_ui/custom_color_history.dart';
 import '../../providers/app_ui/group_expand_timer_config.dart';
@@ -161,14 +162,16 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildAppSyncProviders() => [
-    ViewModelProxyProvider3<
+    ViewModelProxyProvider4<
       ProfileViewModel,
       DBHelperViewModel,
       NotificationChannelData,
+      AppPrivacyViewModel,
       AppSyncOwner
     >(
-      create: (context) => AppSyncOwner(),
-      update: (context, profile, helper, channel, previous) => previous
+      create: (_) => AppSyncOwner(),
+      update: (_, profile, helper, channel, privacy, previous) => previous
+        ..attachPrivacy(privacy)
         ..updateProfile(profile)
         ..updateDBHelper(helper)
         ..setNotificationChannelData(channel),
@@ -195,13 +198,6 @@ class AppProviders extends SingleChildStatelessWidget {
   ];
 
   Iterable<SingleChildWidget> _buildRootAdjacentSupportProviders() => [
-    ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
-      lazy: false,
-      create: (_) => AppSupportOwner(),
-      update: (context, profile, previous) => previous
-        ..updateProfile(profile)
-        ..init(),
-    ),
     ViewModelProxyProvider<Global, AppDeveloperViewModel>(
       create: (context) =>
           AppDeveloperViewModel(global: context.read<Global>()),
@@ -226,15 +222,46 @@ class AppProviders extends SingleChildStatelessWidget {
     ),
   ];
 
+  /// Both startup roots use the same profile-backed language and theme.
+  static Iterable<SingleChildWidget> buildAppearanceProviders() => [
+    ViewModelProxyProvider<ProfileViewModel, AppLanguageViewModel>(
+      create: (context) => AppLanguageViewModel(),
+      update: (context, profile, previous) => previous..updateProfile(profile),
+    ),
+    ViewModelProxyProvider<ProfileViewModel, AppThemeViewModel>(
+      create: (context) => AppThemeViewModel(),
+      update: (context, profile, previous) => previous..updateProfile(profile),
+    ),
+  ];
+
   Iterable<SingleChildWidget> _buildProfileBackedAppProviders() => [
+    ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
+      lazy: false,
+      create: (_) => AppSupportOwner(),
+      update: (_, profile, previous) => previous
+        ..updateProfile(profile)
+        ..init(),
+    ),
     ViewModelProxyProvider2<
       ProfileViewModel,
+      AppSupportOwner,
+      AppPrivacyViewModel
+    >(
+      create: (_) => AppPrivacyViewModel(),
+      update: (_, profile, support, previous) => previous
+        ..updateProfile(profile)
+        ..setDebugDistribution(support.distribution),
+    ),
+    ViewModelProxyProvider3<
+      ProfileViewModel,
       NotificationChannelData,
+      AppPrivacyViewModel,
       AppDebuggerViewModel
     >(
       lazy: false,
-      create: (context) => AppDebuggerViewModel(),
-      update: (context, profile, channel, previous) => previous
+      create: (_) => AppDebuggerViewModel(),
+      update: (_, profile, channel, privacy, previous) => previous
+        ..attachPrivacy(privacy)
         ..setNotificationChannelData(channel)
         ..updateProfile(profile),
     ),
@@ -247,16 +274,9 @@ class AppProviders extends SingleChildStatelessWidget {
       create: (context) => AppExperimentalFeatureViewModel(),
       update: (context, profile, previous) => previous..updateProfile(profile),
     ),
-    ViewModelProxyProvider<ProfileViewModel, AppLanguageViewModel>(
-      create: (context) => AppLanguageViewModel(),
-      update: (context, profile, previous) => previous..updateProfile(profile),
-    ),
+    ...buildAppearanceProviders(),
     ViewModelProxyProvider<ProfileViewModel, AppLaunchEntryViewModel>(
       create: (context) => AppLaunchEntryViewModel(),
-      update: (context, profile, previous) => previous..updateProfile(profile),
-    ),
-    ViewModelProxyProvider<ProfileViewModel, AppThemeViewModel>(
-      create: (context) => AppThemeViewModel(),
       update: (context, profile, previous) => previous..updateProfile(profile),
     ),
     ViewModelProxyProvider<ProfileViewModel, AppCompactUISwitcherViewModel>(

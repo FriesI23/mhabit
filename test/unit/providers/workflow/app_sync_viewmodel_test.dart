@@ -15,14 +15,16 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mhabit/common/distribution.dart';
 import 'package:mhabit/models/app_event.dart';
 import 'package:mhabit/models/app_sync_options.dart';
 import 'package:mhabit/models/app_sync_server.dart';
 import 'package:mhabit/models/app_sync_tasks.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/providers/workflow/app_event.dart';
 import 'package:mhabit/providers/workflow/app_sync.dart';
 import 'package:mhabit/reminders/providers/noti_app_sync_provider.dart';
-import 'package:mhabit/storage/profile/handlers/app_sync.dart';
+import 'package:mhabit/storage/profile/handlers.dart';
 import 'package:mhabit/storage/profile_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -316,6 +318,74 @@ void main() {
       expect(completedSnapshot.status, AppSyncTaskStatus.completed);
       expect(completedSnapshot.isProcessing, isFalse);
     });
+
+    test('switching into vivo stops a running non-vivo log buffer', () async {
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.googlePlay,
+        isAndroid: true,
+      );
+      addTearDown(privacy.dispose);
+      final container = AppSyncContainer.generate(
+        task: BasicAppSyncTask(
+          config: AppSyncServer.newServer(AppSyncServerType.fake)!,
+          onExec: (_) async => const BasicAppSyncTaskResult.success(),
+        ),
+        filePath: 'unused',
+      );
+      container.startRecordSyncLog(consent: privacy);
+      addTearDown(container.stopRecordSyncLog);
+      expect(container.loggerReplay!.isClosed, isFalse);
+      privacy.setDebugDistribution(AppDistribution.vivo);
+      expect(container.loggerReplay!.isClosed, isTrue);
+      privacy.setDebugDistribution(AppDistribution.googlePlay);
+      expect(container.loggerReplay!.isClosed, isTrue);
+    });
+
+    for (final grantedAtStart in [false, true]) {
+      test(
+        'sync keeps the failure result but discards detailed logs after refusal or withdrawal (initial consent: $grantedAtStart)',
+        () async {
+          final privacy = AppPrivacyViewModel(
+            distribution: AppDistribution.vivo,
+            isAndroid: true,
+          );
+          addTearDown(privacy.dispose);
+          SharedPreferences.setMockInitialValues({});
+          final profile = ProfileViewModel([PrivacyConsentProfileHandler.new]);
+          addTearDown(profile.dispose);
+          await profile.init();
+          privacy.updateProfile(profile);
+          await privacy.save(grantedAtStart);
+          final task = BasicAppSyncTask(
+            config: AppSyncServer.newServer(AppSyncServerType.fake)!,
+            onExec: (_) async =>
+                BasicAppSyncTaskResult.error(error: StateError('sync failed')),
+          );
+          final tempDir = await Directory.systemTemp.createTemp(
+            'mhabit-denied-sync-',
+          );
+          addTearDown(() => tempDir.delete(recursive: true));
+          final path = '${tempDir.path}/sync.log';
+          final container = AppSyncContainer.generate(
+            task: task,
+            filePath: path,
+          );
+          container.startRecordSyncLog(consent: privacy);
+          expect(container.loggerReplay!.isClosed, !grantedAtStart);
+          if (grantedAtStart) await privacy.save(false);
+          expect(container.loggerReplay!.isClosed, isTrue);
+          await privacy.save(true);
+          await task.run();
+          final completed = await container.withTaskResult(
+            endedTime: DateTime.now(),
+          );
+          completed.completeRuntimeLifecycle();
+          expect(completed.result?.withError, isTrue);
+          expect(completed.loggerStreamer, isNull);
+          expect(File(path).existsSync(), isFalse);
+        },
+      );
+    }
 
     test(
       'legacy container completion sequence preserves failure-log handoff',

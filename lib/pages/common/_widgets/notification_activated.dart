@@ -51,18 +51,7 @@ class _NotificationActivatedDialog extends State<NotificationActivatedDialog> {
   }
 
   Future<void> _loadData() async {
-    if (Platform.isAndroid) {
-      final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-      final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-      if (androidInfo.version.sdkInt < 23) {
-        debugPrint(
-          '"getActiveNotifications" is available '
-          'only for Android 6.0 or newer',
-        );
-        return;
-      }
-    }
-
+    // Android's minimum SDK is already above the API 23 requirement.
     if (Platform.isIOS) {
       final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
       final IosDeviceInfo iosInfo = await deviceInfo.iosInfo;

@@ -23,7 +23,6 @@ import 'package:open_file/open_file.dart' show OpenFile;
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../common/app_info.dart';
 import '../../common/consts.dart';
 import '../../common/global.dart' show navigatorKey;
 import '../../l10n/localizations.dart';
@@ -34,7 +33,6 @@ import '../../providers/app_ui/app_debugger.dart';
 import '../../routes/app_router.dart';
 import '../../routes/navigator_helpers.dart';
 import '../../utils/app_path_provider.dart';
-import '../../utils/debug_info.dart';
 import '../../utils/xshare.dart';
 import '../../widgets/helpers.dart';
 import '../../widgets/widgets.dart';
@@ -63,8 +61,7 @@ Future<void> onDebuggerNotificationTapped() async {
 class AppDebuggerPage extends StatelessWidget {
   static const routerName = "/app_debugger";
 
-  const AppDebuggerPage({super.key})
-    : _debugBundleBuilder = generateZippedDebugInfo;
+  const AppDebuggerPage({super.key}) : _debugBundleBuilder = null;
 
   @visibleForTesting
   const AppDebuggerPage.testOnly({
@@ -72,7 +69,7 @@ class AppDebuggerPage extends StatelessWidget {
     required this._debugBundleBuilder,
   });
 
-  final AsyncValueGetter<String> _debugBundleBuilder;
+  final AsyncValueGetter<String>? _debugBundleBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +80,7 @@ class AppDebuggerPage extends StatelessWidget {
 class _Page extends StatefulWidget {
   const _Page({required this.debugBundleBuilder});
 
-  final AsyncValueGetter<String> debugBundleBuilder;
+  final AsyncValueGetter<String>? debugBundleBuilder;
 
   @override
   State<StatefulWidget> createState() => _PageState();
@@ -96,8 +93,9 @@ class _PageState extends State<_Page> with XShare {
   }
 
   void _onCollectLogsSwitcherChanged(bool newStatus) async {
+    if (newStatus && !await requestDiagnosticConsent(context)) return;
     if (!mounted) return;
-    await context.read<AppDebuggerViewModel>().setCollectLogsSatus(newStatus);
+    await context.read<AppDebuggerViewModel>().setCollectLogsStatus(newStatus);
     if (!mounted) return;
     context.read<AppDebuggerViewModel>().processDebuggingNotification(
       L10n.of(context),
@@ -138,26 +136,35 @@ class _PageState extends State<_Page> with XShare {
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 
+  Future<String?> _writeDebugInfo(
+    BuildContext context, {
+    bool zip = false,
+  }) async {
+    if (!await requestDiagnosticConsent(context) || !context.mounted) {
+      return null;
+    }
+    if (zip && widget.debugBundleBuilder != null) {
+      return widget.debugBundleBuilder!();
+    }
+    return context.read<AppDebuggerViewModel>().writeDebugInfo(zip: zip);
+  }
+
   void _onOpenDebugButtonPressed(BuildContext context) async {
-    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
-    final debugInfo = await AppInfo().generateAppDebugInfo();
-    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
-    if (!mounted) return;
+    final filePath = await _writeDebugInfo(context);
+    if (filePath == null || !mounted) return;
     OpenFile.open(filePath, type: "text/plain");
   }
 
   void _onSaveDebugButtonPressed(BuildContext context) async {
-    final filePath = await AppPathProvider().getAppDebugInfoFilePath();
-    final debugInfo = await AppInfo().generateAppDebugInfo();
-    await File(filePath).writeAsString(debugInfo, mode: FileMode.writeOnly);
-    if (!context.mounted) return;
+    final filePath = await _writeDebugInfo(context);
+    if (filePath == null || !context.mounted) return;
     final subject = L10n.of(context)?.debug_downladDebugInfo_subject;
     saveSingleFile(filePath, subject: subject);
   }
 
   void _onShareDebugZip(BuildContext context) async {
-    final zipFilePath = await widget.debugBundleBuilder();
-    if (!context.mounted) return;
+    final zipFilePath = await _writeDebugInfo(context, zip: true);
+    if (zipFilePath == null || !context.mounted) return;
     final subject = L10n.of(context)
         ?.debug_downladDebugZip_subject(debuggerZipFile);
     trySaveFiles(

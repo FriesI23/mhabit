@@ -95,7 +95,7 @@ import 'shell.dart';
 /// initialized within MaterialApp. Some feature that depend on these inherited
 /// widgets can be initialized in [AppPostInit].
 class AppEntry extends StatelessWidget {
-  static const _profileHandlers = <ProfileHandlerBuilder>[
+  static const profileHandlers = <ProfileHandlerBuilder>[
     AppReminderProfileHandler.new,
     AppThemeTypeProfileHandler.new,
     AppThemeMainColorProfileHandler.new,
@@ -113,6 +113,7 @@ class AppEntry extends StatelessWidget {
     AppFlagsProfileHandler.new,
     AppSupportReminderProfileHandler.new,
     CustomColorHistoryProfileHandler.new,
+    PrivacyConsentProfileHandler.new,
     CollectLogswitcherProfileHandler.new,
     LoggingLevelProfileHandler.new,
     AppLanguageProfileHanlder.new,
@@ -137,7 +138,7 @@ class AppEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     appLog.debugger.info("App Running Now", ex: [AppClock().now(), appFlavor]);
     return ProfileBuilder(
-      handlers: _profileHandlers,
+      handlers: profileHandlers,
       errorBuilder: (details) => AppErrorEntry(errorDetails: details),
       builder: (context, child) => DBHelperBuilder(
         errorBuilder: (details) => AppErrorEntry(errorDetails: details),

@@ -16,7 +16,7 @@ void main() {
     Locale('en'),
   ];
 
-  test('Android filing follows only the compiled distribution', () {
+  test('Android filing follows the distribution', () {
     for (final channel in AppDistribution.values) {
       for (final locale in locales) {
         for (final flavor in [appFlaborStore, appFlavorGeneric]) {
@@ -51,27 +51,24 @@ void main() {
     }
   });
 
-  testWidgets('support previews do not change the Android filing', (
+  testWidgets('Debug channel switches refresh the Android filing in place', (
     tester,
   ) async {
-    final owner = AppSupportOwner();
+    final owner = AppSupportOwner()
+      ..setDistribution(AppDistribution.googlePlay);
     addTearDown(owner.dispose);
-    final expected = defaultAppDistribution == AppDistribution.vivo
-        ? findsOneWidget
-        : findsNothing;
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: owner,
         child: const MaterialApp(home: Scaffold(body: ICPFillingNumberTile())),
       ),
     );
-    expect(find.text(chinaICPFillingNumber), expected);
-    owner.setDistribution(
-      defaultAppDistribution == AppDistribution.vivo
-          ? AppDistribution.googlePlay
-          : AppDistribution.vivo,
-    );
+    expect(find.text(chinaICPFillingNumber), findsNothing);
+    owner.setDistribution(AppDistribution.vivo);
     await tester.pumpAndSettle();
-    expect(find.text(chinaICPFillingNumber), expected);
+    expect(find.text(chinaICPFillingNumber), findsOneWidget);
+    owner.setDistribution(AppDistribution.github);
+    await tester.pumpAndSettle();
+    expect(find.text(chinaICPFillingNumber), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

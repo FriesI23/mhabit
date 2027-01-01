@@ -15,14 +15,38 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mhabit/common/app_info.dart';
+import 'package:mhabit/common/distribution.dart';
+import 'package:mhabit/logging/logger_manager.dart';
 import 'package:mhabit/providers/app_ui/app_debugger.dart';
+import 'package:mhabit/providers/app_ui/app_privacy.dart';
 import 'package:mhabit/reminders/notification_channel.dart';
 import 'package:mhabit/reminders/notification_data.dart';
 import 'package:mhabit/reminders/notification_service.dart';
+import 'package:mhabit/storage/profile/handlers.dart';
+import 'package:mhabit/storage/profile_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final class _TestLogger extends Fake implements AppLoggerMananger {
+  AppLoggerHandlerType? active;
+
+  @override
+  bool changeLoggerByType(AppLoggerHandlerType type) {
+    active = type;
+    return true;
+  }
+}
 
 final class _FakeNotificationService implements NotificationService {
   int? lastId;
+  int? cancelledId;
+
+  @override
+  Future<bool> cancel({required int id, Duration? timeout}) async {
+    cancelledId = id;
+    return true;
+  }
+
   String? lastTitle;
   String? lastBody;
   NotificationDataType? lastType;
@@ -68,6 +92,84 @@ void main() {
       buildSignature: '',
     );
     await AppInfo().init();
+  });
+
+  test(
+    'withdrawal stops optional logging and re-grant does not turn it back on',
+    () async {
+      SharedPreferences.setMockInitialValues({'collectLogsSwitcher': true});
+      final profile = ProfileViewModel([
+        CollectLogswitcherProfileHandler.new,
+        PrivacyConsentProfileHandler.new,
+      ]);
+      addTearDown(profile.dispose);
+      await profile.init();
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.vivo,
+        isAndroid: true,
+      );
+      addTearDown(privacy.dispose);
+      privacy.updateProfile(profile);
+      await privacy.save(true);
+      final service = _FakeNotificationService();
+      final logger = _TestLogger();
+      final owner =
+          AppDebuggerViewModel(logger: logger, notificationService: service)
+            ..attachPrivacy(privacy)
+            ..updateProfile(profile);
+      addTearDown(owner.dispose);
+      expect(owner.isCollectLogs, isTrue);
+      expect(logger.active, AppLoggerHandlerType.debugging);
+      await privacy.save(false);
+      expect(owner.isCollectLogs, isFalse);
+      expect(service.cancelledId, isNotNull);
+      expect(logger.active, AppLoggerHandlerType.normal);
+      await owner.setCollectLogsStatus(true);
+      expect(owner.isCollectLogs, isFalse);
+      privacy.updateProfile(profile);
+      await privacy.save(true);
+      expect(owner.isCollectLogs, isFalse);
+    },
+  );
+
+  test('debugger listens only to the current privacy model', () async {
+    SharedPreferences.setMockInitialValues({'collectLogsSwitcher': true});
+    final profile = ProfileViewModel([CollectLogswitcherProfileHandler.new]);
+    addTearDown(profile.dispose);
+    await profile.init();
+    AppPrivacyViewModel newPrivacy() {
+      final privacy = AppPrivacyViewModel(
+        distribution: AppDistribution.googlePlay,
+        isAndroid: true,
+      );
+      addTearDown(privacy.dispose);
+      return privacy;
+    }
+
+    final previous = newPrivacy();
+    final current = newPrivacy();
+    final logger = _TestLogger();
+    final owner =
+        AppDebuggerViewModel(
+            logger: logger,
+            notificationService: _FakeNotificationService(),
+          )
+          ..attachPrivacy(previous)
+          ..updateProfile(profile)
+          ..attachPrivacy(current)
+          ..attachPrivacy(current);
+    addTearDown(owner.dispose);
+    var updates = 0;
+    owner.addListener(() => updates++);
+    previous.setDebugDistribution(AppDistribution.vivo);
+    expect(updates, 0);
+    expect(owner.isCollectLogs, isTrue);
+    current.setDebugDistribution(AppDistribution.github);
+    expect(updates, 1);
+    current.setDebugDistribution(AppDistribution.vivo);
+    expect(updates, 2);
+    expect(logger.active, AppLoggerHandlerType.normal);
+    expect(owner.isCollectLogs, isFalse);
   });
 
   group('AppDebuggerViewModel notification routing', () {

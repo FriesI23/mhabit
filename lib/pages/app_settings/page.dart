@@ -43,6 +43,7 @@ import '../../providers/app_ui/app_custom_date_format.dart';
 import '../../providers/app_ui/app_developer.dart';
 import '../../providers/app_ui/app_first_day.dart';
 import '../../providers/app_ui/app_language.dart';
+import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/app_ui/group_expand_timer_config.dart';
 import '../../providers/app_ui/habit_op_config.dart';
@@ -443,10 +444,27 @@ class _PageState extends State<_Page> with XShare {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  void _showSupportMessage(String message) {
+  void _showDeveloperMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(buildSnackBarWithDismiss(context, content: Text(message)));
+  }
+
+  Future<void> _resetPrivacyConsent() async {
+    if (!mounted || !context.read<AppDeveloperViewModel>().isInDevelopMode) {
+      return;
+    }
+    final privacy = context.read<AppPrivacyViewModel>();
+    final preview = privacy.distribution != defaultAppDistribution;
+    final saved = await privacy.resetForNextLaunch();
+    if (!mounted) return;
+    _showDeveloperMessage(
+      !saved
+          ? 'Could not reset privacy consent.'
+          : preview
+          ? 'Preview consent reset. Open About → Privacy to test.'
+          : 'Privacy consent reset. Restart the app to test.',
+    );
   }
 
   Future<void> _resetSupportReminder() async {
@@ -457,7 +475,7 @@ class _PageState extends State<_Page> with XShare {
     if (support.developerActionInProgress) return;
     final saved = await support.resetReminderForNextLaunch();
     if (!mounted) return;
-    _showSupportMessage(
+    _showDeveloperMessage(
       saved
           ? 'Support reminder reset. Restart the app to test the automatic dialog.'
           : 'Could not reset the support reminder. Check logs and retry.',
@@ -491,7 +509,7 @@ class _PageState extends State<_Page> with XShare {
       },
     );
     if (mounted && !shown) {
-      _showSupportMessage(
+      _showDeveloperMessage(
         'Could not show the support dialog. Check logs and retry.',
       );
     }
@@ -992,16 +1010,18 @@ class _PageState extends State<_Page> with XShare {
     );
 
     Widget buildDevelopSubGroup(BuildContext context) =>
-        Selector2<
+        Selector3<
           AppDeveloperViewModel,
           AppSupportOwner,
-          (bool, bool, TextDirection?, AppDistribution)
+          AppPrivacyViewModel?,
+          (bool, bool, TextDirection?, AppDistribution, bool)
         >(
-          selector: (context, vm, support) => (
+          selector: (context, vm, support, privacy) => (
             vm.isInDevelopMode,
             vm.displayDebugMenu,
             vm.textDirectionOverride,
             support.distribution,
+            privacy?.policy != null,
           ),
           shouldRebuild: (previous, next) => previous != next,
           builder: (context, value, child) {
@@ -1010,6 +1030,7 @@ class _PageState extends State<_Page> with XShare {
               displayDebugMenu,
               textDirectionOverride,
               appSupportDistribution,
+              hasPrivacyPolicy,
             ) = value;
             return AppSettingDevelopSubGroup(
               isInDevelopMode: isInDevelopMode,
@@ -1023,6 +1044,9 @@ class _PageState extends State<_Page> with XShare {
               onAppSupportDistributionChanged: _onAppSupportDistributionChanged,
               onResetSupportReminderPressed: _resetSupportReminder,
               onPreviewAppSupportPressed: _previewSupportDialog,
+              onResetPrivacyConsentPressed: hasPrivacyPolicy
+                  ? _resetPrivacyConsent
+                  : null,
             );
           },
         );
