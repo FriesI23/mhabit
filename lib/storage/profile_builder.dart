@@ -49,7 +49,7 @@ class ProfileBuilder extends SingleChildStatelessWidget {
     BuildContext context,
     Widget? child,
   ) => ChangeNotifierProvider(
-    create: (context) => ProfileViewModel(handlers)..init(),
+    create: (context) => ProfileViewModel(handlers),
     lazy: false,
     child: child,
     builder: (context, child) => FutureBuilder(

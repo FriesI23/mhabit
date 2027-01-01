@@ -57,7 +57,6 @@ import '../../providers/app_ui/app_debugger.dart';
 import '../../providers/app_ui/app_developer.dart';
 import '../../providers/app_ui/app_language.dart';
 import '../../providers/app_ui/app_launch_entry.dart';
-import '../../providers/app_ui/app_privacy.dart';
 import '../../providers/app_ui/app_theme.dart';
 import '../../providers/support/animation_scale_sync.dart';
 import '../../providers/workflow/app_reminder.dart';
@@ -96,7 +95,7 @@ import 'shell.dart';
 /// initialized within MaterialApp. Some feature that depend on these inherited
 /// widgets can be initialized in [AppPostInit].
 class AppEntry extends StatelessWidget {
-  static const _profileHandlers = <ProfileHandlerBuilder>[
+  static const profileHandlers = <ProfileHandlerBuilder>[
     AppReminderProfileHandler.new,
     AppThemeTypeProfileHandler.new,
     AppThemeMainColorProfileHandler.new,
@@ -135,69 +134,11 @@ class AppEntry extends StatelessWidget {
 
   const AppEntry({super.key});
 
-  /// The startup profile lives only until the first choice. The full app
-  /// reads the same handlers through its regular provider tree.
-  static Future<bool> requestPrivacyConsent({
-    required void Function(Widget) showNotice,
-    required AppPrivacyViewModel consent,
-  }) async {
-    final profile = ProfileViewModel(_profileHandlers);
-    try {
-      // The user can still decline if preferences are unavailable.
-      final loaded = await profile.init().onError<Object>((_, _) => false);
-      if (loaded) consent.updateProfile(profile);
-      if (consent.needsChoice) {
-        final choice = Completer<void>();
-        final notice = PrivacyNoticeDialog(
-          consent: consent,
-          onFirstChoice: choice.complete,
-        );
-        showNotice(_buildPrivacyNotice(profile, notice));
-        await choice.future;
-      }
-      return consent.allowsDiagnostics;
-    } finally {
-      profile.dispose();
-    }
-  }
-
-  static Widget _buildPrivacyNotice(ProfileViewModel profile, Widget notice) {
-    final child = Scaffold(body: SafeArea(child: notice));
-    final theme = AppThemeViewModel();
-    try {
-      theme.updateProfile(profile);
-      final color = theme.themeColor;
-      final mainColor = theme.mainColor;
-      return AppRootView(
-        themeMode: transToMaterialThemeType(theme.themeType),
-        adaptiveStyleOverride: theme.adaptiveStyleOverride,
-        language: profile.getHandler<AppLanguageProfileHanlder>()?.get(),
-        lightThemeBuilder: (_) => const AppThemeBuilder().buildLight(
-          themeColor: color,
-          themeMainColor: mainColor,
-        ),
-        darkThemeBuilder: (_) => const AppThemeBuilder().buildDark(
-          themeColor: color,
-          themeMainColor: mainColor,
-        ),
-        child: child,
-      );
-    } catch (_) {
-      // Invalid display preferences must not block the first choice.
-      return AppRootView.withDefault(
-        darkThemeBuilder: (_) => ThemeData.dark(),
-        child: child,
-      );
-    } finally {
-      theme.dispose();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     appLog.debugger.info("App Running Now", ex: [AppClock().now(), appFlavor]);
     return ProfileBuilder(
-      handlers: _profileHandlers,
+      handlers: profileHandlers,
       errorBuilder: (details) => AppErrorEntry(errorDetails: details),
       builder: (context, child) => DBHelperBuilder(
         errorBuilder: (details) => AppErrorEntry(errorDetails: details),

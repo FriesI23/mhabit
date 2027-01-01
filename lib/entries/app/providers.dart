@@ -222,6 +222,18 @@ class AppProviders extends SingleChildStatelessWidget {
     ),
   ];
 
+  /// Both startup roots use the same profile-backed language and theme.
+  static Iterable<SingleChildWidget> buildAppearanceProviders() => [
+    ViewModelProxyProvider<ProfileViewModel, AppLanguageViewModel>(
+      create: (context) => AppLanguageViewModel(),
+      update: (context, profile, previous) => previous..updateProfile(profile),
+    ),
+    ViewModelProxyProvider<ProfileViewModel, AppThemeViewModel>(
+      create: (context) => AppThemeViewModel(),
+      update: (context, profile, previous) => previous..updateProfile(profile),
+    ),
+  ];
+
   Iterable<SingleChildWidget> _buildProfileBackedAppProviders() => [
     ViewModelProxyProvider<ProfileViewModel, AppSupportOwner>(
       lazy: false,
@@ -262,16 +274,9 @@ class AppProviders extends SingleChildStatelessWidget {
       create: (context) => AppExperimentalFeatureViewModel(),
       update: (context, profile, previous) => previous..updateProfile(profile),
     ),
-    ViewModelProxyProvider<ProfileViewModel, AppLanguageViewModel>(
-      create: (context) => AppLanguageViewModel(),
-      update: (context, profile, previous) => previous..updateProfile(profile),
-    ),
+    ...buildAppearanceProviders(),
     ViewModelProxyProvider<ProfileViewModel, AppLaunchEntryViewModel>(
       create: (context) => AppLaunchEntryViewModel(),
-      update: (context, profile, previous) => previous..updateProfile(profile),
-    ),
-    ViewModelProxyProvider<ProfileViewModel, AppThemeViewModel>(
-      create: (context) => AppThemeViewModel(),
       update: (context, profile, previous) => previous..updateProfile(profile),
     ),
     ViewModelProxyProvider<ProfileViewModel, AppCompactUISwitcherViewModel>(

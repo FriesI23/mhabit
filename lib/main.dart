@@ -26,11 +26,13 @@ import 'package:provider/provider.dart';
 import 'common/app_info.dart';
 import 'common/consts.dart';
 import 'entries/app/entry.dart';
+import 'entries/app/privacy_notice.dart';
 import 'entries/habit_widget/entry.dart';
 import 'logging/logger_manager.dart';
 import 'providers/app_ui/app_privacy.dart';
 import 'reminders/notification_service.dart';
 import 'storage/desktop_window_persistence.dart';
+import 'storage/privacy_consent_persistence.dart';
 import 'theme/linux_bundled_font.dart';
 import 'utils/local_timezone.dart';
 import 'widgets/bingding.dart';
@@ -52,15 +54,7 @@ Future<void> main() async {
   // Load standard date data before eo to support DateFormat without a locale.
   await initializeDateFormatting();
   final hasPolicy = AppPrivacyViewModel.buildPolicy != null;
-  var allowsDiagnostics = true;
-  if (hasPolicy) {
-    final privacy = AppPrivacyViewModel();
-    allowsDiagnostics = await AppEntry.requestPrivacyConsent(
-      consent: privacy,
-      showNotice: runApp,
-    );
-    privacy.dispose();
-  }
+  final allowsDiagnostics = hasPolicy ? await _runPrivacyNotice() : true;
   await loadLinuxBundledFont();
   await AppLoggerMananger(
     // For channels with a policy, wait for the explicit log switch in the profile.
@@ -84,6 +78,15 @@ Future<void> main() async {
   } else {
     runApp(const AppEntry());
   }
+}
+
+Future<bool> _runPrivacyNotice() async {
+  final saved = await PrivacyConsentPersistence().init();
+  if (saved != null) return saved;
+
+  final choice = Completer<bool>();
+  runApp(PrivacyNoticeEntry(onFirstChoice: choice.complete));
+  return choice.future;
 }
 
 Future<void> _runMacOSApp() async {

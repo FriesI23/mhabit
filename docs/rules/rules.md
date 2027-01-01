@@ -169,8 +169,10 @@ not require Docker.
 
 ## Project Structure
 
-- `lib/main.dart` owns startup ordering. Keep binding, logging, app info,
-  notification, and timezone initialization there before `runApp`.
+- `lib/main.dart` owns startup ordering. Finish binding, logging, app info,
+  notification, and timezone initialization before mounting `AppEntry`.
+  When the build channel requires a first choice, mount `PrivacyNoticeEntry`
+  first. Its providers own the temporary state until the main root replaces it.
 - Configure the macOS app category through Runner's Application Category setting
   in Xcode. Runner configurations enable `GENERATE_INFOPLIST_FILE` to merge
   Xcode's Info.plist values with each flavor's source plist. Keep Runner's
